@@ -140,6 +140,36 @@ class TechnicalGlossary:
                 "notes": "Household, family, building",
                 "frequency": "medium",
             },
+            "υἱοθεσία": {
+                "english": "adoption as sons",
+                "notes": "Preserve legal weight of heirship in Roman context",
+                "frequency": "medium",
+            },
+            "μυστήριον": {
+                "english": "mystery",
+                "notes": "Sacred secret, revealed truth (not a puzzle); require clarifying footnote",
+                "frequency": "medium",
+            },
+            "πλήρωμα": {
+                "english": "fullness",
+                "notes": "Reflect organic union of the church with Christ",
+                "frequency": "medium",
+            },
+            "ἀνακεφαλαιώσασθαι": {
+                "english": "to sum up",
+                "notes": "Bringing everything under one head (kephalē)",
+                "frequency": "low",
+            },
+            "ἐκληρώθημεν": {
+                "english": "claimed as His possession",
+                "notes": "Passive nuance of being made an inheritance for God",
+                "frequency": "low",
+            },
+            "ἀρραβών": {
+                "english": "earnest",
+                "notes": "Legal/commercial term for a guarantee or down payment",
+                "frequency": "low",
+            },
         }
 
     def get_hebrew_translation(self, term: str) -> Optional[str]:

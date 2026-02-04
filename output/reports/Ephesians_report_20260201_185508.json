@@ -1,0 +1,20 @@
+{
+  "book_name": "Ephesians",
+  "testament": "nt",
+  "translation_date": "20260201_185508",
+  "statistics": {
+    "total_verses": 155,
+    "high_quality_verses": 155,
+    "medium_quality_verses": 0,
+    "low_quality_verses": 0,
+    "overall_quality_score": 1.0,
+    "total_footnotes": 0,
+    "total_italicized_words": 0
+  },
+  "quality_distribution": {
+    "excellent": 155,
+    "good": 0,
+    "draft": 0
+  },
+  "review_notes": []
+}
