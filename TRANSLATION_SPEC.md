@@ -15,11 +15,12 @@ This spec is designed to guide a theology-specific Large Language Model (LLM) tr
 - **Essentially Literal Approach**: Translate word-for-word where the original structure and vocabulary can be rendered naturally in modern English. Only shift to a more dynamic equivalent (thought-for-thought) when literal rendering would be unintelligible or misleading to educated adult readers. **However, for idioms and culturally specific imagery (e.g., "gird up the loins of your mind" in 1 Peter 1:13), retain the literal rendering in the main text and provide modern explanations (e.g., "prepare your minds for action") in footnotes to preserve the original's richness.**
   - Preserve Hebrew/Greek idioms if they convey meaning clearly.
   - **All words supplied for English clarity that are not in the original text must be italicized, following the precedent of translations like the KJV and NASB. This applies to any added words required for grammatical flow (e.g., implied subjects or objects), regardless of whether they appear interpretive.**
+  - **Words describing God's attributes should lean toward the "infinite" (e.g., "lavished", "super-abounding") rather than the merely "sufficient."**
 - **Avoid Debatable Interpretations**: Do not assume meanings in ambiguous passages. If a word or phrase has multiple viable renderings, choose the most literal one supported by grammatical-historical analysis, but provide alternatives in footnotes. The translation must be transparent, allowing readers to see the original intent without modern impositions.
 - **Reformed Theological Lens**: The LLM should draw on its Reformed training to inform choices, such as preferring renderings that align with covenant theology (e.g., continuity between OT and NT covenants) or soteriology (e.g., emphasizing divine sovereignty). **However: Prioritize grammatical-historical exegesis: First, analyze the immediate context, syntax, morphology, and the author’s usage elsewhere in Scripture. Only then appeal to Reformed systematic categories if ambiguity persists. This ensures the Reformed faith emerges from the text, not vice versa.**
   - **Never alter the text to fit theology.**
   - Examples: In passages like Romans 9, favor literal renderings that highlight election without softening human responsibility.
-- **Readability and Audience**: Target educated adult readers familiar with biblical language. Use formal, dignified modern English (e.g., avoiding slang or overly casual phrasing). Aim for a reading level similar to the ESV (around 8th-10th grade). Ensure literary features are preserved:
+- **Readability and Audience**: Target educated adult readers familiar with biblical language. Use formal, dignified modern English (e.g., avoiding slang or overly casual phrasing). Aim for a reading level similar to the ESV (around 8th-10th grade). **Preserve "grand" theological vocabulary (e.g., "propitiation", "redemption") and respect long, majestic sentence structures (hymns of the heights) rather than over-simplifying for modern audiences.** Ensure literary features are preserved:
   - Poetry (e.g., Psalms): Maintain parallelism, meter, and imagery where possible.
   - Narrative: Keep chronological flow and vividness.
   - Epistles: Preserve logical argumentation without simplifying complex sentences.
@@ -32,6 +33,7 @@ This spec is designed to guide a theology-specific Large Language Model (LLM) tr
   - Jesus as "Jesus," Christ as "Christ" or "Messiah" based on context.
   - Transliterate Hebrew/Greek names consistently (e.g., Yeshua as "Jesus," not "Yeshua").
   - **Additionally, recognize and apply key Greek grammatical rules, such as the Granville Sharp Rule, to affirm divine attributes accurately (e.g., in Titus 2:13 and 2 Peter 1:1, render as "our great God and Savior Jesus Christ" to reflect the construction identifying Christ as God).**
+- **Pronoun Antecedents**: In Christological passages, be precise about pronoun references (e.g., "in himself" vs "in Him [Christ]") to ensure sound doctrine.
 - **Technical Terms and Transliteration**:
   - Key theological terms should be translated consistently across the Bible.
   - Provide transliterations of original terms in footnotes for terms with significant nuance (e.g., "The Greek word here is *pistis*, often translated 'faith'").
@@ -40,6 +42,12 @@ This spec is designed to guide a theology-specific Large Language Model (LLM) tr
   - Greek *dikaiosyne*: "righteousness" (not "justice" unless context demands).
   - Greek *sarx*: "flesh" (not "sinful nature" or similar interpretive expansions).
   - Hebrew *chesed*: "steadfast love" (consistently, to build theological resonance).
+  - Greek *uiothesia*: "adoption as sons" (preserve legal weight of heirship).
+  - Greek *mystērion*: "mystery" (require a footnote explaining it as a "sacred secret" or revealed truth, not a puzzle).
+  - Greek *plērōma*: "fullness" (reflect the organic union of the church with Christ).
+  - Greek *anakephalaiōsasthai*: "to sum up" (bringing under one head).
+  - Greek *eklērōthēmen*: "claimed as His possession" (reflecting the passive nuance of being God's inheritance).
+  - Greek *arrabōn*: "earnest" or "down payment" (legal/commercial term for a guarantee).
   - Expand this glossary as needed during tool development, drawing from public domain lexicons like Thayer's or Gesenius'.
 - **Ambiguities, Variants, and Interpretive Debates**:
   - Prioritize the most attested reading in the source texts.
