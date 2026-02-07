@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .verse-num {
+    @apply text-slate-400 text-xs align-super font-serif mr-1;
+  }
+  .chapter-heading {
+    @apply text-4xl font-serif font-bold mt-12 mb-8 text-center;
+  }
+  .supplied {
+    @apply italic text-slate-600 dark:text-slate-400;
+  }
+  
+  /* Ensure select option colors are respected where possible */
+  select option {
+    @apply bg-white dark:bg-slate-900 text-slate-900 dark:text-white;
+  }
+  select option:disabled {
+    @apply text-slate-400 dark:text-slate-600;
+  }
+
+  .footnote-popover {
+    @apply fixed z-[100] bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-lg p-4 max-w-xs text-sm leading-normal transition-opacity duration-200 pointer-events-none;
+  }
+  .footnote-popover.active {
+    @apply opacity-100 pointer-events-auto;
+  }
+  .footnote-popover:not(.active) {
+    @apply opacity-0;
+  }
+
+  /* Custom Scrollbar */
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-slate-200 dark:bg-slate-700 rounded-full;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-300 dark:bg-slate-600;
+  }
+}

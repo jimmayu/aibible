@@ -1,0 +1,27 @@
+<div class="footnotes mt-24 pt-12 border-t border-slate-200 dark:border-slate-700">
+    <details open class="group">
+        <summary class="list-none cursor-pointer flex items-center justify-between text-slate-400 font-sans uppercase tracking-widest text-sm">
+            <span>Footnotes</span>
+            <span class="group-open:rotate-180 transition-transform">▼</span>
+        </summary>
+        <div class="max-h-80 overflow-y-auto pr-2 custom-scrollbar">
+            <ol class="mt-6 space-y-4 text-sm text-slate-600 dark:text-slate-400 font-sans">
+                {{ range .chapters }}
+                  {{ $ch := .chapter }}
+                  {{ range .verses }}
+                    {{ $v := .verse }}
+                    {{ range .footnotes }}
+                      <li id="fn-c{{ $ch }}-v{{ $v }}-{{ .id }}" class="flex gap-4">
+                        <span class="text-slate-300">{{ .id }}.</span>
+                        <div>
+                          {{ .note }}
+                          <a href="#ref-c{{ $ch }}-v{{ $v }}-{{ .id }}" class="text-blue-500 hover:underline ml-1">↩</a>
+                        </div>
+                      </li>
+                    {{ end }}
+                  {{ end }}
+                {{ end }}
+            </ol>
+        </div>
+    </details>
+</div>
