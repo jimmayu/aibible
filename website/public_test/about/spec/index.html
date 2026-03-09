@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en-us" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Specification | Modern AI Bible Translation</title>
+    
+    
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+
+<body class="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100 font-serif leading-relaxed">
+    <div class="max-w-3xl mx-auto px-6 py-12 pt-24">
+        
+<article class="prose prose-slate lg:prose-xl dark:prose-invert mx-auto">
+    <h1 class="text-center font-serif decorative">Translation Specification</h1>
+    <h1 id="translation-specification">Translation Specification</h1>
+<p>The Modern AI Bible Translation follows an &ldquo;essentially literal&rdquo; approach, prioritizing word-for-word fidelity where possible.</p>
+<h2 id="key-principles">Key Principles</h2>
+<ul>
+<li><strong>Source Texts</strong>: Masoretic Text (OT) and Byzantine Majority Text (NT).</li>
+<li><strong>Philosophy</strong>: Accurate, transparent, and reverent.</li>
+<li><strong>Language Shifts</strong>: Significant shifts (like Aramaic in Daniel) are indicated by indentation.</li>
+<li><strong>Symbolic Literalness</strong>: Preserving original imagery (e.g., &ldquo;son of man&rdquo;) for theological depth.</li>
+<li><strong>Italics</strong>: Used for words supplied for clarity.</li>
+</ul>
+
+</article>
+
+    </div>
+    <nav id="top-nav" class="fixed top-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 transition-transform duration-300 translate-y-0 z-50">
+    <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <select id="book-select" class="bg-transparent font-sans font-bold text-sm focus:outline-none">
+                
+                
+                
+                <option value="genesis" 
+                    
+                    disabled class="text-slate-400">
+                    Genesis
+                </option>
+                
+                
+                
+                <option value="exodus" 
+                    
+                    disabled class="text-slate-400">
+                    Exodus
+                </option>
+                
+                
+                
+                <option value="leviticus" 
+                    
+                    disabled class="text-slate-400">
+                    Leviticus
+                </option>
+                
+                
+                
+                <option value="numbers" 
+                    
+                    disabled class="text-slate-400">
+                    Numbers
+                </option>
+                
+                
+                
+                <option value="deuteronomy" 
+                    
+                    disabled class="text-slate-400">
+                    Deuteronomy
+                </option>
+                
+                
+                
+                <option value="joshua" 
+                    
+                    disabled class="text-slate-400">
+                    Joshua
+                </option>
+                
+                
+                
+                <option value="judges" 
+                    
+                    disabled class="text-slate-400">
+                    Judges
+                </option>
+                
+                
+                
+                <option value="ruth" 
+                    
+                    disabled class="text-slate-400">
+                    Ruth
+                </option>
+                
+                
+                
+                <option value="1 samuel" 
+                    
+                    disabled class="text-slate-400">
+                    1 Samuel
+                </option>
+                
+                
+                
+                <option value="2 samuel" 
+                    
+                    disabled class="text-slate-400">
+                    2 Samuel
+                </option>
+                
+                
+                
+                <option value="1 kings" 
+                    
+                    disabled class="text-slate-400">
+                    1 Kings
+                </option>
+                
+                
+                
+                <option value="2 kings" 
+                    
+                    disabled class="text-slate-400">
+                    2 Kings
+                </option>
+                
+                
+                
+                <option value="1 chronicles" 
+                    
+                    disabled class="text-slate-400">
+                    1 Chronicles
+                </option>
+                
+                
+                
+                <option value="2 chronicles" 
+                    
+                    disabled class="text-slate-400">
+                    2 Chronicles
+                </option>
+                
+                
+                
+                <option value="ezra" 
+                    
+                    disabled class="text-slate-400">
+                    Ezra
+                </option>
+                
+                
+                
+                <option value="nehemiah" 
+                    
+                    disabled class="text-slate-400">
+                    Nehemiah
+                </option>
+                
+                
+                
+                <option value="esther" 
+                    
+                    disabled class="text-slate-400">
+                    Esther
+                </option>
+                
+                
+                
+                <option value="job" 
+                    
+                    disabled class="text-slate-400">
+                    Job
+                </option>
+                
+                
+                
+                <option value="psalms" 
+                    
+                    disabled class="text-slate-400">
+                    Psalms
+                </option>
+                
+                
+                
+                <option value="proverbs" 
+                    
+                    disabled class="text-slate-400">
+                    Proverbs
+                </option>
+                
+                
+                
+                <option value="ecclesiastes" 
+                    
+                    disabled class="text-slate-400">
+                    Ecclesiastes
+                </option>
+                
+                
+                
+                <option value="song of solomon" 
+                    
+                    disabled class="text-slate-400">
+                    Song of Solomon
+                </option>
+                
+                
+                
+                <option value="isaiah" 
+                    
+                    disabled class="text-slate-400">
+                    Isaiah
+                </option>
+                
+                
+                
+                <option value="jeremiah" 
+                    
+                    disabled class="text-slate-400">
+                    Jeremiah
+                </option>
+                
+                
+                
+                <option value="lamentations" 
+                    
+                    disabled class="text-slate-400">
+                    Lamentations
+                </option>
+                
+                
+                
+                <option value="ezekiel" 
+                    
+                    disabled class="text-slate-400">
+                    Ezekiel
+                </option>
+                
+                
+                
+                <option value="daniel" 
+                    
+                    >
+                    Daniel
+                </option>
+                
+                
+                
+                <option value="hosea" 
+                    
+                    disabled class="text-slate-400">
+                    Hosea
+                </option>
+                
+                
+                
+                <option value="joel" 
+                    
+                    disabled class="text-slate-400">
+                    Joel
+                </option>
+                
+                
+                
+                <option value="amos" 
+                    
+                    disabled class="text-slate-400">
+                    Amos
+                </option>
+                
+                
+                
+                <option value="obadiah" 
+                    
+                    disabled class="text-slate-400">
+                    Obadiah
+                </option>
+                
+                
+                
+                <option value="jonah" 
+                    
+                    disabled class="text-slate-400">
+                    Jonah
+                </option>
+                
+                
+                
+                <option value="micah" 
+                    
+                    disabled class="text-slate-400">
+                    Micah
+                </option>
+                
+                
+                
+                <option value="nahum" 
+                    
+                    disabled class="text-slate-400">
+                    Nahum
+                </option>
+                
+                
+                
+                <option value="habakkuk" 
+                    
+                    disabled class="text-slate-400">
+                    Habakkuk
+                </option>
+                
+                
+                
+                <option value="zephaniah" 
+                    
+                    disabled class="text-slate-400">
+                    Zephaniah
+                </option>
+                
+                
+                
+                <option value="haggai" 
+                    
+                    disabled class="text-slate-400">
+                    Haggai
+                </option>
+                
+                
+                
+                <option value="zechariah" 
+                    
+                    disabled class="text-slate-400">
+                    Zechariah
+                </option>
+                
+                
+                
+                <option value="malachi" 
+                    
+                    disabled class="text-slate-400">
+                    Malachi
+                </option>
+                
+                
+                
+                <option value="matthew" 
+                    
+                    disabled class="text-slate-400">
+                    Matthew
+                </option>
+                
+                
+                
+                <option value="mark" 
+                    
+                    disabled class="text-slate-400">
+                    Mark
+                </option>
+                
+                
+                
+                <option value="luke" 
+                    
+                    disabled class="text-slate-400">
+                    Luke
+                </option>
+                
+                
+                
+                <option value="john" 
+                    
+                    disabled class="text-slate-400">
+                    John
+                </option>
+                
+                
+                
+                <option value="acts" 
+                    
+                    disabled class="text-slate-400">
+                    Acts
+                </option>
+                
+                
+                
+                <option value="romans" 
+                    
+                    disabled class="text-slate-400">
+                    Romans
+                </option>
+                
+                
+                
+                <option value="1 corinthians" 
+                    
+                    disabled class="text-slate-400">
+                    1 Corinthians
+                </option>
+                
+                
+                
+                <option value="2 corinthians" 
+                    
+                    disabled class="text-slate-400">
+                    2 Corinthians
+                </option>
+                
+                
+                
+                <option value="galatians" 
+                    
+                    disabled class="text-slate-400">
+                    Galatians
+                </option>
+                
+                
+                
+                <option value="ephesians" 
+                    
+                    >
+                    Ephesians
+                </option>
+                
+                
+                
+                <option value="philippians" 
+                    
+                    disabled class="text-slate-400">
+                    Philippians
+                </option>
+                
+                
+                
+                <option value="colossians" 
+                    
+                    disabled class="text-slate-400">
+                    Colossians
+                </option>
+                
+                
+                
+                <option value="1 thessalonians" 
+                    
+                    disabled class="text-slate-400">
+                    1 Thessalonians
+                </option>
+                
+                
+                
+                <option value="2 thessalonians" 
+                    
+                    disabled class="text-slate-400">
+                    2 Thessalonians
+                </option>
+                
+                
+                
+                <option value="1 timothy" 
+                    
+                    disabled class="text-slate-400">
+                    1 Timothy
+                </option>
+                
+                
+                
+                <option value="2 timothy" 
+                    
+                    disabled class="text-slate-400">
+                    2 Timothy
+                </option>
+                
+                
+                
+                <option value="titus" 
+                    
+                    disabled class="text-slate-400">
+                    Titus
+                </option>
+                
+                
+                
+                <option value="philemon" 
+                    
+                    disabled class="text-slate-400">
+                    Philemon
+                </option>
+                
+                
+                
+                <option value="hebrews" 
+                    
+                    disabled class="text-slate-400">
+                    Hebrews
+                </option>
+                
+                
+                
+                <option value="james" 
+                    
+                    disabled class="text-slate-400">
+                    James
+                </option>
+                
+                
+                
+                <option value="1 peter" 
+                    
+                    disabled class="text-slate-400">
+                    1 Peter
+                </option>
+                
+                
+                
+                <option value="2 peter" 
+                    
+                    disabled class="text-slate-400">
+                    2 Peter
+                </option>
+                
+                
+                
+                <option value="1 john" 
+                    
+                    disabled class="text-slate-400">
+                    1 John
+                </option>
+                
+                
+                
+                <option value="2 john" 
+                    
+                    disabled class="text-slate-400">
+                    2 John
+                </option>
+                
+                
+                
+                <option value="3 john" 
+                    
+                    disabled class="text-slate-400">
+                    3 John
+                </option>
+                
+                
+                
+                <option value="jude" 
+                    
+                    disabled class="text-slate-400">
+                    Jude
+                </option>
+                
+                
+                
+                <option value="revelation" 
+                    
+                    disabled class="text-slate-400">
+                    Revelation
+                </option>
+                
+            </select>
+            <span class="text-slate-300">|</span>
+            <span id="chapter-indicator" class="font-sans text-sm font-bold">Chapter 1</span>
+        </div>
+        <div class="flex items-center gap-6">
+            <button id="menu-toggle" class="p-2 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <button id="theme-toggle" class="p-2 text-slate-500 hover:text-slate-900 dark:hover:text-white">
+                <svg class="w-5 h-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/></svg>
+                <svg class="w-5 h-5 hidden dark:block" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<div id="main-menu" class="hidden fixed top-16 right-6 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-4 z-50">
+    <ul class="space-y-2">
+        
+        <li><a href="/about/spec/" class="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 rounded font-sans">Specification</a></li>
+        
+        <li><a href="/about/copyright/" class="block px-4 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-700 rounded font-sans">Copyright</a></li>
+        
+    </ul>
+</div>
+
+    <p>Modern AI Bible Translation</p>
+
+    
+    <script src="/js/navigation.js"></script>
+    
+    <script src="/js/reader.js"></script>
+    
+    <script src="/js/footnotes.js"></script>
+</body>
+</html>
