@@ -1,0 +1,7 @@
+Start building sites … 
+hugo v0.122.0-b9a03bd59d5f71a529acb3e33f995e0ef332b3aa+extended linux/amd64 BuildDate=2024-01-26T15:54:24Z VendorInfo=gohugoio
+
+WARN  found no layout file for "html" for kind "section": You should create a template file which matches Hugo Layouts Lookup Rules for this combination.
+WARN  found no layout file for "html" for kind "taxonomy": You should create a template file which matches Hugo Layouts Lookup Rules for this combination.
+Total in 77 ms
+Error: error building site: render: failed to render pages: render of "page" failed: "/mnt/data/docker/code-server/project/aibible/website/layouts/books/book-continuous.html:12:19": execute of template failed: template: books/book-continuous.html:12:19: executing "main" at <partial "verse.html" (dict "context" . "chapter" $chapterNum)>: error calling partial: "/mnt/data/docker/code-server/project/aibible/website/layouts/partials/verse.html:7:24": execute of template failed: template: partials/verse.html:7:24: executing "partials/verse.html" at <.id>: can't evaluate field id in type interface {}
