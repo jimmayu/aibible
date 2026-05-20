@@ -1,0 +1,19 @@
+# .gitignore
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE/Editor
+.vscode/
+.idea/
+
+# Build outputs and temporary files
+dist/
+build/
+*.log
+website/public_debug/
+website/public_test/
