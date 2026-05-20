@@ -19,7 +19,20 @@ To produce an accurate, transparent, and reverent translation of the Bible using
 - `/website`: The static site for hosting the translation.
 
 ## Getting Started
-(Placeholder for setup instructions using the tools in `/src`)
+1. **Prerequisites**: Install [Hugo (Extended Edition)](https://gohugo.io/installation/) and [Node.js](https://nodejs.org/).
+2. **Install Dependencies**:
+   ```bash
+   cd website
+   npm install
+   ```
+3. **Running the Website**:
+   ```bash
+   npm start
+   ```
+4. **Building for Production**:
+   ```bash
+   npm run build
+   ```
 
 ## Contributing
 Please see `CONTRIBUTING.md` for guidelines.
