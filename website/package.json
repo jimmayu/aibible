@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "MABT Bible Web App Hugo + TailwindCSS Foundation",
   "scripts": {
+    "build": "NODE_ENV=production tailwindcss -i ./assets/css/main.css -o ./assets/css/style.css --minify && hugo --minify",
+    "hugo:dev": "hugo server -D --bind 0.0.0.0",
     "start": "concurrently \"npm run watch:css\" \"npm run hugo:dev\"",
-    "hugo:dev": "./bin/hugo server -D --bind 0.0.0.0",
-    "watch:css": "tailwindcss -i ./assets/css/main.css -o ./assets/css/style.css --watch",
-    "build": "NODE_ENV=production tailwindcss -i ./assets/css/main.css -o ./assets/css/style.css --minify && ./bin/hugo --minify"
+    "watch:css": "tailwindcss -i ./assets/css/main.css -o ./assets/css/style.css --watch"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.10",
