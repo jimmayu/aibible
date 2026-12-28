@@ -14,6 +14,7 @@ from mabt.paths import (
     BYZANTINE,
     NORMALIZED_DIR,
     PINNED_BYZANTINE_COMMIT,
+    ROOT,
     SOURCE_EDITION,
     STRONGS_CSV,
 )
@@ -27,13 +28,39 @@ class IngestError(ValueError):
 
 
 def current_byzantine_commit() -> str:
+    """Return the pinned gitlink, even when the submodule is not checked out."""
+    gitlink = subprocess.run(
+        [
+            "git",
+            "rev-parse",
+            "HEAD:data/source/source-texts/byzantine-majority-text",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    if gitlink.returncode == 0 and gitlink.stdout.strip():
+        return gitlink.stdout.strip()
+    if not (BYZANTINE / ".git").exists() and not (BYZANTINE / "README.md").is_file():
+        raise IngestError("Byzantine submodule is not available")
     result = subprocess.run(
         ["git", "-C", str(BYZANTINE), "rev-parse", "HEAD"],
         check=True,
         capture_output=True,
         text=True,
     )
-    return result.stdout.strip()
+    commit = result.stdout.strip()
+    parent = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
+    )
+    if commit == parent.stdout.strip():
+        raise IngestError("Byzantine submodule is not checked out")
+    return commit
 
 
 def assert_pinned_submodule() -> str:
