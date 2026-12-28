@@ -1,0 +1,3 @@
+[submodule "data/source/source-texts/byzantine-majority-text"]
+	path = data/source/source-texts/byzantine-majority-text
+	url = https://github.com/byztxt/byzantine-majority-text.git

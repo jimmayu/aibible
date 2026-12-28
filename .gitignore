@@ -1,19 +1,45 @@
-# .gitignore
-
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+website/node_modules/
+
+# Hugo
+# website/public/ stays committed until the site can be rebuilt from source.
+website/resources/
+.hugo_build.lock
+website/.hugo_build.lock
+
+# Backups, logs, and local build leftovers
+*.backup
+*.log
+website/out.txt
 
 # IDE/Editor
 .vscode/
 .idea/
+*.swp
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Build outputs and temporary files
 dist/
 build/
-*.log
 website/public_debug/
 website/public_test/
