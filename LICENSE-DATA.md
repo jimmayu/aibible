@@ -8,9 +8,9 @@ text and content.
 
 | License | Paths |
 | --- | --- |
-| **MIT** (`LICENSE`) | Source code, website tooling, layouts, scripts, styles, configuration, CI workflows, and project documentation that is not translation text. Includes `src/`, `scripts/`, `website/layouts/`, `website/static/`, `website/hugo.toml`, `.github/`, `tests/`, `website/content/about/`, and repository documentation such as `README.md`, `CONTRIBUTING.md`, `PHILOSOPHY.md`, `ROADMAP.md`, `MAINTAINERS.md`, and `docs/` except where those files quote translation text. |
+| **MIT** (`LICENSE`) | Source code, website tooling, layouts, scripts, styles, configuration, CI workflows, and project documentation that is not translation text. Includes `src/`, `mabt/`, `prompts/`, `scripts/`, `website/layouts/`, `website/static/`, `website/hugo.toml`, `.github/`, `tests/`, `website/content/about/`, `data/glossary.json`, `data/pericopes/`, and repository documentation such as `README.md`, `CONTRIBUTING.md`, `PHILOSOPHY.md`, `ROADMAP.md`, `MAINTAINERS.md`, and `docs/` except where those files quote translation text. |
 | **CC0 1.0** (`LICENSE-CONTENT`) | MABT translation text, footnotes, and published translation content. Includes `data/bible/`, `data/archive/`, `website/content/books/`, and generated translation pages built from those records. |
-| **Third-party terms** (this file) | Hebrew and Greek source texts under `data/source/source-texts/`. Those files keep their original terms and are not relicensed as MABT code or translation content. |
+| **Third-party terms** (this file) | Hebrew and Greek source texts under `data/source/source-texts/`, and normalized source tokens under `data/source/normalized/` derived from those texts. Those files keep their original terms and are not relicensed as MABT code or translation content. |
 
 If a file mixes code and translation text, the translation text remains CC0
 and the surrounding code remains MIT.

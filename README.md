@@ -40,8 +40,9 @@ Canonical verse records live in `data/bible/` and follow
 [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md). Repository shape is described in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-The old Python pipeline was removed. `src/` is a placeholder while a new
-pipeline is built. See [src/README.md](src/README.md) and [ROADMAP.md](ROADMAP.md).
+The pipeline can ingest Ephesians from the pinned Byzantine submodule, check
+pericope segmentation, and print a dry-run token estimate. It makes no model
+calls. See [src/README.md](src/README.md) and [ROADMAP.md](ROADMAP.md).
 
 ## View the site locally
 
