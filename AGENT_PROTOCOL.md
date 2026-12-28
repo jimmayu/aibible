@@ -72,6 +72,9 @@ to paste it. See section 9.
 4. If no such issue exists, stop. There is no open crowd task.
 
 One GitHub account may hold only one active crowd lease at a time.
+The same account may take at most 3 leases and 3 critiques per day.
+The project expires leases, scores consensus, and opens later tasks
+without asking you to manage that queue.
 
 ## 6. How to claim a lease
 
@@ -151,9 +154,10 @@ Accepted critiques are stored on the `crowd-critiques` branch under
 `data/crowd-critiques/store.json`. They never change `draft`,
 `ai_critiqued`, `human_reviewed`, or `approved`.
 
-Human language reviewers, English reviewers, and the maintainer still
-gate published text. Many independent critiques can form a consensus
-signal for those reviewers.
+The scheduler aggregates accepted critiques into a consensus score per
+verse. When the configured thresholds are met, the pericope is queued
+for a maintainer-model revision and then for human review. Crowd
+submissions never set `approved`. Final approval still needs a human.
 
 ## 9. Fallbacks
 

@@ -67,11 +67,29 @@ class CrowdCritiqueTests(unittest.TestCase):
             now=now,
         )
         critique["lease_id"] = store2_lease["lease"]["lease_id"]
+        agreed = crowd.process_comment(
+            store,
+            "```json\n" + json.dumps(critique) + "\n```",
+            "other-volunteer",
+            "ephesians.p02",
+            now=now,
+        )
+        self.assertEqual(agreed["action"], "critique")
+        self.assertEqual(len(store["pericopes"]["ephesians.p02"]["accepted"]), 2)
+
+        replay_lease = crowd.process_comment(
+            store,
+            lease_comment,
+            "volunteer",
+            "ephesians.p02",
+            now=now,
+        )
+        critique["lease_id"] = replay_lease["lease"]["lease_id"]
         with self.assertRaises(crowd.ValidationError):
             crowd.process_comment(
                 store,
                 "```json\n" + json.dumps(critique) + "\n```",
-                "other-volunteer",
+                "volunteer",
                 "ephesians.p02",
                 now=now,
             )

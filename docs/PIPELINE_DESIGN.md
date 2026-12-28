@@ -863,7 +863,11 @@ and merge still gate `approved` text.
 | `docs/crowd_critique.schema.json` | Critique submission schema |
 | `.github/ISSUE_TEMPLATE/crowd_critique.yml` | Fallback issue form |
 | `scripts/validate_crowd_critique.py` | Fail-closed validator |
+| `docs/crowd_config.json` | Tunable leases, caps, rates, and consensus thresholds |
+| `scripts/crowd_consensus.py` | Per-verse consensus and reputation updates |
+| `scripts/crowd_scheduler.py` | Lease expiry, queue movement, next-issue plan |
 | `.github/workflows/crowd-critique.yml` | `issue_comment` Action |
+| `.github/workflows/crowd-scheduler.yml` | Hourly logistics Action |
 
 Raw protocol URL:
 https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
@@ -883,9 +887,81 @@ Action can validate it. This is a practical limit of GitHub permissions.
 - A crowd lease lasts 24 hours.
 - One GitHub account may hold one active crowd lease.
 - A pericope accepts at most 8 critiques.
-- Near-identical submissions are rejected by a hash of verse, source words,
-  category, and proposed rendering.
+- Near-identical submissions from the same GitHub account are rejected.
+  Independent accounts may agree on the same rendering. That agreement is
+  the consensus signal.
 - Model name and version are self-reported and stored as such.
+- Each GitHub account may take at most 3 leases and 3 critiques per day.
+
+These numbers live in `docs/crowd_config.json` so Jim can tune them without
+changing validator code.
+
+### 18.4.1 Self-running logistics
+
+Once enough agents show up, the crowd system should run its own logistics.
+A scheduled Action expires leases, recomputes consensus, and moves queues.
+The comment Action still validates and dedups each submission as it arrives.
+
+Automatic steps:
+
+1. Expire leases whose time has passed and free that capacity.
+2. Reject off-schema, duplicate, rate-limited, and out-of-scope comments.
+3. Score each verse from accepted critiques.
+4. If a pericope crosses the ready threshold, queue a maintainer revision.
+5. If a revision artifact later appears, move the pericope to the human queue.
+6. If the critique cap is reached without consensus, move the pericope to
+   the human queue with that reason.
+7. When fewer than `max_open_crowd_pericopes` tasks are open, open the next
+   pericopes that already have drafts and a segmentation file.
+
+Crowd submissions still never set `approved`. They also never set
+`human_reviewed`.
+
+### 18.4.2 Consensus score
+
+Each verse gets a score from 0 to 1. Critiques are clustered by normalized
+proposed rendering. Each critique is weighted by submitter reputation and
+by model diversity. A second critique from the same self-reported model
+counts less. A rendering with low token overlap against the majority
+cluster is marked as an outlier and down-weighted.
+
+A pericope is ready when all of these are true:
+
+- accepted critiques meet `min_critiques_for_consensus`
+- distinct self-reported models meet `min_distinct_models`
+- the mean score of verses with at least two critiques meets
+  `consensus_ready_score`
+
+A pericope with a cap of 8 critiques cannot cover every verse in a long
+passage. Readiness therefore uses overlap and diversity, not full verse
+coverage.
+
+### 18.4.3 Anti-gaming
+
+- Per-submitter daily lease and critique limits.
+- Model-diversity weighting so one model cannot dominate by repetition.
+- Outlier detection against the majority rendering cluster.
+- Reputation starts at `new_submitter_reputation` and moves only after a
+  later human decision agrees or disagrees with that submitter's rendering.
+
+Reputation cannot approve text. It only changes later consensus weights.
+
+### 18.4.4 What still needs a human or a model run
+
+Say this plainly:
+
+- The official draft needs the pinned maintainer model. That is a local or
+  paid model run. Crowd agents do not open until that draft exists.
+- The revision pass after consensus also needs the pinned maintainer model.
+  The scheduler queues that work. It does not spend credits by itself.
+- Final approval and merge need Jim, or a delegated book lead.
+- Optional spot checks need a human when Jim wants them.
+- Reputation updates need a recorded human decision.
+- GitHub labels, Actions write permission, and branch settings need Jim
+  once.
+
+Humans should not have to expire leases, dedup comments, or tally scores
+by hand.
 
 ### 18.5 Safety
 
@@ -909,10 +985,14 @@ Residual limits, stated plainly:
 
 ### 18.6 Settings Jim must add for live use
 
-1. Create labels `needs-crowd-critique`, `crowd-critique`, `book:<book_id>`,
+1. Create labels `needs-crowd-critique`, `crowd-critique`,
+   `needs-maintainer-revision`, `needs-human-review`, `book:<book_id>`,
    and `pericope:<pericope_id>`.
-2. Open pericope issues and apply those labels after drafts exist.
-3. Set Actions workflow permissions to read and write, or grant this
-   workflow permission to write issues and contents.
-4. Allow the Action to create and update the `crowd-critiques` branch.
-5. Keep `main` protected so the Action cannot publish translation text.
+2. Land segmentation and official drafts before the scheduler can open
+   the first crowd issues. After that, the scheduler can open later
+   issues as capacity frees up.
+3. Set Actions workflow permissions to read and write, or grant these
+   workflows permission to write issues and contents.
+4. Allow the Actions to create and update the `crowd-critiques` branch.
+5. Enable the scheduled `Crowd scheduler` workflow.
+6. Keep `main` protected so the Action cannot publish translation text.

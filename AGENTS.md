@@ -10,7 +10,8 @@ https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
 
 A volunteer can paste that URL into an agent with a line such as
 "go here and help". The agent may submit critiques. It may not write
-canonical drafts or approve verses.
+canonical drafts or approve verses. Lease expiry, validation, consensus
+scoring, and queue movement run automatically after submissions arrive.
 
 Human contribution rules remain in [CONTRIBUTING.md](CONTRIBUTING.md).
 The Phase 3 design is in [docs/PIPELINE_DESIGN.md](docs/PIPELINE_DESIGN.md).

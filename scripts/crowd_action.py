@@ -17,6 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from crowd_config import load_config  # noqa: E402
+from crowd_scheduler import run_schedule  # noqa: E402
 from validate_crowd_critique import (  # noqa: E402
     ValidationError,
     load_store,
@@ -67,7 +69,10 @@ def plan_from_event(event: dict, store: dict) -> dict:
             body,
             login,
             expected_pericope=pericope_id,
+            config=load_config(),
         )
+        if result.get("action") == "critique":
+            run_schedule(store, load_config())
     except ValidationError as exc:
         return {
             "action": "reject",

@@ -16,6 +16,10 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from crowd_config import load_config  # noqa: E402
+
 SCHEMA_VERSION = "1.0.0"
 PROTOCOL_VERSION = "1.0.0"
 KIND_CRITIQUE = "crowd_critique"
@@ -254,13 +258,14 @@ def validate_critique(payload: dict) -> dict:
     }
 
 
-def dedup_key(critique: dict) -> str:
+def dedup_key(critique: dict, submitter: str = "") -> str:
     material = {
         "pericope_id": critique["pericope_id"],
         "verse_ref": critique["verse_ref"].lower(),
         "source_words": [word.lower() for word in critique["source_words"]],
         "issue_category": critique["issue_category"],
         "proposed_rendering": " ".join(critique["proposed_rendering"].lower().split()),
+        "submitter": submitter,
     }
     blob = json.dumps(material, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -272,6 +277,14 @@ def empty_store() -> dict:
         "next_lease": 1,
         "leases": [],
         "pericopes": {},
+        "reputation": {},
+        "rate": {},
+        "consensus": {},
+        "open_pericopes": [],
+        "revision_queue": [],
+        "human_queue": [],
+        "spot_check_queue": [],
+        "ready_count": 0,
     }
 
 
@@ -285,6 +298,14 @@ def load_store(path: Path) -> dict:
     data.setdefault("next_lease", 1)
     data.setdefault("leases", [])
     data.setdefault("pericopes", {})
+    data.setdefault("reputation", {})
+    data.setdefault("rate", {})
+    data.setdefault("consensus", {})
+    data.setdefault("open_pericopes", [])
+    data.setdefault("revision_queue", [])
+    data.setdefault("human_queue", [])
+    data.setdefault("spot_check_queue", [])
+    data.setdefault("ready_count", 0)
     return data
 
 
@@ -313,21 +334,56 @@ def find_lease(store: dict, lease_id: str) -> dict | None:
     return None
 
 
+def day_window(now: datetime) -> datetime:
+    return now - timedelta(hours=24)
+
+
+def count_recent(events: list[str], now: datetime) -> int:
+    cutoff = day_window(now)
+    return sum(1 for stamp in events if parse_time(stamp) > cutoff)
+
+
+def check_rate_limit(store: dict, login: str, kind: str, now: datetime, config: dict) -> None:
+    bucket = store.setdefault("rate", {}).setdefault(
+        login, {"leases": [], "critiques": []}
+    )
+    if kind == "lease":
+        if count_recent(bucket.get("leases") or [], now) >= config["submitter_leases_per_day"]:
+            fail("this GitHub account reached the daily lease limit")
+    elif count_recent(bucket.get("critiques") or [], now) >= config[
+        "submitter_critiques_per_day"
+    ]:
+        fail("this GitHub account reached the daily critique limit")
+
+
+def record_rate_event(store: dict, login: str, kind: str, now: datetime) -> None:
+    bucket = store.setdefault("rate", {}).setdefault(
+        login, {"leases": [], "critiques": []}
+    )
+    key = "leases" if kind == "lease" else "critiques"
+    bucket.setdefault(key, []).append(isoformat(now))
+
+
 def grant_lease(
     store: dict,
     request: dict,
     login: str,
     now: datetime | None = None,
+    config: dict | None = None,
 ) -> dict:
     now = now or utc_now()
+    config = config or load_config()
     expire_leases(store, now)
+    check_rate_limit(store, login, "lease", now, config)
     if active_lease_for_user(store, login):
         fail("this GitHub account already holds an active crowd lease")
     pericope_id = request["pericope_id"]
     bucket = store["pericopes"].setdefault(
-        pericope_id, {"accepted": [], "dedup_keys": []}
+        pericope_id, {"accepted": [], "dedup_keys": [], "queue_state": "open_for_crowd"}
     )
-    if len(bucket["accepted"]) >= PERICOPE_CAP:
+    if bucket.get("queue_state") not in {None, "open_for_crowd"}:
+        fail("this pericope is no longer open for crowd critiques")
+    if len(bucket["accepted"]) >= config["pericope_critique_cap"]:
         fail("this pericope already has the maximum number of critiques")
     lease_id = f"LSE-{int(store['next_lease']):06d}"
     store["next_lease"] = int(store["next_lease"]) + 1
@@ -337,10 +393,11 @@ def grant_lease(
         "login": login,
         "status": "active",
         "granted_at": isoformat(now),
-        "expires_at": isoformat(now + timedelta(hours=LEASE_HOURS)),
+        "expires_at": isoformat(now + timedelta(hours=int(config["lease_hours"]))),
         "agent": request["agent"],
     }
     store["leases"].append(lease)
+    record_rate_event(store, login, "lease", now)
     return lease
 
 
@@ -349,9 +406,12 @@ def accept_critique(
     critique: dict,
     login: str,
     now: datetime | None = None,
+    config: dict | None = None,
 ) -> dict:
     now = now or utc_now()
+    config = config or load_config()
     expire_leases(store, now)
+    check_rate_limit(store, login, "critique", now, config)
     lease = find_lease(store, critique["lease_id"])
     if lease is None:
         fail("lease_id is unknown")
@@ -362,13 +422,18 @@ def accept_critique(
     if lease["pericope_id"] != critique["pericope_id"]:
         fail("pericope_id does not match the lease")
     bucket = store["pericopes"].setdefault(
-        critique["pericope_id"], {"accepted": [], "dedup_keys": []}
+        critique["pericope_id"],
+        {"accepted": [], "dedup_keys": [], "queue_state": "open_for_crowd"},
     )
-    if len(bucket["accepted"]) >= PERICOPE_CAP:
+    if bucket.get("queue_state") not in {None, "open_for_crowd"}:
+        fail("this pericope is no longer open for crowd critiques")
+    if len(bucket["accepted"]) >= config["pericope_critique_cap"]:
         fail("this pericope already has the maximum number of critiques")
-    key = dedup_key(critique)
+    key = dedup_key(critique, login)
     if key in bucket["dedup_keys"]:
-        fail("near-identical critique already accepted")
+        fail("near-identical critique already accepted from this submitter")
+    if any(item.get("submitter") == login for item in bucket["accepted"]):
+        fail("this submitter already has an accepted critique on this pericope")
     record = dict(critique)
     record["accepted_at"] = isoformat(now)
     record["submitter"] = login
@@ -378,6 +443,7 @@ def accept_critique(
     bucket["dedup_keys"].append(key)
     lease["status"] = "fulfilled"
     lease["fulfilled_at"] = isoformat(now)
+    record_rate_event(store, login, "critique", now)
     return record
 
 
@@ -420,6 +486,7 @@ def process_comment(
     login: str,
     expected_pericope: str | None = None,
     now: datetime | None = None,
+    config: dict | None = None,
 ) -> dict:
     action, payload = parse_comment(comment)
     if action == "none":
@@ -427,9 +494,9 @@ def process_comment(
     if expected_pericope and payload["pericope_id"] != expected_pericope:
         fail("pericope_id does not match this issue")
     if action == "lease":
-        lease = grant_lease(store, payload, login, now=now)
+        lease = grant_lease(store, payload, login, now=now, config=config)
         return {"action": "lease", "lease": lease}
-    record = accept_critique(store, payload, login, now=now)
+    record = accept_critique(store, payload, login, now=now, config=config)
     return {"action": "critique", "critique": record}
 
 
