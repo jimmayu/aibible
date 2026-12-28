@@ -1,0 +1,33 @@
+name: Crowd critique
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  validate:
+    name: validate-crowd-comment
+    if: github.event.issue.pull_request == null
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout default branch only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Copy event payload
+        env:
+          EVENT_PATH: ${{ github.event_path }}
+        run: cp "$EVENT_PATH" /tmp/crowd-event.json
+
+      - name: Validate and file submission
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 scripts/crowd_workflow.py --event /tmp/crowd-event.json

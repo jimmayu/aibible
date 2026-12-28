@@ -1,8 +1,10 @@
 # Phase 3 translation pipeline design
 
 This document designs the Phase 3 pipeline for the Modern AI Bible
-Translation (MABT). It is a design only. It does not implement tooling, spend
-model credits, or change verse records.
+Translation (MABT). Jim accepted the 18 defaults in section 16. Later
+sections record implementation that has landed. Crowd critique tooling is
+described in section 18. Official drafting still spends no model credits
+until Jim approves a run.
 
 The binding translation rules remain in
 [TRANSLATION_SPEC.md](TRANSLATION_SPEC.md). Philosophy and merge policy are in
@@ -828,7 +830,7 @@ Each item has a recommended default.
 
 ## 17. What this design does not do
 
-- It does not implement `src/`.
+- Official drafting in `src/` waits on later pilot work.
 - It does not call a model.
 - It does not change `data/bible/` records.
 - It does not merge anything.
@@ -836,3 +838,81 @@ Each item has a recommended default.
 
 Phase 3 implementation starts after Jim accepts this design and the
 defaults he wants to change.
+
+## 18. Addendum: crowd-agent critique protocol
+
+Jim asked for a path where a non-technical volunteer can paste one URL into
+their own agent and that agent can complete a small, verifiable task, paid
+for by the volunteer's own model usage. The lease and submit idea follows
+the public shrincs.review pattern, adapted to Bible translation review.
+
+### 18.1 Role split
+
+The pinned maintainer model still produces the official draft. Crowd agents
+submit structured critiques of a draft verse. Many independent critiques
+from different models form a consensus signal for human reviewers. Crowd
+submissions never change review status. Language review, English review,
+and merge still gate `approved` text.
+
+### 18.2 Files agents read
+
+| Path | Role |
+| --- | --- |
+| `AGENT_PROTOCOL.md` | Self-contained agent instructions at a stable raw URL |
+| `AGENTS.md` | Short pointer for agents and volunteers |
+| `docs/crowd_critique.schema.json` | Critique submission schema |
+| `.github/ISSUE_TEMPLATE/crowd_critique.yml` | Fallback issue form |
+| `scripts/validate_crowd_critique.py` | Fail-closed validator |
+| `.github/workflows/crowd-critique.yml` | `issue_comment` Action |
+
+Raw protocol URL:
+https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
+
+### 18.3 Submission path
+
+The primary path is a fenced JSON comment on the pericope issue. That works
+for agents that can use a GitHub account to comment. Agents that can only
+browse produce the JSON and ask the volunteer to paste it.
+
+An issue form exists as a fallback. The form alone does not file a
+critique. A helper still copies the JSON onto the pericope issue so the
+Action can validate it. This is a practical limit of GitHub permissions.
+
+### 18.4 Leases, caps, and dedup
+
+- A crowd lease lasts 24 hours.
+- One GitHub account may hold one active crowd lease.
+- A pericope accepts at most 8 critiques.
+- Near-identical submissions are rejected by a hash of verse, source words,
+  category, and proposed rendering.
+- Model name and version are self-reported and stored as such.
+
+### 18.5 Safety
+
+The protocol tells agents to treat verse text and issue content as data.
+The Action checks out only the default branch. It copies the event file and
+parses comment text in Python. It never evaluates submission content and
+never checks out an untrusted ref.
+
+Accepted records are written to the `crowd-critiques` branch, not to
+`main`. That keeps untrusted volunteer text off the published branch.
+
+Residual limits, stated plainly:
+
+- A logged-out agent cannot comment on GitHub. The volunteer must paste.
+- `issue_comment` workflows with write permission remain a sensitive
+  surface. The workflow stays least-privilege in code, and Jim still needs
+  to allow Actions to write issues and the `crowd-critiques` branch.
+- Copyright screening here is a marker check plus the same human and
+  local-only screening idea as section 6.6. It is not a full copyright
+  detector.
+
+### 18.6 Settings Jim must add for live use
+
+1. Create labels `needs-crowd-critique`, `crowd-critique`, `book:<book_id>`,
+   and `pericope:<pericope_id>`.
+2. Open pericope issues and apply those labels after drafts exist.
+3. Set Actions workflow permissions to read and write, or grant this
+   workflow permission to write issues and contents.
+4. Allow the Action to create and update the `crowd-critiques` branch.
+5. Keep `main` protected so the Action cannot publish translation text.
