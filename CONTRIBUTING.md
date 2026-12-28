@@ -13,7 +13,7 @@ final approver. See [MAINTAINERS.md](MAINTAINERS.md).
 
 ## Setup
 
-1. Install Git, Python 3, and Node.js 22.
+1. Install Git, Python 3, and Hugo 0.122.0.
 2. Clone with submodules:
 
    ```bash
@@ -27,28 +27,26 @@ final approver. See [MAINTAINERS.md](MAINTAINERS.md).
    git submodule update --init --recursive
    ```
 
-3. View the committed site:
+3. Build and view the site:
 
    ```bash
-   python3 -m http.server -d website/public
+   cd website
+   hugo --minify
+   python3 -m http.server -d public
    ```
 
    Then open [http://localhost:8000/](http://localhost:8000/).
 
-4. Optional CSS work in `website/`:
+4. Run the content checks:
 
    ```bash
-   cd website
-   npm ci
-   npm run build:css
+   python3 scripts/check_content.py
+   python3 -m unittest discover -s tests
    ```
 
-Hugo 0.122.0 is the version that produced `website/public/`. A Hugo rebuild is
-not available yet because the site has no Hugo config. `npm start` and
-`npm run build` will fail until that config exists.
-
-The translation pipeline in `src/` is being rebuilt. Historical scripts remain
-in git history.
+Canonical translation records live in `data/bible/` and must follow
+[docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md). The translation pipeline in `src/`
+is being rebuilt. Historical scripts remain in git history.
 
 ## How translation review works
 
@@ -83,8 +81,10 @@ Every published verse needs a human review record with:
 | Reviewer | The GitHub handle of the human reviewer |
 | Date | ISO date of the human review (`YYYY-MM-DD`) |
 
-A pull request that adds or changes published translation text without these
-fields will not be merged.
+These fields map to `source`, `provenance`, and `review` in
+[docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md). A verse is `approved` only after
+maintainer approval. A pull request that adds or changes published translation
+text without these fields will not be merged.
 
 ## Style
 

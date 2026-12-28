@@ -25,35 +25,35 @@ under CC0, and keeps the review trail in the open.
 
 ## Current status
 
-The translation is incomplete. The book selector on the site currently marks
-Daniel, Matthew, and Ephesians with a checkmark. That mark means a page
-exists. It does not mean the book is a finished, reviewed translation.
+The translation is incomplete. No book is approved.
 
 | Book | Status |
 | --- | --- |
-| Ephesians 1-2 | Reviewed draft. Verified JSON in `data/ephesians_ch1_verified.json` and `data/ephesians_ch2_verified.json` (45 verses). These chapters are on the site. |
-| Ephesians 3-6 | English draft appears on the site. There is no verified JSON for these chapters. Treat them as unreviewed. |
-| Daniel | Draft HTML only, in `website/public/books/daniel/`. There is no source JSON in `data/`. |
-| Matthew | Chapter 1 is English (`data/matthew_ch1_verified.json` and `data/bible/matthew.json`). Chapters 2-28 in that JSON and on the site are placeholders still in Greek. |
+| Ephesians 1-2 | Unreviewed draft migrated from legacy verified JSON. |
+| Ephesians 3-6 | Unreviewed draft recovered from earlier rendered HTML. |
+| Daniel | Unreviewed draft recovered from earlier rendered HTML. The recovered numbering is mixed. Daniel will be retranslated. |
+| Matthew 1 | Unreviewed draft migrated from legacy verified JSON. |
+| Matthew 2-28 | Not yet translated. The site shows a notice. Placeholder Greek is not published. |
 | All other books | Not started. |
+
+Canonical verse records live in `data/bible/` and follow
+[docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md). Repository shape is described in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The old Python pipeline was removed. `src/` is a placeholder while a new
 pipeline is built. See [src/README.md](src/README.md) and [ROADMAP.md](ROADMAP.md).
 
 ## View the site locally
 
-The committed files in `website/public/` can be served as a static site:
+Install [Hugo 0.122.0](https://gohugo.io/installation/), then:
 
 ```bash
-python3 -m http.server -d website/public
+cd website
+hugo --minify
+python3 -m http.server -d public
 ```
 
-Then open [http://localhost:8000/](http://localhost:8000/). The home page
-redirects to Ephesians.
-
-The website source cannot be rebuilt yet. There is no Hugo config, and
-`npm start` / `npm run build` in `website/` will fail until that is restored.
-Hugo 0.122.0 is the version that produced the current `website/public/` files.
+Then open [http://localhost:8000/](http://localhost:8000/).
 
 ## Clone
 
@@ -70,30 +70,36 @@ If the submodule directory is empty:
 git submodule update --init --recursive
 ```
 
+## Checks
+
+```bash
+python3 scripts/check_content.py
+python3 -m unittest discover -s tests
+```
+
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `README.md`, `PHILOSOPHY.md`, `ROADMAP.md`, `CONTRIBUTING.md` | Project overview, translation philosophy, public roadmap, and contributor guide |
 | `docs/TRANSLATION_SPEC.md` | Binding translation rules |
+| `docs/DATA_SCHEMA.md` | Canonical verse JSON schema |
+| `docs/ARCHITECTURE.md` | Data, site, and CI layout |
 | `docs/METHODOLOGY.md` | Lessons from earlier Ephesians, Daniel, and Matthew work |
 | `data/source/source-texts/` | UXLC Hebrew XML and the Byzantine Majority Text submodule |
-| `data/` | Verified translation JSON, Matthew book JSON, and older pipeline output |
+| `data/bible/` | Canonical catalog and verse records |
+| `data/archive/` | Legacy JSON and rendered HTML used for recovery |
+| `scripts/` | Recovery, migration, and fail-closed content checks |
 | `src/` | Placeholder for the pipeline being rebuilt |
-| `website/public/` | Static site that can be served today |
-| `website/` | Partial Hugo/Tailwind source. Layouts and content are incomplete |
+| `website/` | Hugo source for the reader |
 | `LICENSE`, `LICENSE-CONTENT`, `LICENSE-DATA.md` | License split and third-party source terms |
 
 ## Tool versions
 
 | Tool | Version used here |
 | --- | --- |
-| Node.js | 22 (CI installs Node 22) |
-| Python | 3 (CI and local serving use `python3`) |
-| Hugo | 0.122.0 produced the committed site. Rebuilds are blocked until a Hugo config exists |
-
-Website CSS tooling lives in `website/package.json`. CI runs `npm ci` and
-`npm run build:css` in `website/`.
+| Python | 3 (CI and local checks use `python3`) |
+| Hugo | 0.122.0 |
 
 ## License
 

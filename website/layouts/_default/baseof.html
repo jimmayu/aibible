@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ block "title" . }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    (function () {
+      var theme = localStorage.getItem("theme");
+      if (theme === "dark" || (!theme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    })();
+  </script>
+</head>
+<body>
+  {{ partial "nav.html" . }}
+  <main class="wrap">
+    {{ block "main" . }}{{ end }}
+  </main>
+  <footer class="wrap footer">
+    <p>Modern AI Bible Translation. Drafts are AI-assisted. Publication requires human review on GitHub. Text is CC0.</p>
+  </footer>
+  <script src="/js/site.js"></script>
+  <script src="/js/footnotes.js"></script>
+</body>
+</html>

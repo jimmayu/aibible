@@ -6,6 +6,7 @@ starts when the previous one is actually usable.
 
 The binding translation rules are in [docs/TRANSLATION_SPEC.md](docs/TRANSLATION_SPEC.md).
 Philosophy and merge policy are in [PHILOSOPHY.md](PHILOSOPHY.md).
+Repository shape is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Phase 0: Repository hygiene (done)
 
@@ -13,26 +14,34 @@ Licenses, CI, submodule pin, junk removal, and contributor templates landed in
 Step 1. Code is MIT. Translation text is CC0. See `LICENSE`, `LICENSE-CONTENT`,
 and `LICENSE-DATA.md`.
 
-## Phase 1: Documentation (this work)
+## Phase 1: Documentation (done)
 
 README, philosophy, contributing guide, maintainers, and the public copyright
-page now describe the real license split, confessional scope, and incomplete
+page describe the real license split, confessional scope, and incomplete
 translation status.
 
-## Phase 2: Security and correctness
+## Phase 2: Security and correctness (done)
 
-Make the current site and data honest and safer before new translation volume:
+The current foundation is honest and rebuildable:
 
-- Escape footnote HTML in the Hugo partials and in the committed site output
-- Stop assigning footnote HTML with `innerHTML` in `website/assets/js/footnotes.js`
-  and `website/public/js/footnotes.js`
-- Mark Matthew incomplete in the data, the site, and the book selector
-- Recover Daniel source JSON from the rendered HTML in
-  `website/public/books/daniel/`
-- Add a Hugo config so the site can be rebuilt from source
-- Correct the book selector and legend so a checkmark means reviewed, not
-  merely present
-- Record Ephesians 3-6 as unreviewed until verified JSON and review records exist
+- [x] Escape footnote text and stop assigning popover HTML with `innerHTML`
+- [x] Escape verse text and allow only supplied-word italics markup
+- [x] Mark available books as unreviewed drafts, not complete translations
+- [x] Hide Matthew 2-28 placeholders and show a not-yet-translated notice
+- [x] Recover Daniel, Ephesians 3-6, and keep Matthew 1 and Ephesians 1-2 as drafts
+- [x] Add a canonical verse schema in `docs/DATA_SCHEMA.md`
+- [x] Add Hugo 0.122.0 config and rebuild the reader from `data/bible/`
+- [x] Add a fail-closed content check and stdlib unit tests in CI
+
+Deferred:
+
+- Daniel will be retranslated on the new pipeline. The recovered HTML draft
+  uses mixed chapter numbering and is kept only as an unreviewed archive.
+- Ephesians 3-6 and Matthew 1 remain unreviewed drafts until the new pipeline
+  and human review records exist.
+- A review-record checker for published (`approved`) verses is in place at the
+  schema level. Full pipeline enforcement belongs to Phase 3.
+- Expanding the mandatory glossary remains a later documentation task.
 
 ## Phase 3: New pipeline
 
@@ -45,10 +54,12 @@ Rebuild translation tooling in `src/` with current models:
 - Fail-closed quality checks (glossary, italics, placeholders, missing review
   fields)
 - Human approval through a pull request before a verse is treated as published
+- Write canonical records under `data/bible/` using `docs/DATA_SCHEMA.md`
 
 ## Phase 4: Books
 
 - Re-run Ephesians as the pilot on the new pipeline, including chapters 3-6
+- Retranslate Daniel
 - Finish Matthew from chapter 2 onward
 - Then translate the next books one at a time, with human review on each
   pericope
@@ -57,27 +68,13 @@ Rebuild translation tooling in `src/` with current models:
 
 These tasks are concrete and do not require translating a whole book:
 
-1. Add a Hugo config (`hugo.toml` or `website/config.toml`) that can build the
-   current layouts, and document the exact Hugo 0.122.0 command.
-2. Change footnote rendering so note text is escaped, then stop using
-   `innerHTML` for popover content.
-3. Mark Matthew chapters 2-28 as incomplete in `data/bible/matthew.json`,
-   `website/content/books/matthew.md`, and the public Matthew page.
-4. Remove the checkmark from Matthew in the book selector until the book is
-   actually English and reviewed.
-5. Extract Daniel verses, italics, and footnotes from
-   `website/public/books/daniel/index.html` into source JSON under `data/`.
-6. Add verified JSON (or a clearly labeled draft file) for Ephesians 3-6, or
-   mark those chapters unreviewed on the site.
-7. Restore missing Hugo content for the About `legend` and `spec` pages from
-   the committed `website/public/about/` HTML. The copyright source is already
-   in `website/content/about/copyright.md`.
-8. Add a review-record schema and a fail-closed checker that rejects a verse
-   JSON object missing source edition, model, prompt version, reviewer, or date.
-9. Expand the mandatory glossary in `docs/TRANSLATION_SPEC.md` with public-domain
-   lexicon citations only.
-10. Serve `website/public/` locally and file bugs for broken navigation, missing
-    books, or footnote popovers.
+1. Add a pericope id field to the schema once the new pipeline drafts by
+   passage rather than by isolated verse.
+2. Add glossary checks that compare draft text with the spec terms.
+3. Expand the mandatory glossary in `docs/TRANSLATION_SPEC.md` with
+   public-domain lexicon citations only.
+4. Serve the Hugo build locally and file bugs for navigation or footnotes.
+5. Draft a human review checklist that writes `human_reviewed` records.
 
 Open a GitHub issue before starting a large task so work is not duplicated.
 Translation corrections should use the

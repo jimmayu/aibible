@@ -1,0 +1,25 @@
+{{ define "title" }}{{ .Site.Title }}{{ end }}
+{{ define "main" }}
+{{ $catalog := .Site.Data.bible.catalog }}
+<article class="home">
+  <h1>Modern AI Bible Translation</h1>
+  <p>An open, essentially literal English Bible from the Hebrew and Greek source texts. Models may draft. Humans review on GitHub. Approved text is published under CC0.</p>
+  <p>No book is approved yet. Available pages are unreviewed drafts.</p>
+
+  <h2>Available drafts</h2>
+  <ul class="book-list">
+    {{ range $catalog.books }}
+      {{ if .available }}
+        <li>
+          <a href="/books/{{ .book_id }}/">{{ .book_name }}</a>
+          <span class="status">{{ .status }}</span>
+          {{ with .notes }}<p>{{ . }}</p>{{ end }}
+        </li>
+      {{ end }}
+    {{ end }}
+  </ul>
+
+  <h2>Not started</h2>
+  <p>Every other book is listed in the selector as unavailable.</p>
+</article>
+{{ end }}

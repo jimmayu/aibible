@@ -71,20 +71,52 @@ jobs:
               print(f"ok {path}")
           PY
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: website/package-lock.json
+  content:
+    name: content
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install website dependencies
+      - name: Fail-closed content check
+        run: python3 scripts/check_content.py
+
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+
+  site:
+    name: site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Hugo 0.122.0 extended
+        run: |
+          curl -fsSL -o /tmp/hugo.tgz https://github.com/gohugoio/hugo/releases/download/v0.122.0/hugo_extended_0.122.0_linux-amd64.tar.gz
+          echo "6c9ba859a170af8bbfb8197f33499d0bd07bf7076436d1ac9775f9f49d434e10  /tmp/hugo.tgz" | sha256sum -c
+          tar -xzf /tmp/hugo.tgz -C /tmp hugo
+          sudo mv /tmp/hugo /usr/local/bin/hugo
+          hugo version
+
+      - name: Build site
         working-directory: website
-        run: npm ci
+        run: hugo --minify
 
-      - name: Build Tailwind CSS
-        working-directory: website
-        run: npm run build:css
-
-      # TODO: Hugo cannot build yet because the site has no Hugo config.
-      # Re-enable a Hugo production build once website/config or hugo.toml exists.
+      - name: Honest status and placeholder checks
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          public = Path("website/public")
+          home = (public / "index.html").read_text(encoding="utf-8")
+          matthew = (public / "books" / "matthew" / "index.html").read_text(encoding="utf-8")
+          footnotes = (public / "js" / "footnotes.js").read_text(encoding="utf-8")
+          assert "Daniel (draft)" in home
+          assert "Matthew (partial_draft)" in home
+          assert "Ephesians (draft)" in home
+          assert "✓" not in home
+          assert "Translation of " not in matthew
+          assert "Not yet translated" in matthew
+          assert "innerHTML" not in footnotes
+          print("site checks ok")
+          PY

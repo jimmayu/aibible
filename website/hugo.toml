@@ -1,0 +1,24 @@
+baseURL = "/"
+languageCode = "en-us"
+title = "Modern AI Bible Translation"
+disableKinds = ["taxonomy", "term"]
+enableRobotsTXT = true
+cleanDestinationDir = true
+pluralizeListTitles = false
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "../data/bible"
+    target = "data/bible"

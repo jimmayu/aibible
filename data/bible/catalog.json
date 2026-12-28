@@ -1,0 +1,621 @@
+{
+  "schema_version": "1.0.0",
+  "books": [
+    {
+      "book_id": "genesis",
+      "book_name": "Genesis",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "exodus",
+      "book_name": "Exodus",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "leviticus",
+      "book_name": "Leviticus",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "numbers",
+      "book_name": "Numbers",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "deuteronomy",
+      "book_name": "Deuteronomy",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "joshua",
+      "book_name": "Joshua",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "judges",
+      "book_name": "Judges",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "ruth",
+      "book_name": "Ruth",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-samuel",
+      "book_name": "1 Samuel",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-samuel",
+      "book_name": "2 Samuel",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-kings",
+      "book_name": "1 Kings",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-kings",
+      "book_name": "2 Kings",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-chronicles",
+      "book_name": "1 Chronicles",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-chronicles",
+      "book_name": "2 Chronicles",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "ezra",
+      "book_name": "Ezra",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "nehemiah",
+      "book_name": "Nehemiah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "esther",
+      "book_name": "Esther",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "job",
+      "book_name": "Job",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "psalms",
+      "book_name": "Psalms",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "proverbs",
+      "book_name": "Proverbs",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "ecclesiastes",
+      "book_name": "Ecclesiastes",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "song-of-solomon",
+      "book_name": "Song of Solomon",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "isaiah",
+      "book_name": "Isaiah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "jeremiah",
+      "book_name": "Jeremiah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "lamentations",
+      "book_name": "Lamentations",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "ezekiel",
+      "book_name": "Ezekiel",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "daniel",
+      "book_name": "Daniel",
+      "testament": "OT",
+      "status": "draft",
+      "available": true,
+      "chapters_available": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "notes": "Unreviewed draft recovered from rendered HTML."
+    },
+    {
+      "book_id": "hosea",
+      "book_name": "Hosea",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "joel",
+      "book_name": "Joel",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "amos",
+      "book_name": "Amos",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "obadiah",
+      "book_name": "Obadiah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "jonah",
+      "book_name": "Jonah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "micah",
+      "book_name": "Micah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "nahum",
+      "book_name": "Nahum",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "habakkuk",
+      "book_name": "Habakkuk",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "zephaniah",
+      "book_name": "Zephaniah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "haggai",
+      "book_name": "Haggai",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "zechariah",
+      "book_name": "Zechariah",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "malachi",
+      "book_name": "Malachi",
+      "testament": "OT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "matthew",
+      "book_name": "Matthew",
+      "testament": "NT",
+      "status": "partial_draft",
+      "available": true,
+      "chapters_available": [
+        1
+      ],
+      "notes": "Chapter 1 is an unreviewed draft. Chapters 2-28 are not yet translated."
+    },
+    {
+      "book_id": "mark",
+      "book_name": "Mark",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "luke",
+      "book_name": "Luke",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "john",
+      "book_name": "John",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "acts",
+      "book_name": "Acts",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "romans",
+      "book_name": "Romans",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-corinthians",
+      "book_name": "1 Corinthians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-corinthians",
+      "book_name": "2 Corinthians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "galatians",
+      "book_name": "Galatians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "ephesians",
+      "book_name": "Ephesians",
+      "testament": "NT",
+      "status": "draft",
+      "available": true,
+      "chapters_available": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "notes": "Unreviewed draft. Chapters 1-2 come from legacy verified JSON. Chapters 3-6 come from rendered HTML."
+    },
+    {
+      "book_id": "philippians",
+      "book_name": "Philippians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "colossians",
+      "book_name": "Colossians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-thessalonians",
+      "book_name": "1 Thessalonians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-thessalonians",
+      "book_name": "2 Thessalonians",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-timothy",
+      "book_name": "1 Timothy",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-timothy",
+      "book_name": "2 Timothy",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "titus",
+      "book_name": "Titus",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "philemon",
+      "book_name": "Philemon",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "hebrews",
+      "book_name": "Hebrews",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "james",
+      "book_name": "James",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-peter",
+      "book_name": "1 Peter",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-peter",
+      "book_name": "2 Peter",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "1-john",
+      "book_name": "1 John",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "2-john",
+      "book_name": "2 John",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "3-john",
+      "book_name": "3 John",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "jude",
+      "book_name": "Jude",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    },
+    {
+      "book_id": "revelation",
+      "book_name": "Revelation",
+      "testament": "NT",
+      "status": "not_started",
+      "available": false,
+      "chapters_available": [],
+      "notes": ""
+    }
+  ]
+}
