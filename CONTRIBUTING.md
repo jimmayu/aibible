@@ -1,33 +1,113 @@
 # Contributing to MABT
 
-Thank you for your interest in contributing to the Modern AI Bible Translation
-(MABT) project. We welcome contributions that help us fulfill our goal of a
-faithful, essentially literal translation of the Bible.
+Thank you for helping with the Modern AI Bible Translation (MABT). This guide
+covers setup, translation review, sign-off, and how to report problems.
 
-This project stays confessionally Reformed. Contributions should be consistent
-with that scope and with `docs/TRANSLATION_SPEC.md`.
+This project stays **confessionally Reformed**. The Reformed lens is
+subordinate to grammatical-historical exegesis. Contributions must follow
+[docs/TRANSLATION_SPEC.md](docs/TRANSLATION_SPEC.md) and [PHILOSOPHY.md](PHILOSOPHY.md).
+The text is never altered to fit a theological grid.
 
-## How to Contribute
+Jim Rosick ([@jimmayu](https://github.com/jimmayu)) is the sole maintainer and
+final approver. See [MAINTAINERS.md](MAINTAINERS.md).
 
-- **Translation verification**: Review existing book translations against the
-  original Greek and Hebrew source texts.
-- **Translation drafts**: Propose new or revised translation text. Every
-  translation pull request requires human review before it can be accepted.
-- **Documentation**: Help clarify the translation methodology and technical
-  glossary in `docs/`.
-- **Benchmarking**: Help design better test cases for evaluating future
-  translation models.
-- **Tooling**: The translation pipeline in `src/` is being rebuilt. Historical
-  scripts remain in git history.
+## Setup
 
-## License
+1. Install Git, Python 3, and Node.js 22.
+2. Clone with submodules:
 
-- Code is licensed under the MIT License. See `LICENSE`.
-- MABT translation text and content are dedicated under CC0 1.0. See
-  `LICENSE-CONTENT`.
-- Third-party source texts keep their original terms. See `LICENSE-DATA.md`.
+   ```bash
+   git clone --recurse-submodules https://github.com/jimmayu/aibible.git
+   cd aibible
+   ```
 
-Do not add NA28, UBS, BHS, or copyrighted modern English translations.
+   If you already cloned without submodules:
+
+   ```bash
+   git submodule update --init --recursive
+   ```
+
+3. View the committed site:
+
+   ```bash
+   python3 -m http.server -d website/public
+   ```
+
+   Then open [http://localhost:8000/](http://localhost:8000/).
+
+4. Optional CSS work in `website/`:
+
+   ```bash
+   cd website
+   npm ci
+   npm run build:css
+   ```
+
+Hugo 0.122.0 is the version that produced `website/public/`. A Hugo rebuild is
+not available yet because the site has no Hugo config. `npm start` and
+`npm run build` will fail until that config exists.
+
+The translation pipeline in `src/` is being rebuilt. Historical scripts remain
+in git history.
+
+## How translation review works
+
+Published verses follow this path:
+
+1. **Draft.** Produce a pericope-level English draft from the UXLC Hebrew or
+   the Robinson-Pierpont Greek. Follow the spec: essentially literal wording,
+   italics for supplied words, glossary terms, and footnotes where required.
+   AI may help draft. Record the model and prompt version.
+2. **Critique.** Check the draft against the source text, the spec, and
+   copyright similarity. A second model may assist. The critique does not
+   approve the verse.
+3. **Human review.** A human reviewer reads the source, the draft, the
+   footnotes, and the rationale. The reviewer accepts, revises, or rejects
+   each verse.
+4. **Approval via pull request.** Open a pull request with the verse data and
+   the review record. The maintainer reviews the PR. Merge is the publication
+   step.
+
+Do not present placeholder Greek, unreviewed drafts, or HTML-only pages as
+finished translation.
+
+## Review record
+
+Every published verse needs a human review record with:
+
+| Field | What to record |
+| --- | --- |
+| Source edition | UXLC and/or Robinson-Pierpont, plus book, chapter, and verse |
+| Model | The model that produced the draft, or `human` if there was no model |
+| Prompt version | The prompt or spec revision used for the draft |
+| Reviewer | The GitHub handle of the human reviewer |
+| Date | ISO date of the human review (`YYYY-MM-DD`) |
+
+A pull request that adds or changes published translation text without these
+fields will not be merged.
+
+## Style
+
+- Follow [docs/TRANSLATION_SPEC.md](docs/TRANSLATION_SPEC.md).
+- Translate from the project source texts only.
+- Italicize supplied words.
+- Keep glossary terms consistent.
+- Put alternatives, variants, and idiom explanations in footnotes.
+- Write formal, readable modern English for educated adult readers.
+- Keep a reverent tone in issues, reviews, and commit messages.
+
+Documentation prose in this repository uses periods, commas, and parentheses
+in place of em dashes.
+
+## Copyright
+
+- Code is MIT. See [LICENSE](LICENSE).
+- Translation text and content are CC0 1.0. See [LICENSE-CONTENT](LICENSE-CONTENT).
+- Source texts keep their original terms. See [LICENSE-DATA.md](LICENSE-DATA.md).
+
+Do not copy copyrighted modern English translations. Do not add NA28, UBS,
+BHS, or other copyrighted critical texts. Public-domain commentaries may be
+cited.
 
 ## Developer Certificate of Origin
 
@@ -41,21 +121,28 @@ That adds a `Signed-off-by` line certifying that you have the right to submit
 the contribution under the project's licenses. See
 https://developercertificate.org/.
 
-## Code of Conduct
+## How to report a translation issue
 
-This project follows the Contributor Covenant. See `CODE_OF_CONDUCT.md`.
-Please also maintain a reverent and respectful tone consistent with the nature
-of the text being translated.
+Use the translation issue template:
+
+https://github.com/jimmayu/aibible/issues/new?template=translation_issue.yml
+
+Include the verse reference, the source text (UXLC or Robinson-Pierpont), a
+citation of the Hebrew or Greek wording, the current MABT rendering if it
+exists, and a grammatical or textual rationale. Do not paste copyrighted
+modern translations.
+
+For site or tooling bugs, use the bug report template. For security issues,
+follow [SECURITY.md](SECURITY.md) and do not open a public issue.
 
 ## Workflow
 
-1. Fork the repository and clone with submodules:
-   `git clone --recurse-submodules <your-fork-url>`
-2. Create a new branch for your change.
+1. Fork the repository and clone with `--recurse-submodules`.
+2. Create a branch for your change.
 3. Sign off your commits with `git commit -s`.
-4. Submit a pull request using the pull request template.
+4. Open a pull request using the pull request template.
+5. Wait for human review. Translation PRs need the review record above.
 
-Translation contributions must follow `docs/TRANSLATION_SPEC.md`, cite the
-source text, record model and prompt provenance for AI drafts, and must not
-copy copyrighted translation text. All translation pull requests require
-human review.
+## Code of Conduct
+
+This project follows the Contributor Covenant. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
