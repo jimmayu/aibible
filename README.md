@@ -9,11 +9,11 @@ To produce an accurate, transparent, and reverent translation of the Bible using
 - **Essentially Literal**: Prioritizes word-for-word fidelity.
 - **Theologically Grounded**: Reformed theological perspective, ensuring the faith emerges from the text.
 - **Reproducible Workflow**: Automated translation pipelines with auditable rationale.
-- **Public Domain**: Released under the CC0 license.
+- **Open licensing**: MIT for code; CC0 1.0 for translation text and content.
 
 ## Directory Structure
 - `/docs`: Project documentation and translation specifications.
-- `/src`: Translation scripts and coordination logic.
+- `/src`: Placeholder for the translation pipeline, which is being rebuilt. Historical scripts remain in git history.
 - `/data`: Source texts (Hebrew/Greek) and translated outputs.
 - `/tests`: Benchmarks and verification scripts for model evaluation.
 - `/website`: The static site for hosting the translation.
@@ -38,4 +38,6 @@ To produce an accurate, transparent, and reverent translation of the Bible using
 Please see `CONTRIBUTING.md` for guidelines.
 
 ## License
-Released under the Creative Commons Zero (CC0) 1.0 Universal license.
+- **Code** is licensed under the MIT License. See `LICENSE`.
+- **Translation text and content** are dedicated under CC0 1.0 Universal. See `LICENSE-CONTENT`.
+- **Third-party source texts** keep their original terms. See `LICENSE-DATA.md`.

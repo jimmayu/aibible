@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: housekeeping
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: License files present
+        run: |
+          test -f LICENSE
+          test -f LICENSE-CONTENT
+          test -f LICENSE-DATA.md
+          grep -q "MIT License" LICENSE
+          grep -q "CC0 1.0 Universal" LICENSE-CONTENT
+          grep -q "James A. Rosick / jimmayu contributors" LICENSE
+
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "true"
+
+      - name: Required source texts and submodule
+        run: |
+          test -f .gitmodules
+          test -f data/source/source-texts/tanach/Books/Genesis.xml
+          test -f data/source/source-texts/byzantine-majority-text/README.md
+          git submodule status
+          pinned="$(git rev-parse HEAD:data/source/source-texts/byzantine-majority-text)"
+          checked_out="$(git -C data/source/source-texts/byzantine-majority-text rev-parse HEAD)"
+          test "$pinned" = "27a45ff1b7be6c17ccbfeac414f3f55732ae8e28"
+          test "$checked_out" = "27a45ff1b7be6c17ccbfeac414f3f55732ae8e28"
+
+      - name: Tracked junk is absent
+        run: |
+          if git ls-files | grep -E '(^|/)(node_modules|__pycache__)/|\.backup$|website/build\.log$|website/out\.txt$|\.hugo_build\.lock$|tanach/(License\.html|Pages/|Images/)'; then
+            echo "Tracked junk files found"
+            exit 1
+          fi
+
+      - name: JSON validity
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          root = pathlib.Path("data")
+          files = sorted(root.rglob("*.json"))
+          if not files:
+              sys.exit("no JSON files found under data/")
+          for path in files:
+              with path.open(encoding="utf-8") as handle:
+                  json.load(handle)
+              print(f"ok {path}")
+          PY
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install website dependencies
+        working-directory: website
+        run: npm ci
+
+      - name: Build Tailwind CSS
+        working-directory: website
+        run: npm run build:css
+
+      # TODO: Hugo cannot build yet because the site has no Hugo config.
+      # Re-enable a Hugo production build once website/config or hugo.toml exists.

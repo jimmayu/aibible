@@ -1,0 +1,53 @@
+name: Translation issue or correction
+description: Report a translation problem or propose a correction, with a verse reference and source-text citation.
+title: "[Translation]: "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Translation issues must cite the verse and the source text. Do not paste copyrighted modern English translations, NA28, UBS, or BHS.
+  - type: input
+    id: reference
+    attributes:
+      label: Verse reference
+      description: Book, chapter, and verse, for example Ephesians 1:3.
+      placeholder: Ephesians 1:3
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source text
+      options:
+        - UXLC Hebrew (tanach.us)
+        - Robinson-Pierpont Byzantine Greek
+        - Both / other public-domain source (explain below)
+    validations:
+      required: true
+  - type: textarea
+    id: citation
+    attributes:
+      label: Source text citation
+      description: Quote or describe the Hebrew or Greek wording you are relying on, and name the edition.
+      placeholder: UXLC Genesis 1:1, or Robinson-Pierpont John 1:1
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current MABT rendering
+      description: Paste the current MABT text if it exists.
+  - type: textarea
+    id: issue
+    attributes:
+      label: Issue or proposed correction
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Explain the grammatical, lexical, or textual reason for the change. Follow docs/TRANSLATION_SPEC.md.
+    validations:
+      required: true
