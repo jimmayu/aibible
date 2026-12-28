@@ -45,14 +45,24 @@ Deferred:
 
 ## Phase 3: New pipeline
 
-Rebuild translation tooling in `src/` with current models:
+The Phase 3 design is in [docs/PIPELINE_DESIGN.md](docs/PIPELINE_DESIGN.md).
+Implementation waits on that design and on Jim's decisions listed there.
+
+Rebuild translation tooling in `src/` so many contributors can coordinate.
+The unit of work is one pericope.
 
 - Pericope-level drafting with a strong model, following the spec and glossary
 - Second-model critique against the source text, the spec, and copyright
   similarity
+- Maintainer-run model jobs by default, with `--dry-run` cost estimates and
+  support for a local OpenAI-compatible endpoint
+- One GitHub issue per pericope, stage labels, a Projects board queue, and
+  claim rules for reviewers
+- Two-key human review: one original-language reviewer and one English/style
+  reviewer before `human_reviewed`
 - Provenance records: source edition, model, prompt version, reviewer, date
 - Fail-closed quality checks (glossary, italics, placeholders, missing review
-  fields)
+  fields, pericope pull request scope, skipped status transitions)
 - Human approval through a pull request before a verse is treated as published
 - Write canonical records under `data/bible/` using `docs/DATA_SCHEMA.md`
 
