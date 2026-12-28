@@ -1,0 +1,25 @@
+{{ $catalog := .Site.Data.bible.catalog }}
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="/">MABT</a>
+    <label class="sr-only" for="book-select">Book</label>
+    <select id="book-select">
+      <option value="">Select a book</option>
+      {{ range $catalog.books }}
+        {{ if .available }}
+          <option value="{{ .book_id }}" {{ if eq $.Params.book_id .book_id }}selected{{ end }}>
+            {{ .book_name }} ({{ .status }})
+          </option>
+        {{ else }}
+          <option value="{{ .book_id }}" disabled>{{ .book_name }}</option>
+        {{ end }}
+      {{ end }}
+    </select>
+    <nav class="top-links">
+      <a href="/about/legend/">Legend</a>
+      <a href="/about/spec/">Spec</a>
+      <a href="/about/copyright/">Copyright</a>
+      <button type="button" id="theme-toggle" aria-label="Toggle dark mode">Theme</button>
+    </nav>
+  </div>
+</header>

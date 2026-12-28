@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{ $book := index .Site.Data.bible .Params.book_id }}
+{{ $catalog := .Site.Data.bible.catalog }}
+{{ $entry := index (where $catalog.books "book_id" .Params.book_id) 0 }}
+<article class="book">
+  <h1>{{ .Title }}</h1>
+  <p class="banner">Unreviewed draft. This text is not approved for publication.</p>
+  {{ with $entry.notes }}<p class="status-note">{{ . }}</p>{{ end }}
+
+  {{ if not $book }}
+    <p>No translation data is available for this book.</p>
+  {{ else }}
+    {{ $chapters := $entry.chapters_available }}
+    {{ range $chapters }}
+      {{ $chapter := . }}
+      <section class="chapter" id="chapter-{{ $chapter }}">
+        <h2>Chapter {{ $chapter }}</h2>
+        <div class="verses">
+          {{ range $book.verses }}
+            {{ if eq .chapter $chapter }}
+              {{ partial "verse.html" (dict "verse" . "book_id" $book.book_id) }}
+            {{ end }}
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+
+    {{ if eq .Params.book_id "matthew" }}
+      {{ range seq 2 28 }}
+        <section class="chapter untranslated" id="chapter-{{ . }}">
+          <h2>Chapter {{ . }}</h2>
+          <p class="notice">Not yet translated.</p>
+        </section>
+      {{ end }}
+    {{ end }}
+
+    {{ partial "footnotes.html" $book }}
+  {{ end }}
+</article>
+{{ end }}

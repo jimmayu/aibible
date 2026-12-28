@@ -1,6 +1,5 @@
 ---
-title: "Copyright & Licensing"
-date: 2026-02-07
+title: "Copyright and Licensing"
 ---
 
 The Modern AI Bible Translation uses a split license.

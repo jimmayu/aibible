@@ -12,12 +12,12 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Node
+# Node leftovers
 node_modules/
 website/node_modules/
 
 # Hugo
-# website/public/ stays committed until the site can be rebuilt from source.
+website/public/
 website/resources/
 .hugo_build.lock
 website/.hugo_build.lock

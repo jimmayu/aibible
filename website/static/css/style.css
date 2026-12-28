@@ -1,0 +1,146 @@
+:root {
+  --bg: #f8f5ef;
+  --fg: #1f2933;
+  --muted: #5c6b73;
+  --line: #d9d1c3;
+  --card: #fffdf8;
+  --accent: #1d4e89;
+  --banner: #fff4d6;
+}
+
+html.dark {
+  --bg: #12181f;
+  --fg: #e8eef2;
+  --muted: #b0bcc4;
+  --line: #2c3944;
+  --card: #1a232c;
+  --accent: #8cb4e0;
+  --banner: #3a3118;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+  line-height: 1.65;
+}
+
+.wrap {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner,
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topbar-inner {
+  justify-content: space-between;
+  padding: 0.75rem 0;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+select, button, .top-links a {
+  font: inherit;
+}
+
+select, button {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.top-links a { color: var(--accent); }
+
+main.wrap { padding: 2rem 0 3rem; }
+
+h1, h2 { line-height: 1.2; }
+
+.banner, .notice, .status-note {
+  background: var(--banner);
+  border: 1px solid var(--line);
+  padding: 0.75rem 1rem;
+}
+
+.book-list { padding-left: 1.2rem; }
+.book-list .status {
+  margin-left: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chapter { margin-top: 2.5rem; }
+.verses { font-size: 1.15rem; }
+.verse { display: inline; }
+.verse-num {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-right: 0.25rem;
+}
+.supplied { font-style: italic; }
+
+.footnote-ref {
+  color: var(--accent);
+  font-size: 0.75rem;
+  margin-left: 0.15rem;
+  text-decoration: none;
+}
+
+.footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.footnotes li { margin: 0.6rem 0; }
+.fn-id { color: var(--muted); margin-right: 0.4rem; }
+
+.footnote-popover {
+  position: fixed;
+  z-index: 20;
+  display: none;
+  max-width: 18rem;
+  padding: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+
+.footnote-popover.active { display: block; }
+
+.footer {
+  color: var(--muted);
+  padding-bottom: 2rem;
+  font-size: 0.95rem;
+}
+
+.prose a { color: var(--accent); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
