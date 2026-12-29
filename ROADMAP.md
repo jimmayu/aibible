@@ -46,7 +46,9 @@ Deferred:
 ## Phase 3: New pipeline
 
 The Phase 3 design is in [docs/PIPELINE_DESIGN.md](docs/PIPELINE_DESIGN.md).
-Implementation waits on that design and on Jim's decisions listed there.
+Jim accepted the defaults in that design. Ephesians ingest, segmentation, and
+the offline dry-run estimator are the first implementation steps. Model calls
+still wait on a later approved run.
 
 Rebuild translation tooling in `src/` so many contributors can coordinate.
 The unit of work is one pericope.

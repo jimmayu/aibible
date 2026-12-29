@@ -177,9 +177,16 @@ class CrowdSchedulerTests(unittest.TestCase):
             store["pericopes"]["ephesians.p02"]["queue_state"], "needs_human_review"
         )
 
-    def test_next_issues_wait_for_segmentation_and_drafts(self):
+    def test_next_issues_open_when_segmentation_and_drafts_exist(self):
         store = crowd.empty_store()
         planned = scheduler.plan_next_issues(store, self.config, root=ROOT)
+        self.assertEqual(len(planned), self.config["max_open_crowd_pericopes"])
+        self.assertEqual(planned[0]["pericope_id"], "ephesians.p01")
+
+    def test_next_issues_wait_when_segmentation_is_missing(self):
+        store = crowd.empty_store()
+        with tempfile.TemporaryDirectory() as tmp:
+            planned = scheduler.plan_next_issues(store, self.config, root=Path(tmp))
         self.assertEqual(planned, [])
 
 

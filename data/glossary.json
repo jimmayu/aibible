@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "notes": "Machine-readable copy of the mandatory glossary in docs/TRANSLATION_SPEC.md. Freeze this file for the Ephesians pilot.",
+  "terms": [
+    {
+      "language": "greek",
+      "lemma": "dikaiosyne",
+      "strong": "1343",
+      "rendering": "righteousness",
+      "notes": "Not justice unless context demands."
+    },
+    {
+      "language": "greek",
+      "lemma": "sarx",
+      "strong": "4561",
+      "rendering": "flesh",
+      "notes": "Not sinful nature or similar interpretive expansions."
+    },
+    {
+      "language": "hebrew",
+      "lemma": "chesed",
+      "rendering": "steadfast love",
+      "notes": "Use consistently."
+    },
+    {
+      "language": "greek",
+      "lemma": "huiothesia",
+      "strong": "5206",
+      "rendering": "adoption as sons",
+      "notes": "Preserve the legal weight of heirship."
+    },
+    {
+      "language": "greek",
+      "lemma": "mysterion",
+      "strong": "3466",
+      "rendering": "mystery",
+      "notes": "Footnote that it is a revealed sacred secret, not a puzzle."
+    },
+    {
+      "language": "greek",
+      "lemma": "pleroma",
+      "strong": "4138",
+      "rendering": "fullness",
+      "notes": "Reflect the organic union of the church with Christ."
+    },
+    {
+      "language": "greek",
+      "lemma": "anakephalaiosasthai",
+      "strong": "346",
+      "rendering": "to sum up",
+      "notes": "Bringing under one head."
+    },
+    {
+      "language": "greek",
+      "lemma": "eklerothemen",
+      "strong": "2820",
+      "rendering": "claimed as His possession",
+      "notes": "Passive nuance of being God's inheritance."
+    },
+    {
+      "language": "greek",
+      "lemma": "arrabon",
+      "strong": "728",
+      "rendering": "earnest",
+      "notes": "Or down payment. Legal guarantee."
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "book_id": "ephesians",
+  "book_name": "Ephesians",
+  "notes": "Pilot segmentation for review before drafting. A language reviewer may propose a split or join. After drafting, a boundary change needs a new issue plan and Jim's OK.",
+  "pericopes": [
+    {
+      "pericope_id": "ephesians.p01",
+      "start": "1:1",
+      "end": "1:2",
+      "title": "Greeting"
+    },
+    {
+      "pericope_id": "ephesians.p02",
+      "start": "1:3",
+      "end": "1:14",
+      "title": "Blessing in Christ"
+    },
+    {
+      "pericope_id": "ephesians.p03",
+      "start": "1:15",
+      "end": "1:23",
+      "title": "Prayer for knowledge"
+    },
+    {
+      "pericope_id": "ephesians.p04",
+      "start": "2:1",
+      "end": "2:10",
+      "title": "Made alive with Christ"
+    },
+    {
+      "pericope_id": "ephesians.p05",
+      "start": "2:11",
+      "end": "2:22",
+      "title": "One new people"
+    },
+    {
+      "pericope_id": "ephesians.p06",
+      "start": "3:1",
+      "end": "3:13",
+      "title": "The mystery made known"
+    },
+    {
+      "pericope_id": "ephesians.p07",
+      "start": "3:14",
+      "end": "3:21",
+      "title": "Prayer for strength"
+    },
+    {
+      "pericope_id": "ephesians.p08",
+      "start": "4:1",
+      "end": "4:16",
+      "title": "Unity and growth of the body"
+    },
+    {
+      "pericope_id": "ephesians.p09",
+      "start": "4:17",
+      "end": "4:32",
+      "title": "Put off the old life"
+    },
+    {
+      "pericope_id": "ephesians.p10",
+      "start": "5:1",
+      "end": "5:14",
+      "title": "Walk in love and light"
+    },
+    {
+      "pericope_id": "ephesians.p11",
+      "start": "5:15",
+      "end": "5:21",
+      "title": "Walk carefully"
+    },
+    {
+      "pericope_id": "ephesians.p12",
+      "start": "5:22",
+      "end": "5:33",
+      "title": "Wives and husbands"
+    },
+    {
+      "pericope_id": "ephesians.p13",
+      "start": "6:1",
+      "end": "6:9",
+      "title": "Children, parents, servants, and masters"
+    },
+    {
+      "pericope_id": "ephesians.p14",
+      "start": "6:10",
+      "end": "6:20",
+      "title": "The armor of God"
+    },
+    {
+      "pericope_id": "ephesians.p15",
+      "start": "6:21",
+      "end": "6:24",
+      "title": "Closing"
+    }
+  ]
+}
