@@ -45,7 +45,7 @@
       "pericope_id": "ephesians.p02",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-29T16:57:53Z",
       "expires_at": "2026-12-30T16:57:53Z",
       "agent": {
@@ -56,7 +56,8 @@
       },
       "client_request_id": "orch-p02-english-20261229-1",
       "comment_id": 8193082320,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T16:59:17Z"
     }
   ],
   "pericopes": {
@@ -99,8 +100,39 @@
       "queue_state": "open_for_crowd"
     },
     "ephesians.p02": {
-      "accepted": [],
-      "dedup_keys": [],
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000003",
+          "verse_ref": "Ephesians 1:10",
+          "source_words": [
+            "οἰκονομίαν",
+            "ἀνακεφαλαιώσασθαι"
+          ],
+          "issue_category": "italics",
+          "explanation": "The words \"an\" (before administration) and \"up\" (after sum) are supplied in the English draft but are not italicized or marked with asterisks as required by the TRANSLATION_SPEC.md. These words are not directly present in the Greek source, and therefore should be explicitly marked as supplied.",
+          "proposed_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/google/gemini-2.5-flash",
+            "model_version": "2.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T16:59:17Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8193120903,
+          "trusted": true,
+          "dedup_key": "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6"
+      ],
       "queue_state": "open_for_crowd"
     },
     "ephesians.p03": {
@@ -152,7 +184,8 @@
       ],
       "critiques": [
         "2026-12-29T15:57:57Z",
-        "2026-12-29T16:54:13Z"
+        "2026-12-29T16:54:13Z",
+        "2026-12-29T16:59:17Z"
       ]
     }
   },
@@ -210,14 +243,43 @@
     },
     "ephesians.p02": {
       "pericope_id": "ephesians.p02",
-      "critique_count": 0,
-      "distinct_models": 0,
+      "critique_count": 1,
+      "distinct_models": 1,
       "agreeing_models": [],
-      "distinct_submitters": 0,
-      "coverage": 0.0,
+      "distinct_submitters": 1,
+      "coverage": 0.0833,
       "score": 0.0,
       "ready": false,
-      "verses": []
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:10",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "for an administration^a of the fullness of the times, to sum up^b all things in Christ, the things in the heavens^c and the things on the earth,",
+          "majority_endorses_draft": true,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/google/gemini-2.5-flash"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/google/gemini-2.5-flash",
+              "issue_category": "italics",
+              "proposed_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+              "explanation": "The words \"an\" (before administration) and \"up\" (after sum) are supplied in the English draft but are not italicized or marked with asterisks as required by the TRANSLATION_SPEC.md. These words are not directly present in the Greek source, and therefore should be explicitly marked as supplied.",
+              "endorses_draft": true,
+              "edit": [],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        }
+      ]
     },
     "ephesians.p03": {
       "pericope_id": "ephesians.p03",
@@ -286,6 +348,7 @@
     8191358393,
     8192425819,
     8192975820,
-    8193082320
+    8193082320,
+    8193120903
   ]
 }
