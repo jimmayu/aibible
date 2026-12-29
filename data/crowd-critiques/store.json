@@ -1,7 +1,22 @@
 {
   "schema_version": "1.0.0",
-  "next_lease": 1,
-  "leases": [],
+  "next_lease": 2,
+  "leases": [
+    {
+      "lease_id": "LSE-000001",
+      "pericope_id": "ephesians.p01",
+      "login": "jimmayu",
+      "status": "active",
+      "granted_at": "2026-12-29T15:56:51Z",
+      "expires_at": "2026-12-30T15:56:51Z",
+      "agent": {
+        "tool": "grok-bot",
+        "model": "grok-bot",
+        "model_version": "unspecified",
+        "model_self_reported": true
+      }
+    }
+  ],
   "pericopes": {
     "ephesians.p01": {
       "accepted": [],
@@ -20,7 +35,14 @@
     }
   },
   "reputation": {},
-  "rate": {},
+  "rate": {
+    "jimmayu": {
+      "leases": [
+        "2026-12-29T15:56:51Z"
+      ],
+      "critiques": []
+    }
+  },
   "consensus": {
     "ephesians.p01": {
       "pericope_id": "ephesians.p01",
