@@ -46,9 +46,10 @@ Deferred:
 ## Phase 3: New pipeline
 
 The Phase 3 design is in [docs/PIPELINE_DESIGN.md](docs/PIPELINE_DESIGN.md).
-Jim accepted the defaults in that design. Ephesians ingest, segmentation, and
-the offline dry-run estimator are the first implementation steps. Model calls
-still wait on a later approved run.
+Jim accepted the defaults in that design. Ephesians ingest, segmentation,
+and the offline dry-run estimator have landed. The M4 runner can draft,
+critique, and revise a pericope. Dry-run stays the default. A live run needs
+Jim's explicit `--allow-paid` command and the operator key.
 
 Rebuild translation tooling in `src/` so many contributors can coordinate.
 The unit of work is one pericope.

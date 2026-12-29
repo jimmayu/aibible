@@ -73,26 +73,35 @@ class PipelinePilotTests(unittest.TestCase):
         self.assertEqual(report["cache_hits"], 0)
         self.assertGreater(report["draft_input_tokens"], 0)
         self.assertGreater(report["critique_input_tokens"], report["draft_input_tokens"])
-        self.assertEqual(report["draft_output_token_ceiling"], 155 * 120)
-        self.assertEqual(report["critique_output_token_ceiling"], 155 * 80)
+        self.assertEqual(report["draft_output_token_ceiling"], 155 * 200)
+        self.assertEqual(report["critique_output_token_ceiling"], 155 * 160)
         result = run_cli("run", "--book", "ephesians", "--stage", "all", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("model_calls: 0", result.stdout)
-        self.assertIn("total_input_tokens:", result.stdout)
-        self.assertNotIn("price", result.stdout.lower())
-        self.assertNotIn("usd", result.stdout.lower())
+        self.assertIn("mode: dry-run", result.stdout)
 
-    def test_run_without_dry_run_fails_closed(self):
-        result = run_cli("run", "--book", "ephesians", "--stage", "draft")
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("dry-run", result.stderr)
+    def test_run_without_allow_paid_stays_dry_run(self):
+        result = run_cli("run", "--book", "ephesians", "--pericope", "ephesians.p01")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("mode: dry-run", result.stdout)
+        self.assertIn("model_calls: 0", result.stdout)
 
-    def test_allow_paid_fails_closed(self):
-        result = run_cli(
-            "run", "--book", "ephesians", "--stage", "draft", "--dry-run", "--allow-paid"
-        )
-        self.assertEqual(result.returncode, 2)
-        self.assertIn("paid", result.stderr)
+    def test_allow_paid_without_key_fails_closed(self):
+        env_key = os.environ.pop("PPQ_API_KEY", None)
+        try:
+            result = run_cli(
+                "run",
+                "--book",
+                "ephesians",
+                "--pericope",
+                "ephesians.p01",
+                "--allow-paid",
+            )
+        finally:
+            if env_key is not None:
+                os.environ["PPQ_API_KEY"] = env_key
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("PPQ_API_KEY", result.stderr)
 
     def test_cli_segment_check(self):
         result = run_cli("segment", "--book", "ephesians", "--check")

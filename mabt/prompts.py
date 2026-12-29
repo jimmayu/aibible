@@ -6,6 +6,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from mabt.config import (
+    CRITIQUE_OUTPUT_PER_VERSE,
+    CRITIQUE_REASONING_CEILING,
+    DRAFT_OUTPUT_PER_VERSE,
+    DRAFT_REASONING_CEILING,
+)
 from mabt.paths import GLOSSARY_PATH, PROMPTS_DIR, SPEC_PATH
 from mabt.segment import iter_range, load_pericopes
 from mabt.tokens import count_tokens
@@ -15,9 +21,12 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def prompt_hash(body: str) -> str:
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
 def prompt_version(prompt_id: str, body: str) -> str:
-    digest = hashlib.sha256(body.encode("utf-8")).hexdigest()
-    return f"{prompt_id}@{digest}"
+    return f"{prompt_id}@{prompt_hash(body)}"
 
 
 def format_tokens(verses: list[dict]) -> str:
@@ -103,8 +112,71 @@ def build_packets(book_id: str, source: dict) -> list[dict]:
                 "critique_prompt_version": prompt_version("critique", critique_template),
                 "draft_input_tokens": count_tokens(draft_prompt),
                 "critique_input_tokens": count_tokens(critique_prompt),
-                "draft_output_token_ceiling": verse_count * 120,
-                "critique_output_token_ceiling": verse_count * 80,
+                "draft_output_token_ceiling": verse_count * DRAFT_OUTPUT_PER_VERSE,
+                "critique_output_token_ceiling": verse_count * CRITIQUE_OUTPUT_PER_VERSE,
+                "draft_reasoning_ceiling": DRAFT_REASONING_CEILING,
+                "critique_reasoning_ceiling": CRITIQUE_REASONING_CEILING,
+                "draft_prompt_hash": prompt_hash(draft_template),
+                "critique_prompt_hash": prompt_hash(critique_template),
+                "source_verses": selected,
+                "context": context,
+                "source_block": source_block,
+                "title": pericope["title"],
+                "start": pericope["start"],
+                "end": pericope["end"],
             }
         )
     return packets
+
+
+def _templates() -> tuple[str, str, str, str, str]:
+    return (
+        read_text(SPEC_PATH),
+        read_text(GLOSSARY_PATH),
+        read_text(PROMPTS_DIR / "draft.md"),
+        read_text(PROMPTS_DIR / "critique.md"),
+        read_text(PROMPTS_DIR / "revision.md"),
+    )
+
+
+def build_critique_prompt(packet: dict, draft_verses: list[dict]) -> str:
+    spec, glossary, _draft, critique_template, _revision = _templates()
+    draft = json.dumps(draft_verses, ensure_ascii=False, indent=2)
+    return critique_template.format(
+        spec=spec,
+        glossary=glossary,
+        pericope_id=packet["pericope_id"],
+        start=packet["start"],
+        end=packet["end"],
+        title=packet["title"],
+        source=packet["source_block"],
+        context=packet["context"],
+        draft=draft,
+    )
+
+
+def build_revision_prompt(
+    packet: dict,
+    draft_verses: list[dict],
+    critique: dict,
+    loop: int,
+) -> str:
+    spec, glossary, _draft, _critique, revision_template = _templates()
+    return revision_template.format(
+        spec=spec,
+        glossary=glossary,
+        pericope_id=packet["pericope_id"],
+        start=packet["start"],
+        end=packet["end"],
+        title=packet["title"],
+        loop=loop,
+        source=packet["source_block"],
+        context=packet["context"],
+        draft=json.dumps(draft_verses, ensure_ascii=False, indent=2),
+        critique=json.dumps(critique, ensure_ascii=False, indent=2),
+    )
+
+
+def revision_prompt_meta() -> tuple[str, str]:
+    body = read_text(PROMPTS_DIR / "revision.md")
+    return prompt_version("revision", body), prompt_hash(body)

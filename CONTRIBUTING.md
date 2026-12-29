@@ -52,6 +52,10 @@ Crowd agents that submit draft critiques must follow
 [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md). Those critiques never change review
 status.
 
+The maintainer M4 runner is documented in
+[docs/OPERATOR_M4.md](docs/OPERATOR_M4.md). Dry-run is the default. A live
+run needs `PPQ_API_KEY` on the operator machine and `--allow-paid`.
+
 ## How translation review works
 
 Published verses follow this path:

@@ -97,6 +97,10 @@ so review and publication stay verse-addressable.
 | `provenance.model` | Model name, `human`, or `unknown` |
 | `provenance.prompt_version` | Prompt or spec revision, or `unknown` |
 | `provenance.date` | ISO date `YYYY-MM-DD`, or `null` if unknown |
+
+Pipeline runs may also record `provenance.provider`, `provenance.prompt_hash`,
+`provenance.token_usage`, `provenance.cost_usd`, `provenance.critique_model`,
+and `provenance.critique_prompt_hash`. Recovered drafts may omit those fields.
 | `review.status` | One of the statuses below |
 | `review.reviewer` | GitHub handle, or `null` |
 | `review.approval_date` | ISO date, or `null` |

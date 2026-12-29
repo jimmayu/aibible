@@ -1,4 +1,4 @@
-"""CLI for ingest, segmentation checks, issue dry-run, and token estimates."""
+"""CLI for ingest, segmentation checks, issue dry-run, and the M4 runner."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import sys
 from mabt.dry_run import estimate, format_report
 from mabt.ingest import IngestError, ingest_book, write_normalized
 from mabt.issues import format_issue_plan
+from mabt.runner import RunnerError, run_command
 from mabt.segment import SegmentError, validate_segmentation
 
 
@@ -27,12 +28,26 @@ def build_parser() -> argparse.ArgumentParser:
     issues.add_argument("--book", required=True)
     issues.add_argument("--dry-run", action="store_true", required=True)
 
-    run = sub.add_parser("run", help="Estimate tokens. Model calls are disabled.")
+    run = sub.add_parser(
+        "run",
+        help="Dry-run by default. Live draft, critique, and revision need --allow-paid.",
+    )
     run.add_argument("--book", required=True)
     run.add_argument("--stage", default="all", choices=["draft", "critique", "all"])
+    run.add_argument("--pericope", help="One pericope id, for example ephesians.p01")
+    run.add_argument(
+        "--remaining",
+        action="store_true",
+        help="Run pericopes that are not yet ai_critiqued",
+    )
     run.add_argument("--dry-run", action="store_true")
     run.add_argument("--allow-paid", action="store_true")
     run.add_argument("--json", action="store_true")
+    run.add_argument("--cap", type=float, default=None, help="Spend cap in USD")
+    run.add_argument("--base-url", default=None)
+    run.add_argument("--price-file", default=None)
+    run.add_argument("--root", default=None, help=argparse.SUPPRESS)
+    run.add_argument("--allow-loopback", action="store_true", help=argparse.SUPPRESS)
     return parser
 
 
@@ -56,20 +71,8 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(format_issue_plan(args.book))
             return 0
         if args.command == "run":
-            if args.allow_paid:
-                print("paid model calls are disabled in this revision", file=sys.stderr)
-                return 2
-            if not args.dry_run:
-                print("model calls are disabled; re-run with --dry-run", file=sys.stderr)
-                return 2
-            report = estimate(args.book, args.stage)
-            if args.json:
-                json.dump(report, sys.stdout, indent=2)
-                sys.stdout.write("\n")
-            else:
-                sys.stdout.write(format_report(report))
-            return 0
-    except (IngestError, SegmentError, ValueError) as exc:
+            return run_command(args)
+    except (IngestError, SegmentError, RunnerError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     parser.error("unknown command")

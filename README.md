@@ -41,8 +41,9 @@ Canonical verse records live in `data/bible/` and follow
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The pipeline can ingest Ephesians from the pinned Byzantine submodule, check
-pericope segmentation, and print a dry-run token estimate. It makes no model
-calls. See [src/README.md](src/README.md) and [ROADMAP.md](ROADMAP.md).
+pericope segmentation, and dry-run or run the M4 draft, critique, and
+revision steps. Dry-run is the default. See [src/README.md](src/README.md),
+[docs/OPERATOR_M4.md](docs/OPERATOR_M4.md), and [ROADMAP.md](ROADMAP.md).
 
 Crowd agents can help with structured draft critiques. Point an agent at
 [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) or the raw URL
