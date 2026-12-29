@@ -125,27 +125,165 @@ def list_issue_comments(repo: str, token: str, issue_number: int) -> list[dict]:
     return comments
 
 
+def _comment_login(comment: dict) -> str:
+    return ((comment.get("user") or {}).get("login") or "")
+
+
+def _parse_crowd_comment(comment: dict) -> tuple[str, dict | None]:
+    from validate_crowd_critique import parse_comment
+
+    try:
+        return parse_comment(comment.get("body") or "")
+    except Exception:  # noqa: BLE001
+        return "none", None
+
+
+def _comment_sort_key(comment: dict) -> tuple[str, int]:
+    return (comment.get("created_at") or "", int(comment.get("id") or 0))
+
+
+def mark_legacy_comments_recorded(store: dict, issues: list[dict]) -> set[int]:
+    """Bind comments handled before processed_comments and comment_id existed.
+
+    A recorded lease or critique is matched to the latest compatible comment
+    posted at or before the grant or accept time. Earlier missed comments stay
+    unmatched so reconciliation can still process them.
+    """
+    comments = []
+    for issue in issues:
+        if not issue_pericope(issue):
+            continue
+        for comment in issue.get("comments_data") or []:
+            if ((comment.get("user") or {}).get("type") == "Bot"):
+                continue
+            comments.append((issue, comment))
+
+    claimed: set[int] = set()
+
+    def claim(comment_id: int) -> None:
+        claimed.add(comment_id)
+
+    for lease in store.get("leases") or []:
+        if lease.get("comment_id") is not None:
+            continue
+        granted = lease.get("granted_at") or ""
+        model = ((lease.get("agent") or {}).get("model") or "")
+        candidates = []
+        for issue, comment in comments:
+            comment_id = comment.get("id")
+            if not isinstance(comment_id, int) or comment_id in claimed:
+                continue
+            created = comment.get("created_at") or ""
+            if created and granted and created > granted:
+                continue
+            action, payload = _parse_crowd_comment(comment)
+            if action != "lease" or not payload:
+                continue
+            if _comment_login(comment) != lease.get("login"):
+                continue
+            if payload.get("pericope_id") != lease.get("pericope_id"):
+                continue
+            if ((payload.get("agent") or {}).get("model") or "") != model:
+                continue
+            candidates.append(comment)
+        if not candidates:
+            continue
+        chosen = max(candidates, key=_comment_sort_key)
+        lease["comment_id"] = chosen["id"]
+        claim(chosen["id"])
+
+    for pericope_id, bucket in (store.get("pericopes") or {}).items():
+        for critique in bucket.get("accepted") or []:
+            if critique.get("comment_id") is not None:
+                continue
+            accepted_at = critique.get("accepted_at") or ""
+            candidates = []
+            for issue, comment in comments:
+                comment_id = comment.get("id")
+                if not isinstance(comment_id, int) or comment_id in claimed:
+                    continue
+                created = comment.get("created_at") or ""
+                if created and accepted_at and created > accepted_at:
+                    continue
+                action, payload = _parse_crowd_comment(comment)
+                if action != "critique" or not payload:
+                    continue
+                if _comment_login(comment) != critique.get("submitter"):
+                    continue
+                if (payload.get("pericope_id") or issue_pericope(issue)) != pericope_id:
+                    continue
+                if payload.get("lease_id") != critique.get("lease_id"):
+                    continue
+                if payload.get("verse_ref") != critique.get("verse_ref"):
+                    continue
+                if payload.get("proposed_rendering") != critique.get(
+                    "proposed_rendering"
+                ):
+                    continue
+                candidates.append(comment)
+            if not candidates:
+                continue
+            chosen = max(candidates, key=_comment_sort_key)
+            critique["comment_id"] = chosen["id"]
+            claim(chosen["id"])
+    return claimed
+
+
+def mark_processed(store: dict, comment_id: int) -> None:
+    processed = store.setdefault("processed_comments", [])
+    if comment_id not in processed:
+        processed.append(comment_id)
+
+
 def reconcile_unprocessed_comments(
     repo: str, token: str, store: dict, issues: list[dict]
 ) -> list[dict]:
     """Process crowd comments whose workflow run never recorded them."""
-    processed = set(store.get("processed_comments") or [])
-    plans = []
+    prepared = []
     for issue in issues:
         if not issue_pericope(issue):
+            prepared.append(issue)
             continue
         comments = issue.get("comments_data")
         if comments is None:
             comments = list_issue_comments(repo, token, int(issue["number"]))
+        copied = dict(issue)
+        copied["comments_data"] = comments
+        prepared.append(copied)
+    processed = set(store.get("processed_comments") or [])
+    legacy_ids = mark_legacy_comments_recorded(store, prepared)
+    plans = []
+    for issue in prepared:
+        if not issue_pericope(issue):
+            continue
+        comments = issue.get("comments_data") or []
         for comment in sorted(comments, key=lambda item: int(item.get("id") or 0)):
             comment_id = comment.get("id")
             if not isinstance(comment_id, int) or comment_id in processed:
                 continue
+            if ((comment.get("user") or {}).get("type") == "Bot"):
+                mark_processed(store, comment_id)
+                processed.add(comment_id)
+                continue
+            if comment_id in legacy_ids:
+                mark_processed(store, comment_id)
+                processed.add(comment_id)
+                continue
             plan = plan_from_event({"issue": issue, "comment": comment}, store)
             plan["issue_number"] = issue.get("number")
-            plans.append(plan)
+            if plan.get("action") != "ignore":
+                plans.append(plan)
             processed = set(store.get("processed_comments") or [])
     return plans
+
+
+def announce_saved_plans(repo: str, token: str, plans: list[dict]) -> None:
+    for plan in plans:
+        if plan.get("replay"):
+            continue
+        body = comment_for_plan(plan)
+        if body and plan.get("issue_number"):
+            post_comment(repo, token, int(plan["issue_number"]), body)
 
 
 def refresh_issue_bodies(repo: str, token: str, issues: list[dict]) -> list[int]:
@@ -227,10 +365,6 @@ def main() -> int:
         config = load_config()
         existing = list_open_issues(repo, token)
         reconciled = reconcile_unprocessed_comments(repo, token, store, existing)
-        for plan in reconciled:
-            body = comment_for_plan(plan)
-            if body and plan.get("issue_number") and not plan.get("replay"):
-                post_comment(repo, token, int(plan["issue_number"]), body)
         report = run_schedule(store, config, open_planned=False)
         existing = list_open_issues(repo, token)
         opened = []
@@ -246,6 +380,7 @@ def main() -> int:
         sync_issue_labels(repo, token, store)
         save_store(store_path, store)
         last_error = None
+        saved_plans = list(reconciled)
         for _attempt in range(5):
             try:
                 write_store(repo, token, store_path, "Advance crowd critique queues")
@@ -258,7 +393,9 @@ def main() -> int:
                 read_store(repo, token, store_path)
                 store = load_store(store_path)
                 existing = list_open_issues(repo, token)
-                reconcile_unprocessed_comments(repo, token, store, existing)
+                saved_plans = reconcile_unprocessed_comments(
+                    repo, token, store, existing
+                )
                 report = run_schedule(store, config, open_planned=False)
                 existing = list_open_issues(repo, token)
                 opened = []
@@ -273,6 +410,7 @@ def main() -> int:
                 save_store(store_path, store)
         if last_error is not None:
             raise last_error
+        announce_saved_plans(repo, token, saved_plans)
     except Exception as exc:  # noqa: BLE001
         print(f"crowd scheduler failed: {exc}", file=sys.stderr)
         return 1

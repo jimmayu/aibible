@@ -575,6 +575,84 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(writes["count"], 2)
         self.assertTrue(posted.called)
+        self.assertEqual(posted.call_count, 1)
+
+    def test_comment_workflow_posts_only_after_a_successful_write(self):
+        events = []
+
+        def fake_write(repo, token, local_path, message):
+            events.append("write")
+            if events.count("write") == 1:
+                raise crowd_workflow.GitHubError(
+                    "cannot write critique store (409): sha mismatch"
+                )
+
+        def fake_post(repo, token, issue_number, body):
+            events.append("post")
+
+        event = load_json("event_critique.json")
+        event["comment"]["id"] = 556
+        event["comment"]["user"]["id"] = 99
+        with tempfile.TemporaryDirectory() as tmp:
+            event_path = Path(tmp) / "event.json"
+            event_path.write_text(json.dumps(event), encoding="utf-8")
+            with patch.dict(
+                "os.environ",
+                {
+                    "GITHUB_TOKEN": "token",
+                    "GITHUB_REPOSITORY": "jimmayu/aibible",
+                    "DEFAULT_BRANCH": "main",
+                },
+            ), patch.object(crowd_workflow, "ensure_branch"), patch.object(
+                crowd_workflow,
+                "read_store",
+                side_effect=lambda repo, token, path: crowd.save_store(
+                    path, crowd.empty_store()
+                ),
+            ), patch.object(
+                crowd_workflow, "write_store", side_effect=fake_write
+            ), patch.object(
+                crowd_workflow, "post_comment", side_effect=fake_post
+            ):
+                rc = crowd_workflow.main(
+                    ["--event", str(event_path), "--workdir", tmp]
+                )
+        self.assertEqual(rc, 0)
+        self.assertEqual(events, ["write", "write", "post"])
+
+    def test_comment_workflow_does_not_post_when_the_write_never_lands(self):
+        event = load_json("event_critique.json")
+        event["comment"]["id"] = 557
+        with tempfile.TemporaryDirectory() as tmp:
+            event_path = Path(tmp) / "event.json"
+            event_path.write_text(json.dumps(event), encoding="utf-8")
+            with patch.dict(
+                "os.environ",
+                {
+                    "GITHUB_TOKEN": "token",
+                    "GITHUB_REPOSITORY": "jimmayu/aibible",
+                    "DEFAULT_BRANCH": "main",
+                },
+            ), patch.object(crowd_workflow, "ensure_branch"), patch.object(
+                crowd_workflow,
+                "read_store",
+                side_effect=lambda repo, token, path: crowd.save_store(
+                    path, crowd.empty_store()
+                ),
+            ), patch.object(
+                crowd_workflow,
+                "write_store",
+                side_effect=crowd_workflow.GitHubError(
+                    "cannot write critique store (409): sha mismatch"
+                ),
+            ), patch.object(
+                crowd_workflow, "post_comment"
+            ) as posted:
+                rc = crowd_workflow.main(
+                    ["--event", str(event_path), "--workdir", tmp]
+                )
+        self.assertEqual(rc, 1)
+        posted.assert_not_called()
 
     def _p01_critique(self, submitter, model, rendering, explanation, category="fidelity"):
         return {
@@ -836,10 +914,253 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(len(store["leases"]), 3)
         self.assertEqual(len(plans), 2)
 
+    def _live_issue9(self, extra_comments=None):
+        comments = [
+            {
+                "id": 8191319556,
+                "created_at": "2026-12-29T15:56:38Z",
+                "body": (
+                    "```json\n"
+                    "{\n"
+                    '  "schema_version": "1.0.0",\n'
+                    '  "kind": "crowd_lease",\n'
+                    '  "protocol_version": "1.0.0",\n'
+                    '  "pericope_id": "ephesians.p01",\n'
+                    '  "agent": {\n'
+                    '    "tool": "grok-bot",\n'
+                    '    "model": "grok-bot",\n'
+                    '    "model_version": "unspecified",\n'
+                    '    "model_self_reported": true\n'
+                    "  }\n"
+                    "}\n"
+                    "```"
+                ),
+                "user": {"login": "jimmayu", "id": 252458578, "type": "User"},
+            },
+            {
+                "id": 8191326740,
+                "created_at": "2026-12-29T15:56:53Z",
+                "body": "Lease `LSE-000001` granted for `ephesians.p01`.",
+                "user": {
+                    "login": "github-actions[bot]",
+                    "id": 41898282,
+                    "type": "Bot",
+                },
+            },
+            {
+                "id": 8191344765,
+                "created_at": "2026-12-29T15:57:30Z",
+                "body": (
+                    "```json\n"
+                    "{\n"
+                    '  "schema_version": "1.0.0",\n'
+                    '  "kind": "crowd_critique",\n'
+                    '  "protocol_version": "1.0.0",\n'
+                    '  "pericope_id": "ephesians.p01",\n'
+                    '  "lease_id": "LSE-000001",\n'
+                    '  "verse_ref": "Ephesians 1:1",\n'
+                    '  "source_words": ["τοῖς", "ἁγίοις", "καὶ", "πιστοῖς"],\n'
+                    '  "issue_category": "fidelity",\n'
+                    '  "explanation": "The draft can be read as \\"who are in Ephesus and (are) faithful\\", making πιστοῖς a second predicate of the participle οὖσιν. In the Greek, πιστοῖς is dative plural and coordinate with ἁγίοις, sharing its article τοῖς, so it is most naturally a second description of the same addressees. Taking καὶ as explanatory (\\"even\\") shows that structure and avoids suggesting a separate group. A plain \\"and\\" is also defensible, so this is a minor clarity point.",\n'
+                    '  "proposed_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",\n'
+                    '  "agent": {\n'
+                    '    "tool": "grok-bot",\n'
+                    '    "model": "grok-bot",\n'
+                    '    "model_version": "unspecified",\n'
+                    '    "model_self_reported": true\n'
+                    "  }\n"
+                    "}\n"
+                    "```"
+                ),
+                "user": {"login": "jimmayu", "id": 252458578, "type": "User"},
+            },
+            {
+                "id": 8191358393,
+                "created_at": "2026-12-29T15:57:59Z",
+                "body": "Critique accepted for `Ephesians 1:1` under lease `LSE-000001`.",
+                "user": {
+                    "login": "github-actions[bot]",
+                    "id": 41898282,
+                    "type": "Bot",
+                },
+            },
+        ]
+        if extra_comments:
+            comments.extend(extra_comments)
+        return {
+            "number": 9,
+            "labels": [
+                {"name": "needs-crowd-critique"},
+                {"name": "pericope:ephesians.p01"},
+                {"name": "book:ephesians"},
+            ],
+            "comments_data": comments,
+        }
+
+    def _load_live_store(self, tmp):
+        path = Path(tmp) / "store.json"
+        path.write_text(
+            (FIXTURES / "live_store_1_0_0.json").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        return crowd.load_store(path)
+
+    def test_legacy_live_comments_are_not_replayed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self._load_live_store(tmp)
+        lease_ids = [lease["lease_id"] for lease in store["leases"]]
+        issue = self._live_issue9()
+        with patch.object(scheduler_workflow, "post_comment") as posted:
+            plans = scheduler_workflow.reconcile_unprocessed_comments(
+                "jimmayu/aibible", "token", store, [issue]
+            )
+            scheduler_workflow.announce_saved_plans(
+                "jimmayu/aibible", "token", plans
+            )
+        self.assertEqual(plans, [])
+        posted.assert_not_called()
+        self.assertEqual([lease["lease_id"] for lease in store["leases"]], lease_ids)
+        self.assertEqual(store["next_lease"], 2)
+        self.assertEqual(store["leases"][0]["status"], "fulfilled")
+        self.assertEqual(
+            store["pericopes"]["ephesians.p01"]["accepted"][0]["verse_ref"],
+            "Ephesians 1:1",
+        )
+        self.assertEqual(
+            sorted(store["processed_comments"]),
+            [8191319556, 8191326740, 8191344765, 8191358393],
+        )
+
+    def test_legacy_store_still_processes_a_missed_comment(self):
+        missed = {
+            "id": 8191999001,
+            "created_at": "2026-12-29T16:20:00Z",
+            "body": fenced(lease_payload("missed-model")),
+            "user": {"login": "dana", "id": 4242, "type": "User"},
+        }
+        missed["body"] = missed["body"].replace("ephesians.p02", "ephesians.p01")
+        with tempfile.TemporaryDirectory() as tmp:
+            store = self._load_live_store(tmp)
+        issue = self._live_issue9([missed])
+        plans = scheduler_workflow.reconcile_unprocessed_comments(
+            "jimmayu/aibible", "token", store, [issue]
+        )
+        self.assertEqual(len(plans), 1)
+        self.assertEqual(plans[0]["action"], "lease")
+        self.assertEqual(plans[0]["lease"]["login"], "dana")
+        self.assertEqual(len(store["leases"]), 2)
+        self.assertEqual(store["leases"][0]["lease_id"], "LSE-000001")
+        self.assertEqual(store["next_lease"], 3)
+
+    def test_earlier_missed_lease_is_not_claimed_by_a_later_grant(self):
+        store = crowd.empty_store()
+        issue = {
+            "number": 10,
+            "labels": [
+                {"name": "needs-crowd-critique"},
+                {"name": "pericope:ephesians.p02"},
+            ],
+        }
+        later = {
+            "id": 202,
+            "created_at": "2026-12-29T16:00:00Z",
+            "body": fenced(lease_payload("model-a")),
+            "user": {"login": "ann", "id": 11, "type": "User"},
+        }
+        granted = crowd_action.plan_from_event(
+            {"issue": issue, "comment": later}, store
+        )
+        self.assertEqual(granted["action"], "lease")
+        store["leases"][0]["comment_id"] = None
+        store["processed_comments"] = []
+        earlier = {
+            "id": 201,
+            "created_at": "2026-12-29T15:59:00Z",
+            "body": fenced(lease_payload("model-a")),
+            "user": {"login": "ann", "id": 11, "type": "User"},
+        }
+        issue["comments_data"] = [earlier, later]
+        plans = scheduler_workflow.reconcile_unprocessed_comments(
+            "jimmayu/aibible", "token", store, [issue]
+        )
+        self.assertEqual(len(plans), 1)
+        self.assertEqual(plans[0]["action"], "reject")
+        self.assertEqual(plans[0]["comment_id"], 201)
+        self.assertEqual(store["leases"][0]["comment_id"], 202)
+        self.assertEqual(len(store["leases"]), 1)
+
+    def test_scheduler_announces_reconciled_leases_only_after_a_durable_write(self):
+        events = []
+        remote = {"store": crowd.empty_store()}
+        issue = {
+            "number": 9,
+            "labels": [
+                {"name": "needs-crowd-critique"},
+                {"name": "pericope:ephesians.p02"},
+            ],
+            "comments_data": [
+                {
+                    "id": 301,
+                    "created_at": "2026-12-29T16:20:00Z",
+                    "body": fenced(lease_payload("model-z")),
+                    "user": {"login": "erin", "id": 77, "type": "User"},
+                }
+            ],
+        }
+
+        def fake_read(repo, token, path):
+            crowd.save_store(path, json.loads(json.dumps(remote["store"])))
+
+        def fake_write(repo, token, local_path, message):
+            events.append("write")
+            if events.count("write") == 1:
+                raise scheduler_workflow.GitHubError(
+                    "cannot write critique store (409): sha mismatch"
+                )
+            remote["store"] = crowd.load_store(local_path)
+
+        def fake_post(repo, token, issue_number, body):
+            events.append(("post", body))
+
+        with patch.dict(
+            "os.environ",
+            {
+                "GITHUB_TOKEN": "token",
+                "GITHUB_REPOSITORY": "jimmayu/aibible",
+                "DEFAULT_BRANCH": "main",
+            },
+        ), patch.object(scheduler_workflow, "ensure_branch"), patch.object(
+            scheduler_workflow, "read_store", side_effect=fake_read
+        ), patch.object(
+            scheduler_workflow, "write_store", side_effect=fake_write
+        ), patch.object(
+            scheduler_workflow, "list_open_issues", return_value=[issue]
+        ), patch.object(
+            scheduler_workflow, "open_issue"
+        ), patch.object(
+            scheduler_workflow, "refresh_issue_bodies", return_value=[]
+        ), patch.object(
+            scheduler_workflow, "sync_issue_labels"
+        ), patch.object(
+            scheduler_workflow, "post_comment", side_effect=fake_post
+        ):
+            rc = scheduler_workflow.main()
+        self.assertEqual(rc, 0)
+        self.assertEqual(events[0], "write")
+        self.assertEqual(events[1], "write")
+        self.assertEqual(events[2][0], "post")
+        self.assertEqual(len(events), 3)
+        self.assertIn("LSE-000001", events[2][1])
+        self.assertEqual(len(remote["store"]["leases"]), 1)
+        self.assertEqual(remote["store"]["leases"][0]["login"], "erin")
+
     def test_gitleaks_exception_is_limited_to_the_live_store_fixture(self):
         text = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
         self.assertIn("useDefault = true", text)
+        self.assertIn("[[rules.allowlists]]", text)
+        self.assertIn('condition = "AND"', text)
         self.assertIn("tests/fixtures/crowd/live_store_1_0_0", text)
+        self.assertIn("[0-9a-f]{64}", text)
         self.assertNotIn("paths = ['''.*''']", text)
 
 

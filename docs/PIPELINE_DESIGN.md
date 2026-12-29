@@ -991,8 +991,12 @@ several models.
 - Comment workflows share one concurrency group with `queue: max`, so
   pending comment runs wait instead of being replaced. Store writes retry
   when the branch sha has moved. The scheduler also reconciles any crowd
-  comment that was never recorded, and processed comment ids keep that
-  work exactly once.
+  comment that was never recorded. Stores written before
+  `processed_comments` existed are matched to the lease or critique those
+  comments already produced, so the first run after this change does not
+  grant a second lease or reject an accepted critique. A comment that has
+  no matching store record is still processed. Reconcile replies are posted
+  only after the store write succeeds, including after a sha-conflict retry.
 
 Reputation cannot approve text. It only changes later consensus weights.
 
