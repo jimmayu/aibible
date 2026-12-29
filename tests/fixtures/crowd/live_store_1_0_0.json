@@ -45,13 +45,10 @@
           },
           "accepted_at": "2026-12-29T15:57:57Z",
           "submitter": "jimmayu",
-          "dedup_key": "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e",
           "model_self_reported": true
         }
       ],
-      "dedup_keys": [
-        "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e"
-      ],
+      "dedup_keys": [],
       "queue_state": "open_for_crowd"
     },
     "ephesians.p02": {

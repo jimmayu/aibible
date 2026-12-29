@@ -516,12 +516,14 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertFalse(crowd_issue.bot_opened_crowd_issue(issues[2]))
 
     def test_live_store_loads_and_keeps_the_accepted_critique(self):
+        live = json.loads((FIXTURES / "live_store_1_0_0.json").read_text(encoding="utf-8"))
+        critique = live["pericopes"]["ephesians.p01"]["accepted"][0]
+        live_key = crowd.dedup_key(critique, "jimmayu")
+        critique["dedup_key"] = live_key
+        live["pericopes"]["ephesians.p01"]["dedup_keys"] = [live_key]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "store.json"
-            path.write_text(
-                (FIXTURES / "live_store_1_0_0.json").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
+            path.write_text(json.dumps(live, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             store = crowd.load_store(path)
         self.assertEqual(store["schema_version"], "1.1.0")
         self.assertEqual(store["next_lease"], 2)
@@ -530,6 +532,8 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(accepted[0]["verse_ref"], "Ephesians 1:1")
         self.assertEqual(accepted[0]["submitter"], "jimmayu")
         self.assertEqual(accepted[0]["lease_id"], "LSE-000001")
+        self.assertEqual(accepted[0]["dedup_key"], live_key)
+        self.assertIn("even *the* faithful in Christ Jesus", accepted[0]["proposed_rendering"])
         self.assertTrue(accepted[0]["trusted"])
         self.assertEqual(store["leases"][0]["status"], "fulfilled")
         self.assertEqual(store["processed_comments"], [])
