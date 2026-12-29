@@ -19,11 +19,44 @@ from validate_crowd_critique import load_store, save_store  # noqa: E402
 
 
 def normalize_rendering(text: str) -> str:
-    return " ".join(text.lower().split())
+    cleaned = (text or "").lower().replace("*", " ")
+    cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in cleaned)
+    return " ".join(cleaned.split())
 
 
 def token_set(text: str) -> set[str]:
     return {token for token in normalize_rendering(text).split() if token}
+
+
+def endorses_draft(critique: dict, draft_text: str, config: dict) -> bool:
+    explanation = (critique.get("explanation") or "").lower()
+    if "no change" in explanation and critique.get("issue_category") == "other":
+        return True
+    if not draft_text:
+        return False
+    return overlap(critique.get("proposed_rendering") or "", draft_text) >= config[
+        "draft_overlap_min"
+    ]
+
+
+def findings_agree(left: dict, right: dict, draft_text: str, config: dict) -> bool:
+    if endorses_draft(left, draft_text, config) and endorses_draft(right, draft_text, config):
+        return True
+    if left.get("issue_category") != right.get("issue_category"):
+        return False
+    return overlap(
+        left.get("proposed_rendering") or "",
+        right.get("proposed_rendering") or "",
+    ) >= config["finding_overlap_min"]
+
+
+def collapse_submitter_votes(critiques: list[dict]) -> list[dict]:
+    """One account contributes one vote per verse, however many models it used."""
+    chosen = {}
+    for critique in critiques:
+        login = critique.get("submitter") or ""
+        chosen.setdefault(login, critique)
+    return list(chosen.values())
 
 
 def overlap(left: str, right: str) -> float:
@@ -67,74 +100,159 @@ def critique_weight(
     return weight, outlier
 
 
-def score_verse(verse_ref: str, critiques: list[dict], store: dict, config: dict) -> dict:
-    clusters: dict[str, list[dict]] = {}
-    for critique in critiques:
-        key = normalize_rendering(critique.get("proposed_rendering") or "")
-        clusters.setdefault(key, []).append(critique)
-    majority_key = ""
-    majority_count = -1
-    for key, members in clusters.items():
-        if len(members) > majority_count:
-            majority_key = key
-            majority_count = len(members)
-    majority_rendering = critiques[0]["proposed_rendering"] if critiques else ""
-    if majority_key:
-        majority_rendering = clusters[majority_key][0]["proposed_rendering"]
+def score_verse(
+    verse_ref: str,
+    critiques: list[dict],
+    store: dict,
+    config: dict,
+    draft_text: str = "",
+) -> dict:
+    votes = collapse_submitter_votes(critiques)
+    clusters: list[list[dict]] = []
+    for vote in votes:
+        placed = False
+        for cluster in clusters:
+            if findings_agree(vote, cluster[0], draft_text, config):
+                cluster.append(vote)
+                placed = True
+                break
+        if not placed:
+            clusters.append([vote])
+    majority = max(clusters, key=len) if clusters else []
+    majority_rendering = majority[0]["proposed_rendering"] if majority else ""
+    if majority and endorses_draft(majority[0], draft_text, config) and draft_text:
+        majority_rendering = draft_text
 
     weighted_majority = 0.0
     weighted_total = 0.0
     outliers = []
     models = set()
+    submitters = set()
     for critique in critiques:
         models.add(((critique.get("agent") or {}).get("model") or "").lower())
+        submitters.add(critique.get("submitter") or "")
+    for vote in votes:
         weight, outlier = critique_weight(
-            critique, critiques, store, config, majority_rendering
+            vote, votes, store, config, majority_rendering
         )
         weighted_total += weight
-        if normalize_rendering(critique.get("proposed_rendering") or "") == majority_key:
+        if majority and findings_agree(vote, majority[0], draft_text, config):
             weighted_majority += weight
         if outlier:
-            outliers.append(critique.get("dedup_key"))
-    if len(critiques) < 2 or weighted_total == 0:
+            outliers.append(vote.get("dedup_key"))
+    if len(votes) < 2 or weighted_total == 0:
         score = 0.0
     else:
         score = weighted_majority / weighted_total
     return {
         "verse_ref": verse_ref,
         "critique_count": len(critiques),
+        "independent_votes": len(votes),
         "distinct_models": len(models),
+        "distinct_submitters": len(submitters),
         "majority_rendering": majority_rendering,
         "score": round(score, 4),
         "outlier_keys": outliers,
+        "agreed_submitters": len(majority),
     }
 
 
-def score_pericope(pericope_id: str, bucket: dict, store: dict, config: dict) -> dict:
+def passage_verses(pericope_id: str, root: Path | None = None) -> list[str]:
+    root = root or Path(__file__).resolve().parents[1]
+    book_id = pericope_id.split(".", 1)[0]
+    plan_path = root / "data" / "pericopes" / f"{book_id}.json"
+    if not plan_path.is_file():
+        return []
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    book_name = plan.get("book_name") or book_id
+    for item in plan.get("pericopes") or []:
+        if item.get("pericope_id") != pericope_id:
+            continue
+        start_ch, start_vs = (int(part) for part in item["start"].split(":"))
+        end_ch, end_vs = (int(part) for part in item["end"].split(":"))
+        refs = []
+        draft_path = root / "data" / "bible" / f"{book_id}.json"
+        if not draft_path.is_file():
+            return refs
+        book = json.loads(draft_path.read_text(encoding="utf-8"))
+        for verse in book.get("verses") or []:
+            chapter = verse["chapter"]
+            number = verse["verse"]
+            if (chapter, number) < (start_ch, start_vs):
+                continue
+            if (chapter, number) > (end_ch, end_vs):
+                continue
+            refs.append(f"{book_name} {chapter}:{number}")
+        return refs
+    return []
+
+
+def draft_text_for(verse_ref: str, root: Path | None = None) -> str:
+    root = root or Path(__file__).resolve().parents[1]
+    parts = verse_ref.rsplit(" ", 1)
+    if len(parts) != 2 or ":" not in parts[1]:
+        return ""
+    book_name, citation = parts
+    chapter, verse = (int(part) for part in citation.split(":"))
+    for path in (root / "data" / "bible").glob("*.json"):
+        if path.name == "catalog.json":
+            continue
+        book = json.loads(path.read_text(encoding="utf-8"))
+        if book.get("book_name") != book_name:
+            continue
+        for item in book.get("verses") or []:
+            if item.get("chapter") == chapter and item.get("verse") == verse:
+                return item.get("draft_text") or ""
+    return ""
+
+
+def score_pericope(
+    pericope_id: str,
+    bucket: dict,
+    store: dict,
+    config: dict,
+    root: Path | None = None,
+) -> dict:
     accepted = bucket.get("accepted") or []
     by_verse: dict[str, list[dict]] = {}
     models = set()
+    submitters = set()
     for critique in accepted:
         by_verse.setdefault(critique["verse_ref"], []).append(critique)
         models.add(((critique.get("agent") or {}).get("model") or "").lower())
+        submitters.add(critique.get("submitter") or "")
+    expected = passage_verses(pericope_id, root)
     verses = [
-        score_verse(verse_ref, items, store, config)
+        score_verse(
+            verse_ref,
+            items,
+            store,
+            config,
+            draft_text_for(verse_ref, root),
+        )
         for verse_ref, items in sorted(by_verse.items())
     ]
-    scored = [verse["score"] for verse in verses if verse["critique_count"] >= 2]
-    if scored:
-        pericope_score = sum(scored) / len(scored)
-    else:
-        pericope_score = 0.0
+    covered = {verse["verse_ref"] for verse in verses}
+    coverage = (len(covered) / len(expected)) if expected else 0.0
+    scored = [verse["score"] for verse in verses if verse["independent_votes"] >= 2]
+    pericope_score = (sum(scored) / len(scored)) if scored else 0.0
+    agreed_verses = [
+        verse for verse in verses if verse["agreed_submitters"] >= 2 and verse["score"] >= config["consensus_ready_score"]
+    ]
     ready = (
         len(accepted) >= config["min_critiques_for_consensus"]
         and len(models) >= config["min_distinct_models"]
+        and len(submitters) >= config["min_independent_submitters"]
+        and coverage >= config["coverage_fraction"]
+        and bool(agreed_verses)
         and pericope_score >= config["consensus_ready_score"]
     )
     return {
         "pericope_id": pericope_id,
         "critique_count": len(accepted),
         "distinct_models": len(models),
+        "distinct_submitters": len(submitters),
+        "coverage": round(coverage, 4),
         "score": round(pericope_score, 4),
         "ready": ready,
         "verses": verses,
@@ -169,7 +287,9 @@ def record_human_decision(
                     "agrees": 0,
                 },
             )
-            agreed = normalize_rendering(critique.get("proposed_rendering") or "") == target
+            agreed = overlap(critique.get("proposed_rendering") or "", accepted_rendering) >= config[
+                "finding_overlap_min"
+            ] or normalize_rendering(critique.get("proposed_rendering") or "") == target
             delta = (
                 config["reputation_human_agree"]
                 if agreed

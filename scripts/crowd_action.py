@@ -55,6 +55,12 @@ def plan_from_event(event: dict, store: dict) -> dict:
     issue = event.get("issue") or {}
     user = comment.get("user") or {}
     login = user.get("login") or ""
+    github_id = user.get("id")
+    if not isinstance(github_id, int):
+        github_id = None
+    comment_id = comment.get("id")
+    if not isinstance(comment_id, int):
+        comment_id = None
     body = comment.get("body") or ""
     if comment.get("user", {}).get("type") == "Bot":
         return {"action": "ignore", "reason": "bot comment"}
@@ -70,6 +76,8 @@ def plan_from_event(event: dict, store: dict) -> dict:
             login,
             expected_pericope=pericope_id,
             config=load_config(),
+            github_id=github_id,
+            comment_id=comment_id,
         )
         if result.get("action") == "critique":
             run_schedule(store, load_config())

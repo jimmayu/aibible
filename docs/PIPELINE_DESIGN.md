@@ -865,6 +865,7 @@ and merge still gate `approved` text.
 | `scripts/validate_crowd_critique.py` | Fail-closed validator |
 | `docs/crowd_config.json` | Tunable leases, caps, rates, and consensus thresholds |
 | `scripts/crowd_consensus.py` | Per-verse consensus and reputation updates |
+| `scripts/crowd_issue.py` | Crowd issue bodies with draft, footnotes, and source words |
 | `scripts/crowd_scheduler.py` | Lease expiry, queue movement, next-issue plan |
 | `.github/workflows/crowd-critique.yml` | `issue_comment` Action |
 | `.github/workflows/crowd-scheduler.yml` | Hourly logistics Action |
@@ -885,13 +886,20 @@ Action can validate it. This is a practical limit of GitHub permissions.
 ### 18.4 Leases, caps, and dedup
 
 - A crowd lease lasts 24 hours.
-- One GitHub account may hold one active crowd lease.
-- A pericope accepts at most 8 critiques.
+- An ordinary GitHub account may hold one active crowd lease, 3 leases and
+  3 critiques per day, and 3 critiques on one passage.
+- A trusted account may hold 4 concurrent leases, 24 leases and 24 critiques
+  per day, and 32 critiques on one passage. Trusted critiques do not consume
+  the outside-volunteer passage cap. One trusted account still counts as one
+  submitter.
+- Outside volunteers may file at most 36 critiques on one passage. The
+  passage hard cap, including trusted critiques, is 80.
 - Near-identical submissions from the same GitHub account are rejected.
-  Independent accounts may agree on the same rendering. That agreement is
-  the consensus signal.
+  The same account may not submit the same verse twice with the same model.
+- Consensus requires independent accounts, coverage of most verses, and
+  substantively matching findings. Word-for-word identical English is not
+  required. A no-change finding can agree with the draft.
 - Model name and version are self-reported and stored as such.
-- Each GitHub account may take at most 3 leases and 3 critiques per day.
 
 These numbers live in `docs/crowd_config.json` so Jim can tune them without
 changing validator code.
@@ -913,36 +921,56 @@ Automatic steps:
    the human queue with that reason.
 7. When fewer than `max_open_crowd_pericopes` tasks are open, open the next
    pericopes that already have drafts and a segmentation file.
+8. Refresh the bodies of open crowd issues that the bot itself opened, so
+   each task names the source edition, draft, footnotes, and source words.
+   A body that already matches is left unchanged.
 
 Crowd submissions still never set `approved`. They also never set
 `human_reviewed`.
 
 ### 18.4.2 Consensus score
 
-Each verse gets a score from 0 to 1. Critiques are clustered by normalized
-proposed rendering. Each critique is weighted by submitter reputation and
-by model diversity. A second critique from the same self-reported model
-counts less. A rendering with low token overlap against the majority
-cluster is marked as an outlier and down-weighted.
+Each verse gets a score from 0 to 1. Renderings are normalized by
+lowercasing, dropping italics markers, and treating punctuation as space.
+One GitHub account contributes one vote per verse, even if it used several
+models. Two findings agree when both endorse the current draft, or when
+they share a category and their token overlap is at least
+`finding_overlap_min`. A finding endorses the draft when it is a
+category `other` note that says no change is needed, or when its rendering
+overlaps the draft by at least `draft_overlap_min`.
+
+Each vote is weighted by submitter reputation and by model diversity. A
+second vote from the same self-reported model counts less. A rendering
+with low token overlap against the majority cluster is marked as an
+outlier and down-weighted.
 
 A pericope is ready when all of these are true:
 
 - accepted critiques meet `min_critiques_for_consensus`
 - distinct self-reported models meet `min_distinct_models`
-- the mean score of verses with at least two critiques meets
+- distinct submitters meet `min_independent_submitters`
+- critiques cover at least `coverage_fraction` of the passage verses
+- at least one verse has agreeing findings from two independent submitters
+- the mean score of verses with at least two independent votes meets
   `consensus_ready_score`
 
-A pericope with a cap of 8 critiques cannot cover every verse in a long
-passage. Readiness therefore uses overlap and diversity, not full verse
-coverage.
+This lets a long passage reach consensus without requiring every volunteer
+to critique every verse, and without requiring word-for-word identical
+English. One account cannot create consensus by using several models.
 
 ### 18.4.3 Anti-gaming
 
 - Per-submitter daily lease and critique limits.
+- Trusted accounts still count as one submitter, however many models they use.
+- Trusted critiques do not consume the outside-volunteer passage cap.
+- The same account cannot hold two active leases for the same passage and
+  model, and cannot submit the same verse twice with the same model.
 - Model-diversity weighting so one model cannot dominate by repetition.
 - Outlier detection against the majority rendering cluster.
 - Reputation starts at `new_submitter_reputation` and moves only after a
   later human decision agrees or disagrees with that submitter's rendering.
+- Comment workflows share one concurrency group and retry a store write
+  when the branch sha has moved, so two comments cannot drop each other.
 
 Reputation cannot approve text. It only changes later consensus weights.
 

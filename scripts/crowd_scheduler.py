@@ -102,7 +102,9 @@ def advance_queues(store: dict, config: dict, root: Path = ROOT) -> dict:
                 if every and store["ready_count"] % every == 0:
                     if pericope_id not in store["spot_check_queue"]:
                         store["spot_check_queue"].append(pericope_id)
-            elif len(accepted) >= config["pericope_critique_cap"]:
+            elif sum(1 for item in accepted if not item.get("trusted")) >= config[
+                "pericope_critique_cap"
+            ]:
                 bucket["queue_state"] = "needs_human_review"
                 bucket["queue_reason"] = "cap_reached_without_consensus"
                 moved.append(pericope_id)
