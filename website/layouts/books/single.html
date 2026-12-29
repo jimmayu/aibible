@@ -4,7 +4,11 @@
 {{ $entry := index (where $catalog.books "book_id" .Params.book_id) 0 }}
 <article class="book">
   <h1>{{ .Title }}</h1>
+  {{ if eq $entry.status "ai_critiqued" }}
+  <p class="banner">Unreviewed AI draft. This text has been AI-critiqued and awaits human review. It is not approved for publication.</p>
+  {{ else }}
   <p class="banner">Unreviewed draft. This text is not approved for publication.</p>
+  {{ end }}
   {{ with $entry.notes }}<p class="status-note">{{ . }}</p>{{ end }}
 
   {{ if not $book }}

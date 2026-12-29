@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p06",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 15290,
+    "output_tokens": 487,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07479949999999999,
+  "verses": [
+    {
+      "ref": "Ephesians 3:1",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:2",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:4",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:5",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:7",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:9",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek participle κτίσαντι (V-AAP-DSM) is modified by τὰ πάντα (all). While τὰ πάντα neut. pl. naturally renders as 'all things' in English without requiring italics, some strict applications of the supplied-word rule italicize 'things' when translating substantive neuter plural adjectives.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 3:10",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:11",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:13",
+      "findings": []
+    }
+  ]
+}

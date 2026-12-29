@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p04",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 14619,
+    "output_tokens": 657,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07555488,
+  "verses": [
+    {
+      "ref": "Ephesians 2:1",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:2",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:4",
+      "findings": [
+        {
+          "category": "footnote",
+          "severity": "note",
+          "explanation": "The relative pronoun ἣν (accusative) functions as a cognate accusative with ἠγάπησεν ('which He loved us') and is naturally rendered 'with which' in English. A brief footnote explaining the Greek cognate accusative could add grammatical transparency.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 2:5",
+      "findings": [
+        {
+          "category": "style",
+          "severity": "note",
+          "explanation": "In verse 1, ὄντας νεκροὺς is rendered participially ('being dead'), whereas here ὄντας ἡμᾶς νεκροὺς is expanded to a finite temporal clause ('when we were dead'), requiring 'us' to be supplied in italics as the object of συνεζῳοποίησεν. One could alternatively render it 'even us, being dead in the trespasses, He made alive together with Christ' (supplying '*He*' in italics instead of '*us*'), though the current rendering is accurate and readable.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 2:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:7",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:9",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:10",
+      "findings": [
+        {
+          "category": "footnote",
+          "severity": "note",
+          "explanation": "The relative pronoun οἷς is dative by attraction to its antecedent ἔργοις ἀγαθοῖς, though it serves as the object of προητοίμασεν (or could be taken instrumentally/locatively with it). Adding a brief footnote noting the case attraction would align well with the grammatical notes in earlier verses.",
+          "proposed_rendering": null
+        }
+      ]
+    }
+  ]
+}

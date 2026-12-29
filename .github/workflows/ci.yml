@@ -115,7 +115,11 @@ jobs:
           footnotes = (public / "js" / "footnotes.js").read_text(encoding="utf-8")
           assert "Daniel (draft)" in home
           assert "Matthew (partial_draft)" in home
-          assert "Ephesians (draft)" in home
+          assert "Ephesians (ai_critiqued)" in home
+          assert "await human review" in home
+          ephesians = (public / "books" / "ephesians" / "index.html").read_text(encoding="utf-8")
+          assert "AI-critiqued" in ephesians
+          assert "awaits human review" in ephesians
           assert "✓" not in home
           assert "Translation of " not in matthew
           assert "Not yet translated" in matthew

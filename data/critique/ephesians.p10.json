@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p10",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 15116,
+    "output_tokens": 411,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07246161999999999,
+  "verses": [
+    {
+      "ref": "Ephesians 5:1",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:2",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:4",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:5",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:7",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:9",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:10",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:11",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:13",
+      "findings": [
+        {
+          "category": "fidelity",
+          "severity": "note",
+          "explanation": "The articular participle phrase Τὰ δὲ πάντα ἐλεγχόμενα can also be rendered more directly as 'But all things being exposed by the light are made manifest' without expanding the participle into a temporal clause ('when they are').",
+          "proposed_rendering": "But all things being exposed by the light are made manifest,^a for everything that is made manifest is light.^b"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 5:14",
+      "findings": [
+        {
+          "category": "style",
+          "severity": "note",
+          "explanation": "The specification suggests indenting Old Testament quotations in the New Testament for clarity; if treated as an OT quotation (or composite quotation), formatting or layout indentation could be considered by the rendering tool.",
+          "proposed_rendering": null
+        }
+      ]
+    }
+  ]
+}

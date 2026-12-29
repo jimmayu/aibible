@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p09",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 18205,
+    "output_tokens": 552,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.08847229999999999,
+  "verses": [
+    {
+      "ref": "Ephesians 4:17",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:18",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:19",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:20",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:21",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:22",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:23",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In τῷ πνεύματι (dative singular without preposition), 'in' is supplied for English prepositional syntax, though it can also be viewed as inherent in the dative case.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 4:24",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:25",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:26",
+      "findings": [
+        {
+          "category": "style",
+          "severity": "note",
+          "explanation": "The Greek παροργισμῷ (3950) is distinct from ὀργὴ (3709) in v. 31. While footnote b explains this well, rendering παροργισμῷ as 'provocation' or 'wrath' in the main text could preserve the lexical distinction directly.",
+          "proposed_rendering": "Be angry, and do not sin;^a do not let the sun go down on your provocation,^b"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 4:27",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:28",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek τῷ ἀγαθὸν has the article with the singular neuter adjective ('the good'), rendered here as 'what is good' without italics for 'what is'. This is an acceptable idiomatic translation of the substantival adjective.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 4:29",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:30",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:31",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:32",
+      "findings": []
+    }
+  ]
+}

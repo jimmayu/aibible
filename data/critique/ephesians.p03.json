@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p03",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 14662,
+    "output_tokens": 266,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.06748623999999999,
+  "verses": [
+    {
+      "ref": "Ephesians 1:15",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:16",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:17",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:18",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:19",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:20",
+      "findings": [
+        {
+          "category": "theology",
+          "severity": "note",
+          "explanation": "The pronoun αὐτοῦ in ἐν δεξιᾷ αὐτοῦ refers to God the Father, whereas the preceding αὐτόν refers to Christ. Because both are capitalized as 'Him' and 'His', the footnote could explicitly state 'at God's right hand' to prevent any pronoun antecedent ambiguity.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 1:21",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:22",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:23",
+      "findings": []
+    }
+  ]
+}

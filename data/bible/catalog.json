@@ -452,7 +452,7 @@
       "book_id": "ephesians",
       "book_name": "Ephesians",
       "testament": "NT",
-      "status": "draft",
+      "status": "ai_critiqued",
       "available": true,
       "chapters_available": [
         1,
@@ -462,7 +462,7 @@
         5,
         6
       ],
-      "notes": "Unreviewed draft. Chapters 1-2 come from legacy verified JSON. Chapters 3-6 come from rendered HTML."
+      "notes": "Unreviewed AI draft. All 155 verses have been AI-critiqued and await human review. This text is not approved."
     },
     {
       "book_id": "philippians",

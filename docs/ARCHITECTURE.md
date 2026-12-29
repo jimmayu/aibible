@@ -36,19 +36,21 @@ generated from JSON. They are not hand-maintained HTML.
 
 Existing English drafts were kept only where recovery was cheap:
 
-- Ephesians 1-2: legacy verified JSON wording, plus footnotes recovered from HTML
-- Ephesians 3-6: recovered from rendered HTML
+- Ephesians: AI draft from the M4 runner. All 155 verses are `ai_critiqued`
+  and await human review. The earlier recovered wording stays in `data/archive/`.
 - Matthew 1: legacy verified JSON
 - Daniel: recovered from rendered HTML
 
-All of those records are `review.status = draft`. None are approved.
+Matthew 1 and Daniel remain `review.status = draft`. Ephesians is
+`ai_critiqued`. None of these books are approved.
 
 ## Review and publication
 
 A verse moves through `draft`, `ai_critiqued`, `human_reviewed`, and
-`approved`. The site currently labels every available book as an unreviewed
-draft. A selector checkmark is reserved for a future book whose published
-verses are all approved.
+`approved`. The site labels Ephesians as an unreviewed AI draft that has been
+AI-critiqued and awaits human review. Other available books stay labeled as
+unreviewed drafts. A selector checkmark is reserved for a future book whose
+published verses are all approved.
 
 CI runs `scripts/check_content.py`. The check fails closed if required schema
 fields are missing, if review metadata is inconsistent, or if draft text
