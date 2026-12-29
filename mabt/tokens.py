@@ -1,12 +1,16 @@
-"""Declared token counter for dry-run estimates."""
+"""Declared token counter for dry-run estimates and spend reservations."""
 
 from __future__ import annotations
 
-TOKENIZER_ID = "chars_div_3_ceil"
+TOKENIZER_ID = "utf8_bytes"
 
 
 def count_tokens(text: str) -> int:
-    """Conservative heuristic: one token per three Unicode characters."""
+    """Upper bound on input tokens: one token per UTF-8 byte.
+
+    Greek prompts tokenize more densely than one token per three characters.
+    A byte-level bound stays at or above the billed input count.
+    """
     if not text:
         return 0
-    return (len(text) + 2) // 3
+    return len(text.encode("utf-8"))

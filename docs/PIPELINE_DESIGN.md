@@ -996,3 +996,46 @@ Residual limits, stated plainly:
 4. Allow the Actions to create and update the `crowd-critiques` branch.
 5. Enable the scheduled `Crowd scheduler` workflow.
 6. Keep `main` protected so the Action cannot publish translation text.
+
+## 19. Addendum: Ephesians M4 runner
+
+Jim has no local model host for the pilot. M4 therefore uses the hosted
+OpenAI-compatible provider ppq.ai. Operator notes are in
+[OPERATOR_M4.md](OPERATOR_M4.md).
+
+Changes from sections 8 and 9 that this pilot needs:
+
+- The key is read only from `PPQ_API_KEY`. The earlier names
+  `MABT_API_KEY` and LM Studio defaults are not used for this run.
+- Draft and revision use `anthropic/claude-opus-5.6`. Critique uses
+  `google/gemini-4-argon`.
+- Dry-run stays the default. A live call needs `--allow-paid`.
+- A persisted hard spend cap defaults to $10. Before every request the
+  runner adds the worst-case cost of that call to spend already recorded.
+  ppq.ai bills reasoning tokens as output, and its public docs do not say
+  whether `max_tokens` includes those tokens. The runner therefore sends
+  `max_tokens` equal to a visible JSON allowance plus a reasoning allowance,
+  and worst-case cost uses that same sent value. Input tokens are bounded by
+  UTF-8 byte length, because a character heuristic undercounted Greek on the
+  live `ephesians.p02` run. Dry-run uses the same bound. A retry is refused if
+  it would cross the cap. A missing model price refuses the run. HTTP 5xx keeps
+  the worst-case reservation because the charge is uncertain.
+- `anthropic/claude-opus-5.6` does not list `temperature` or `seed` among
+  supported parameters, so those fields are sent only when the model list
+  says the model accepts them.
+- Verse `schema_version` stays `1.0.0`. New provenance fields are additive
+  so the recovered drafts remain readable.
+- Public-domain comparison files are not in the repository yet. The runner
+  applies the same copyright marker screen used by crowd critiques, plus
+  schema, verse coverage, and italics checks. A glossary miss is a warning
+  recorded on the draft, not a hard rejection after a paid call, because
+  legitimate renderings can inflect or use a documented alternative such as
+  "guarantee" for *arrabon*. The critique and the human reviewer still see
+  the warning. A human still reads the draft. The local-only checker against
+  a reviewer's own modern Bibles stays outside the repository. Failed model
+  text is saved under uncommitted `data/runs/` so it can be inspected and
+  re-validated without paying again.
+
+The runner writes `draft` after a valid draft or revision, then
+`ai_critiqued` after a valid critique. It never writes `human_reviewed` or
+`approved`. Automatic revision stops after two loops.

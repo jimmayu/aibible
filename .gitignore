@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local runner state, spend ledger, and unfinished model output
+data/runs/
+
 # Python
 __pycache__/
 *.py[cod]
