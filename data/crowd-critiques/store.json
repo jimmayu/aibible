@@ -2,11 +2,56 @@
   "schema_version": "1.0.0",
   "next_lease": 1,
   "leases": [],
-  "pericopes": {},
+  "pericopes": {
+    "ephesians.p01": {
+      "accepted": [],
+      "dedup_keys": [],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p02": {
+      "accepted": [],
+      "dedup_keys": [],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p03": {
+      "accepted": [],
+      "dedup_keys": [],
+      "queue_state": "open_for_crowd"
+    }
+  },
   "reputation": {},
   "rate": {},
-  "consensus": {},
-  "open_pericopes": [],
+  "consensus": {
+    "ephesians.p01": {
+      "pericope_id": "ephesians.p01",
+      "critique_count": 0,
+      "distinct_models": 0,
+      "score": 0.0,
+      "ready": false,
+      "verses": []
+    },
+    "ephesians.p02": {
+      "pericope_id": "ephesians.p02",
+      "critique_count": 0,
+      "distinct_models": 0,
+      "score": 0.0,
+      "ready": false,
+      "verses": []
+    },
+    "ephesians.p03": {
+      "pericope_id": "ephesians.p03",
+      "critique_count": 0,
+      "distinct_models": 0,
+      "score": 0.0,
+      "ready": false,
+      "verses": []
+    }
+  },
+  "open_pericopes": [
+    "ephesians.p01",
+    "ephesians.p02",
+    "ephesians.p03"
+  ],
   "revision_queue": [],
   "human_queue": [],
   "spot_check_queue": [],
