@@ -26,7 +26,7 @@
       "pericope_id": "ephesians.p03",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-29T16:35:10Z",
       "expires_at": "2026-12-30T16:35:10Z",
       "agent": {
@@ -37,7 +37,8 @@
       },
       "client_request_id": "orch-ppq-deepseek-v4-pro-0813-p03-01",
       "comment_id": 8192425819,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T16:54:13Z"
     }
   ],
   "pericopes": {
@@ -85,8 +86,41 @@
       "queue_state": "open_for_crowd"
     },
     "ephesians.p03": {
-      "accepted": [],
-      "dedup_keys": [],
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p03",
+          "lease_id": "LSE-000002",
+          "verse_ref": "Ephesians 1:17",
+          "source_words": [
+            "πνεῦμα",
+            "σοφίας",
+            "καὶ",
+            "ἀποκαλύψεως"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "In the source, πνεῦμα σοφίας καὶ ἀποκαλύψεως is anarthrous, yet the draft renders it 'the Spirit,' supplying an italicized definite article and capitalizing 'Spirit' so as to identify the Holy Spirit as a named person. Neither definiteness nor a specific personal referent is marked in the text; the anarthrous noun with descriptive genitives denotes the gift or disposition granted ('a spirit of wisdom and of revelation'). Footnote a itself concedes that pneuma has no article and may denote a disposition. An essentially literal translation should preserve the anarthrous reading and leave the identification to the footnote rather than importing definiteness and capitalization into the text.",
+          "proposed_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T16:54:13Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8192975820,
+          "trusted": true,
+          "dedup_key": "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927"
+      ],
       "queue_state": "open_for_crowd"
     }
   },
@@ -98,7 +132,8 @@
         "2026-12-29T16:35:10Z"
       ],
       "critiques": [
-        "2026-12-29T15:57:57Z"
+        "2026-12-29T15:57:57Z",
+        "2026-12-29T16:54:13Z"
       ]
     }
   },
@@ -167,14 +202,53 @@
     },
     "ephesians.p03": {
       "pericope_id": "ephesians.p03",
-      "critique_count": 0,
-      "distinct_models": 0,
+      "critique_count": 1,
+      "distinct_models": 1,
       "agreeing_models": [],
-      "distinct_submitters": 0,
-      "coverage": 0.0,
+      "distinct_submitters": 1,
+      "coverage": 0.1111,
       "score": 0.0,
       "ready": false,
-      "verses": []
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:17",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "fidelity",
+              "proposed_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+              "explanation": "In the source, πνεῦμα σοφίας καὶ ἀποκαλύψεως is anarthrous, yet the draft renders it 'the Spirit,' supplying an italicized definite article and capitalizing 'Spirit' so as to identify the Holy Spirit as a named person. Neither definiteness nor a specific personal referent is marked in the text; the anarthrous noun with descriptive genitives denotes the gift or disposition granted ('a spirit of wisdom and of revelation'). Footnote a itself concedes that pneuma has no article and may denote a disposition. An essentially literal translation should preserve the anarthrous reading and leave the identification to the footnote rather than importing definiteness and capitalization into the text.",
+              "endorses_draft": false,
+              "edit": [
+                [
+                  "replace",
+                  [
+                    "the"
+                  ],
+                  [
+                    "a"
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        }
+      ]
     }
   },
   "open_pericopes": [
@@ -191,6 +265,7 @@
     8191326740,
     8191344765,
     8191358393,
-    8192425819
+    8192425819,
+    8192975820
   ]
 }
