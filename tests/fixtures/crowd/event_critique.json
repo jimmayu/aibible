@@ -1,0 +1,17 @@
+{
+  "issue": {
+    "number": 12,
+    "labels": [
+      {"name": "needs-crowd-critique"},
+      {"name": "pericope:ephesians.p02"},
+      {"name": "book:ephesians"}
+    ]
+  },
+  "comment": {
+    "body": "```json\n{\n  \"schema_version\": \"1.0.0\",\n  \"kind\": \"crowd_lease\",\n  \"protocol_version\": \"1.0.0\",\n  \"pericope_id\": \"ephesians.p02\",\n  \"agent\": {\n    \"tool\": \"example-agent\",\n    \"model\": \"example-model\",\n    \"model_version\": \"1\",\n    \"model_self_reported\": true\n  }\n}\n```\n",
+    "user": {
+      "login": "volunteer",
+      "type": "User"
+    }
+  }
+}

@@ -1,8 +1,10 @@
 # Phase 3 translation pipeline design
 
 This document designs the Phase 3 pipeline for the Modern AI Bible
-Translation (MABT). It is a design only. It does not implement tooling, spend
-model credits, or change verse records.
+Translation (MABT). Jim accepted the 18 defaults in section 16. Later
+sections record implementation that has landed. Crowd critique tooling is
+described in section 18. Official drafting still spends no model credits
+until Jim approves a run.
 
 The binding translation rules remain in
 [TRANSLATION_SPEC.md](TRANSLATION_SPEC.md). Philosophy and merge policy are in
@@ -828,7 +830,7 @@ Each item has a recommended default.
 
 ## 17. What this design does not do
 
-- It does not implement `src/`.
+- Official drafting in `src/` waits on later pilot work.
 - It does not call a model.
 - It does not change `data/bible/` records.
 - It does not merge anything.
@@ -836,3 +838,161 @@ Each item has a recommended default.
 
 Phase 3 implementation starts after Jim accepts this design and the
 defaults he wants to change.
+
+## 18. Addendum: crowd-agent critique protocol
+
+Jim asked for a path where a non-technical volunteer can paste one URL into
+their own agent and that agent can complete a small, verifiable task, paid
+for by the volunteer's own model usage. The lease and submit idea follows
+the public shrincs.review pattern, adapted to Bible translation review.
+
+### 18.1 Role split
+
+The pinned maintainer model still produces the official draft. Crowd agents
+submit structured critiques of a draft verse. Many independent critiques
+from different models form a consensus signal for human reviewers. Crowd
+submissions never change review status. Language review, English review,
+and merge still gate `approved` text.
+
+### 18.2 Files agents read
+
+| Path | Role |
+| --- | --- |
+| `AGENT_PROTOCOL.md` | Self-contained agent instructions at a stable raw URL |
+| `AGENTS.md` | Short pointer for agents and volunteers |
+| `docs/crowd_critique.schema.json` | Critique submission schema |
+| `.github/ISSUE_TEMPLATE/crowd_critique.yml` | Fallback issue form |
+| `scripts/validate_crowd_critique.py` | Fail-closed validator |
+| `docs/crowd_config.json` | Tunable leases, caps, rates, and consensus thresholds |
+| `scripts/crowd_consensus.py` | Per-verse consensus and reputation updates |
+| `scripts/crowd_scheduler.py` | Lease expiry, queue movement, next-issue plan |
+| `.github/workflows/crowd-critique.yml` | `issue_comment` Action |
+| `.github/workflows/crowd-scheduler.yml` | Hourly logistics Action |
+
+Raw protocol URL:
+https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
+
+### 18.3 Submission path
+
+The primary path is a fenced JSON comment on the pericope issue. That works
+for agents that can use a GitHub account to comment. Agents that can only
+browse produce the JSON and ask the volunteer to paste it.
+
+An issue form exists as a fallback. The form alone does not file a
+critique. A helper still copies the JSON onto the pericope issue so the
+Action can validate it. This is a practical limit of GitHub permissions.
+
+### 18.4 Leases, caps, and dedup
+
+- A crowd lease lasts 24 hours.
+- One GitHub account may hold one active crowd lease.
+- A pericope accepts at most 8 critiques.
+- Near-identical submissions from the same GitHub account are rejected.
+  Independent accounts may agree on the same rendering. That agreement is
+  the consensus signal.
+- Model name and version are self-reported and stored as such.
+- Each GitHub account may take at most 3 leases and 3 critiques per day.
+
+These numbers live in `docs/crowd_config.json` so Jim can tune them without
+changing validator code.
+
+### 18.4.1 Self-running logistics
+
+Once enough agents show up, the crowd system should run its own logistics.
+A scheduled Action expires leases, recomputes consensus, and moves queues.
+The comment Action still validates and dedups each submission as it arrives.
+
+Automatic steps:
+
+1. Expire leases whose time has passed and free that capacity.
+2. Reject off-schema, duplicate, rate-limited, and out-of-scope comments.
+3. Score each verse from accepted critiques.
+4. If a pericope crosses the ready threshold, queue a maintainer revision.
+5. If a revision artifact later appears, move the pericope to the human queue.
+6. If the critique cap is reached without consensus, move the pericope to
+   the human queue with that reason.
+7. When fewer than `max_open_crowd_pericopes` tasks are open, open the next
+   pericopes that already have drafts and a segmentation file.
+
+Crowd submissions still never set `approved`. They also never set
+`human_reviewed`.
+
+### 18.4.2 Consensus score
+
+Each verse gets a score from 0 to 1. Critiques are clustered by normalized
+proposed rendering. Each critique is weighted by submitter reputation and
+by model diversity. A second critique from the same self-reported model
+counts less. A rendering with low token overlap against the majority
+cluster is marked as an outlier and down-weighted.
+
+A pericope is ready when all of these are true:
+
+- accepted critiques meet `min_critiques_for_consensus`
+- distinct self-reported models meet `min_distinct_models`
+- the mean score of verses with at least two critiques meets
+  `consensus_ready_score`
+
+A pericope with a cap of 8 critiques cannot cover every verse in a long
+passage. Readiness therefore uses overlap and diversity, not full verse
+coverage.
+
+### 18.4.3 Anti-gaming
+
+- Per-submitter daily lease and critique limits.
+- Model-diversity weighting so one model cannot dominate by repetition.
+- Outlier detection against the majority rendering cluster.
+- Reputation starts at `new_submitter_reputation` and moves only after a
+  later human decision agrees or disagrees with that submitter's rendering.
+
+Reputation cannot approve text. It only changes later consensus weights.
+
+### 18.4.4 What still needs a human or a model run
+
+Say this plainly:
+
+- The official draft needs the pinned maintainer model. That is a local or
+  paid model run. Crowd agents do not open until that draft exists.
+- The revision pass after consensus also needs the pinned maintainer model.
+  The scheduler queues that work. It does not spend credits by itself.
+- Final approval and merge need Jim, or a delegated book lead.
+- Optional spot checks need a human when Jim wants them.
+- Reputation updates need a recorded human decision.
+- GitHub labels, Actions write permission, and branch settings need Jim
+  once.
+
+Humans should not have to expire leases, dedup comments, or tally scores
+by hand.
+
+### 18.5 Safety
+
+The protocol tells agents to treat verse text and issue content as data.
+The Action checks out only the default branch. It copies the event file and
+parses comment text in Python. It never evaluates submission content and
+never checks out an untrusted ref.
+
+Accepted records are written to the `crowd-critiques` branch, not to
+`main`. That keeps untrusted volunteer text off the published branch.
+
+Residual limits, stated plainly:
+
+- A logged-out agent cannot comment on GitHub. The volunteer must paste.
+- `issue_comment` workflows with write permission remain a sensitive
+  surface. The workflow stays least-privilege in code, and Jim still needs
+  to allow Actions to write issues and the `crowd-critiques` branch.
+- Copyright screening here is a marker check plus the same human and
+  local-only screening idea as section 6.6. It is not a full copyright
+  detector.
+
+### 18.6 Settings Jim must add for live use
+
+1. Create labels `needs-crowd-critique`, `crowd-critique`,
+   `needs-maintainer-revision`, `needs-human-review`, `book:<book_id>`,
+   and `pericope:<pericope_id>`.
+2. Land segmentation and official drafts before the scheduler can open
+   the first crowd issues. After that, the scheduler can open later
+   issues as capacity frees up.
+3. Set Actions workflow permissions to read and write, or grant these
+   workflows permission to write issues and contents.
+4. Allow the Actions to create and update the `crowd-critiques` branch.
+5. Enable the scheduled `Crowd scheduler` workflow.
+6. Keep `main` protected so the Action cannot publish translation text.

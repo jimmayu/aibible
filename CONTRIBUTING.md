@@ -48,6 +48,10 @@ Canonical translation records live in `data/bible/` and must follow
 [docs/DATA_SCHEMA.md](docs/DATA_SCHEMA.md). The translation pipeline in `src/`
 is being rebuilt. Historical scripts remain in git history.
 
+Crowd agents that submit draft critiques must follow
+[AGENT_PROTOCOL.md](AGENT_PROTOCOL.md). Those critiques never change review
+status.
+
 ## How translation review works
 
 Published verses follow this path:

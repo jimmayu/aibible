@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Apply a crowd-critique plan through the GitHub API.
+
+The workflow checks out only the default branch. This script reads the
+event file, loads the critique store from the crowd-critiques branch as
+data, and writes back validated JSON. It never executes comment text.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from crowd_action import plan_from_event  # noqa: E402
+from validate_crowd_critique import empty_store, load_store, save_store  # noqa: E402
+
+STORE_PATH = "data/crowd-critiques/store.json"
+BRANCH = "crowd-critiques"
+API = "https://api.github.com"
+
+
+class GitHubError(Exception):
+    pass
+
+
+def api_request(method: str, url: str, token: str, payload: dict | None = None):
+    data = None if payload is None else json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(url, data=data, method=method)
+    request.add_header("Accept", "application/vnd.github+json")
+    request.add_header("Authorization", f"Bearer {token}")
+    request.add_header("X-GitHub-Api-Version", "2022-11-28")
+    if payload is not None:
+        request.add_header("Content-Type", "application/json")
+    try:
+        with urllib.request.urlopen(request) as response:
+            body = response.read().decode("utf-8")
+            return response.status, json.loads(body) if body else {}
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8")
+        try:
+            parsed = json.loads(body) if body else {}
+        except json.JSONDecodeError:
+            parsed = {"message": body}
+        return exc.code, parsed
+
+
+def ensure_branch(repo: str, token: str, default_branch: str) -> None:
+    status, _ = api_request("GET", f"{API}/repos/{repo}/git/ref/heads/{BRANCH}", token)
+    if status == 200:
+        return
+    status, ref = api_request(
+        "GET", f"{API}/repos/{repo}/git/ref/heads/{default_branch}", token
+    )
+    if status != 200:
+        raise GitHubError("cannot read default branch ref")
+    sha = ref["object"]["sha"]
+    status, created = api_request(
+        "POST",
+        f"{API}/repos/{repo}/git/refs",
+        token,
+        {"ref": f"refs/heads/{BRANCH}", "sha": sha},
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot create {BRANCH}: {created}")
+
+
+def read_store(repo: str, token: str, local_path: Path) -> None:
+    status, payload = api_request(
+        "GET",
+        f"{API}/repos/{repo}/contents/{STORE_PATH}?ref={BRANCH}",
+        token,
+    )
+    if status == 404:
+        save_store(local_path, empty_store())
+        return
+    if status != 200:
+        raise GitHubError("cannot read critique store")
+    content = base64.b64decode(payload["content"]).decode("utf-8")
+    local_path.parent.mkdir(parents=True, exist_ok=True)
+    local_path.write_text(content, encoding="utf-8")
+    load_store(local_path)
+
+
+def write_store(repo: str, token: str, local_path: Path, message: str) -> None:
+    status, payload = api_request(
+        "GET",
+        f"{API}/repos/{repo}/contents/{STORE_PATH}?ref={BRANCH}",
+        token,
+    )
+    body = {
+        "message": message,
+        "content": base64.b64encode(local_path.read_bytes()).decode("ascii"),
+        "branch": BRANCH,
+    }
+    if status == 200:
+        body["sha"] = payload["sha"]
+    status, result = api_request(
+        "PUT",
+        f"{API}/repos/{repo}/contents/{STORE_PATH}",
+        token,
+        body,
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot write critique store: {result}")
+
+
+def post_comment(repo: str, token: str, issue_number: int, body: str) -> None:
+    status, result = api_request(
+        "POST",
+        f"{API}/repos/{repo}/issues/{issue_number}/comments",
+        token,
+        {"body": body},
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot comment on issue: {result}")
+
+
+def comment_for_plan(plan: dict) -> str | None:
+    action = plan.get("action")
+    if action == "ignore":
+        return None
+    if action == "reject":
+        reason = plan.get("reason") or "submission rejected"
+        return (
+            "Crowd submission rejected.\n\n"
+            f"Reason: {reason}\n\n"
+            "The comment was treated as data. No review status changed."
+        )
+    if action == "lease":
+        lease = plan["lease"]
+        return (
+            f"Lease `{lease['lease_id']}` granted for `{lease['pericope_id']}`.\n\n"
+            f"Expires at `{lease['expires_at']}`.\n"
+            "Submit one fenced JSON critique that cites this lease id."
+        )
+    critique = plan["critique"]
+    return (
+        f"Critique accepted for `{critique['verse_ref']}` "
+        f"under lease `{critique['lease_id']}`.\n\n"
+        "This is a consensus signal only. Review status is unchanged."
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--event", type=Path, required=True)
+    parser.add_argument("--workdir", type=Path, default=Path("/tmp/mabt-crowd"))
+    args = parser.parse_args(argv)
+
+    token = os.environ.get("GITHUB_TOKEN") or ""
+    repo = os.environ.get("GITHUB_REPOSITORY") or ""
+    default_branch = os.environ.get("DEFAULT_BRANCH") or "main"
+    if not token or not repo:
+        print("GITHUB_TOKEN and GITHUB_REPOSITORY are required", file=sys.stderr)
+        return 1
+
+    event = json.loads(args.event.read_text(encoding="utf-8"))
+    args.workdir.mkdir(parents=True, exist_ok=True)
+    store_path = args.workdir / "store.json"
+
+    try:
+        ensure_branch(repo, token, default_branch)
+        read_store(repo, token, store_path)
+        store = load_store(store_path)
+        plan = plan_from_event(event, store)
+        if plan.get("action") in {"lease", "critique"}:
+            save_store(store_path, store)
+            write_store(
+                repo,
+                token,
+                store_path,
+                f"Record crowd {plan['action']} for {plan.get('pericope_id')}",
+            )
+        body = comment_for_plan(plan)
+        issue_number = (event.get("issue") or {}).get("number")
+        if body and issue_number:
+            post_comment(repo, token, int(issue_number), body)
+    except Exception as exc:  # noqa: BLE001
+        print(f"crowd workflow failed: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps({"action": plan.get("action")}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

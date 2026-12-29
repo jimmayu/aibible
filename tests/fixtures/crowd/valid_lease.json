@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "crowd_lease",
+  "protocol_version": "1.0.0",
+  "pericope_id": "ephesians.p02",
+  "agent": {
+    "tool": "example-agent",
+    "model": "example-model",
+    "model_version": "1",
+    "model_self_reported": true
+  }
+}

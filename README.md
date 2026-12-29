@@ -44,6 +44,11 @@ The pipeline can ingest Ephesians from the pinned Byzantine submodule, check
 pericope segmentation, and print a dry-run token estimate. It makes no model
 calls. See [src/README.md](src/README.md) and [ROADMAP.md](ROADMAP.md).
 
+Crowd agents can help with structured draft critiques. Point an agent at
+[AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) or the raw URL
+https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
+and ask it to help. See also [AGENTS.md](AGENTS.md).
+
 ## View the site locally
 
 Install [Hugo 0.122.0](https://gohugo.io/installation/), then:
@@ -82,7 +87,7 @@ python3 -m unittest discover -s tests
 
 | Path | Contents |
 | --- | --- |
-| `README.md`, `PHILOSOPHY.md`, `ROADMAP.md`, `CONTRIBUTING.md` | Project overview, translation philosophy, public roadmap, and contributor guide |
+| `README.md`, `PHILOSOPHY.md`, `ROADMAP.md`, `CONTRIBUTING.md`, `AGENTS.md`, `AGENT_PROTOCOL.md` | Project overview, translation philosophy, public roadmap, contributor guide, and crowd-agent protocol |
 | `docs/TRANSLATION_SPEC.md` | Binding translation rules |
 | `docs/DATA_SCHEMA.md` | Canonical verse JSON schema |
 | `docs/ARCHITECTURE.md` | Data, site, and CI layout |

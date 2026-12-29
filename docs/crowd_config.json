@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "notes": "Tunable crowd-agent thresholds. Change this file on main. The scheduler and validator read it as trusted config.",
+  "lease_hours": 24,
+  "pericope_critique_cap": 8,
+  "max_open_crowd_pericopes": 3,
+  "submitter_leases_per_day": 3,
+  "submitter_critiques_per_day": 3,
+  "min_critiques_for_consensus": 3,
+  "min_distinct_models": 2,
+  "consensus_ready_score": 0.7,
+  "consensus_wait_score": 0.55,
+  "same_model_weight": 0.4,
+  "outlier_overlap_max": 0.25,
+  "outlier_weight": 0.2,
+  "new_submitter_reputation": 0.5,
+  "reputation_min": 0.05,
+  "reputation_max": 1.0,
+  "reputation_human_agree": 0.1,
+  "reputation_human_disagree": -0.15,
+  "spot_check_every_n_ready": 10
+}
