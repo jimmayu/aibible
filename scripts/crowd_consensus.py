@@ -3,13 +3,16 @@
 
 This module uses only accepted critique records and later human decisions.
 It never calls a model and never sets review status to approved.
+Agreement is based on the edits each critique makes to the current draft.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -17,13 +20,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config  # noqa: E402
 from validate_crowd_critique import load_store, save_store  # noqa: E402
 
+FOOTNOTE_RE = re.compile(r"\^[A-Za-z0-9]+")
+
 
 def normalize_rendering(text: str) -> str:
-    return " ".join(text.lower().split())
+    cleaned = FOOTNOTE_RE.sub(" ", text or "")
+    cleaned = cleaned.lower().replace("*", " ")
+    cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in cleaned)
+    return " ".join(cleaned.split())
+
+
+def token_list(text: str) -> list[str]:
+    return [token for token in normalize_rendering(text).split() if token]
 
 
 def token_set(text: str) -> set[str]:
-    return {token for token in normalize_rendering(text).split() if token}
+    return set(token_list(text))
 
 
 def overlap(left: str, right: str) -> float:
@@ -32,6 +44,90 @@ def overlap(left: str, right: str) -> float:
     if not a or not b:
         return 0.0
     return len(a & b) / len(a | b)
+
+
+def edit_signature(rendering: str, draft_text: str) -> tuple:
+    """Return the draft-relative edits in a proposed rendering."""
+    draft_tokens = token_list(draft_text)
+    proposed_tokens = token_list(rendering)
+    matcher = SequenceMatcher(a=draft_tokens, b=proposed_tokens, autojunk=False)
+    edits = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        edits.append((tag, tuple(draft_tokens[i1:i2]), tuple(proposed_tokens[j1:j2])))
+    return tuple(edits)
+
+
+def endorses_draft(critique: dict, draft_text: str, config: dict | None = None) -> bool:
+    """A finding endorses the draft only when its rendering matches the draft."""
+    del config
+    if not draft_text:
+        return False
+    return normalize_rendering(critique.get("proposed_rendering") or "") == normalize_rendering(
+        draft_text
+    )
+
+
+def findings_agree(left: dict, right: dict, draft_text: str, config: dict | None = None) -> bool:
+    del config
+    if not draft_text:
+        return normalize_rendering(left.get("proposed_rendering") or "") == normalize_rendering(
+            right.get("proposed_rendering") or ""
+        )
+    return edit_signature(left.get("proposed_rendering") or "", draft_text) == edit_signature(
+        right.get("proposed_rendering") or "", draft_text
+    )
+
+
+def _critique_sort_key(critique: dict) -> tuple:
+    return (
+        critique.get("submitter") or "",
+        critique.get("accepted_at") or "",
+        critique.get("lease_id") or "",
+        ((critique.get("agent") or {}).get("model") or "").lower(),
+        critique.get("proposed_rendering") or "",
+    )
+
+
+def collapse_submitter_votes(
+    critiques: list[dict], draft_text: str = ""
+) -> tuple[list[dict], list[dict]]:
+    """One account contributes one vote per verse.
+
+    If that account's models disagree on the verse, the account abstains.
+    Every finding stays visible in the returned record list.
+    """
+    by_login: dict[str, list[dict]] = {}
+    for critique in critiques:
+        by_login.setdefault(critique.get("submitter") or "", []).append(critique)
+    votes = []
+    visible = []
+    for login in sorted(by_login):
+        group = sorted(by_login[login], key=_critique_sort_key)
+        signatures = {
+            edit_signature(item.get("proposed_rendering") or "", draft_text) for item in group
+        }
+        agreed = len(signatures) == 1
+        representative = dict(group[0])
+        representative["account_abstained"] = not agreed
+        representative["account_finding_count"] = len(group)
+        if agreed:
+            votes.append(representative)
+        for item in group:
+            record = {
+                "submitter": item.get("submitter") or "",
+                "model": ((item.get("agent") or {}).get("model") or ""),
+                "issue_category": item.get("issue_category"),
+                "proposed_rendering": item.get("proposed_rendering") or "",
+                "explanation": item.get("explanation") or "",
+                "endorses_draft": endorses_draft(item, draft_text),
+                "edit": [list(part) for part in edit_signature(item.get("proposed_rendering") or "", draft_text)],
+                "counted_vote": agreed,
+                "account_abstained": not agreed,
+            }
+            visible.append(record)
+    return votes, visible
 
 
 def reputation_for(store: dict, login: str, config: dict) -> float:
@@ -67,74 +163,172 @@ def critique_weight(
     return weight, outlier
 
 
-def score_verse(verse_ref: str, critiques: list[dict], store: dict, config: dict) -> dict:
-    clusters: dict[str, list[dict]] = {}
-    for critique in critiques:
-        key = normalize_rendering(critique.get("proposed_rendering") or "")
-        clusters.setdefault(key, []).append(critique)
-    majority_key = ""
-    majority_count = -1
-    for key, members in clusters.items():
-        if len(members) > majority_count:
-            majority_key = key
-            majority_count = len(members)
-    majority_rendering = critiques[0]["proposed_rendering"] if critiques else ""
-    if majority_key:
-        majority_rendering = clusters[majority_key][0]["proposed_rendering"]
+def score_verse(
+    verse_ref: str,
+    critiques: list[dict],
+    store: dict,
+    config: dict,
+    draft_text: str = "",
+) -> dict:
+    votes, findings = collapse_submitter_votes(critiques, draft_text)
+    clusters: dict[tuple, list[dict]] = {}
+    for vote in votes:
+        signature = edit_signature(vote.get("proposed_rendering") or "", draft_text)
+        clusters.setdefault(signature, []).append(vote)
+    majority_signature = None
+    majority: list[dict] = []
+    if clusters:
+        majority_signature = sorted(
+            clusters,
+            key=lambda signature: (-len(clusters[signature]), signature),
+        )[0]
+        majority = clusters[majority_signature]
+    if majority and endorses_draft(majority[0], draft_text) and draft_text:
+        majority_rendering = draft_text
+    elif majority:
+        majority_rendering = sorted(majority, key=_critique_sort_key)[0]["proposed_rendering"]
+    else:
+        majority_rendering = ""
 
     weighted_majority = 0.0
     weighted_total = 0.0
     outliers = []
     models = set()
+    submitters = set()
+    agreed_models = set()
     for critique in critiques:
         models.add(((critique.get("agent") or {}).get("model") or "").lower())
-        weight, outlier = critique_weight(
-            critique, critiques, store, config, majority_rendering
-        )
+        submitters.add(critique.get("submitter") or "")
+    for vote in votes:
+        weight, outlier = critique_weight(vote, votes, store, config, majority_rendering)
         weighted_total += weight
-        if normalize_rendering(critique.get("proposed_rendering") or "") == majority_key:
+        if majority and findings_agree(vote, majority[0], draft_text, config):
             weighted_majority += weight
+            agreed_models.add(((vote.get("agent") or {}).get("model") or "").lower())
         if outlier:
-            outliers.append(critique.get("dedup_key"))
-    if len(critiques) < 2 or weighted_total == 0:
+            outliers.append(vote.get("dedup_key"))
+    if len(votes) < 2 or weighted_total == 0:
         score = 0.0
     else:
         score = weighted_majority / weighted_total
     return {
         "verse_ref": verse_ref,
         "critique_count": len(critiques),
+        "independent_votes": len(votes),
         "distinct_models": len(models),
+        "distinct_submitters": len(submitters),
         "majority_rendering": majority_rendering,
+        "majority_endorses_draft": bool(majority and endorses_draft(majority[0], draft_text)),
         "score": round(score, 4),
         "outlier_keys": outliers,
+        "agreed_submitters": len(majority),
+        "agreed_models": sorted(model for model in agreed_models if model),
+        "findings": findings,
     }
 
 
-def score_pericope(pericope_id: str, bucket: dict, store: dict, config: dict) -> dict:
+def passage_verses(pericope_id: str, root: Path | None = None) -> list[str]:
+    root = root or Path(__file__).resolve().parents[1]
+    book_id = pericope_id.split(".", 1)[0]
+    plan_path = root / "data" / "pericopes" / f"{book_id}.json"
+    if not plan_path.is_file():
+        return []
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    book_name = plan.get("book_name") or book_id
+    for item in plan.get("pericopes") or []:
+        if item.get("pericope_id") != pericope_id:
+            continue
+        start_ch, start_vs = (int(part) for part in item["start"].split(":"))
+        end_ch, end_vs = (int(part) for part in item["end"].split(":"))
+        refs = []
+        draft_path = root / "data" / "bible" / f"{book_id}.json"
+        if not draft_path.is_file():
+            return refs
+        book = json.loads(draft_path.read_text(encoding="utf-8"))
+        for verse in book.get("verses") or []:
+            chapter = verse["chapter"]
+            number = verse["verse"]
+            if (chapter, number) < (start_ch, start_vs):
+                continue
+            if (chapter, number) > (end_ch, end_vs):
+                continue
+            refs.append(f"{book_name} {chapter}:{number}")
+        return refs
+    return []
+
+
+def draft_text_for(verse_ref: str, root: Path | None = None) -> str:
+    root = root or Path(__file__).resolve().parents[1]
+    parts = verse_ref.rsplit(" ", 1)
+    if len(parts) != 2 or ":" not in parts[1]:
+        return ""
+    book_name, citation = parts
+    chapter, verse = (int(part) for part in citation.split(":"))
+    for path in (root / "data" / "bible").glob("*.json"):
+        if path.name == "catalog.json":
+            continue
+        book = json.loads(path.read_text(encoding="utf-8"))
+        if book.get("book_name") != book_name:
+            continue
+        for item in book.get("verses") or []:
+            if item.get("chapter") == chapter and item.get("verse") == verse:
+                return item.get("draft_text") or ""
+    return ""
+
+
+def score_pericope(
+    pericope_id: str,
+    bucket: dict,
+    store: dict,
+    config: dict,
+    root: Path | None = None,
+) -> dict:
     accepted = bucket.get("accepted") or []
     by_verse: dict[str, list[dict]] = {}
     models = set()
+    submitters = set()
     for critique in accepted:
         by_verse.setdefault(critique["verse_ref"], []).append(critique)
         models.add(((critique.get("agent") or {}).get("model") or "").lower())
+        submitters.add(critique.get("submitter") or "")
+    expected = passage_verses(pericope_id, root)
     verses = [
-        score_verse(verse_ref, items, store, config)
+        score_verse(
+            verse_ref,
+            items,
+            store,
+            config,
+            draft_text_for(verse_ref, root),
+        )
         for verse_ref, items in sorted(by_verse.items())
     ]
-    scored = [verse["score"] for verse in verses if verse["critique_count"] >= 2]
-    if scored:
-        pericope_score = sum(scored) / len(scored)
-    else:
-        pericope_score = 0.0
+    covered = {verse["verse_ref"] for verse in verses}
+    coverage = (len(covered) / len(expected)) if expected else 0.0
+    scored = [verse["score"] for verse in verses if verse["independent_votes"] >= 2]
+    pericope_score = (sum(scored) / len(scored)) if scored else 0.0
+    agreed_verses = [
+        verse
+        for verse in verses
+        if verse["agreed_submitters"] >= 2 and verse["score"] >= config["consensus_ready_score"]
+    ]
+    agreeing_models = set()
+    for verse in agreed_verses:
+        agreeing_models.update(verse.get("agreed_models") or [])
     ready = (
         len(accepted) >= config["min_critiques_for_consensus"]
-        and len(models) >= config["min_distinct_models"]
+        and len(agreeing_models) >= config["min_distinct_models"]
+        and len(submitters) >= config["min_independent_submitters"]
+        and coverage >= config["coverage_fraction"]
+        and bool(agreed_verses)
         and pericope_score >= config["consensus_ready_score"]
     )
     return {
         "pericope_id": pericope_id,
         "critique_count": len(accepted),
         "distinct_models": len(models),
+        "agreeing_models": sorted(agreeing_models),
+        "distinct_submitters": len(submitters),
+        "coverage": round(coverage, 4),
         "score": round(pericope_score, 4),
         "ready": ready,
         "verses": verses,

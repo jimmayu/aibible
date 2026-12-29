@@ -20,18 +20,38 @@ def load_json(name: str):
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
 
-def critique_comment(lease_id: str, rendering: str, model: str) -> str:
+def critique_comment(
+    lease_id: str,
+    rendering: str,
+    model: str,
+    verse_ref: str = "Ephesians 1:4",
+    category: str = "fidelity",
+    explanation: str | None = None,
+) -> str:
     payload = load_json("valid_critique.json")
     payload["lease_id"] = lease_id
     payload["proposed_rendering"] = rendering
+    payload["verse_ref"] = verse_ref
+    payload["issue_category"] = category
     payload["agent"]["model"] = model
-    payload["explanation"] = (
+    payload["explanation"] = explanation or (
         "The aorist middle verb marks God's choice of the saints in Christ."
     )
     return "```json\n" + json.dumps(payload) + "\n```"
 
 
-def lease_and_submit(store, login, rendering, model, now, config):
+def lease_and_submit(
+    store,
+    login,
+    rendering,
+    model,
+    now,
+    config,
+    verse_ref: str = "Ephesians 1:4",
+    github_id=None,
+    category: str = "fidelity",
+    explanation: str | None = None,
+):
     lease_payload = load_json("valid_lease.json")
     lease_payload["agent"]["model"] = model
     leased = crowd.process_comment(
@@ -41,15 +61,56 @@ def lease_and_submit(store, login, rendering, model, now, config):
         "ephesians.p02",
         now=now,
         config=config,
+        github_id=github_id,
     )
     return crowd.process_comment(
         store,
-        critique_comment(leased["lease"]["lease_id"], rendering, model),
+        critique_comment(
+            leased["lease"]["lease_id"],
+            rendering,
+            model,
+            verse_ref=verse_ref,
+            category=category,
+            explanation=explanation,
+        ),
         login,
         "ephesians.p02",
         now=now,
         config=config,
+        github_id=github_id,
     )
+
+
+def cover_passage(store, now, config):
+    rendering = {
+        3: "blessed be the God and Father of our Lord Jesus Christ",
+        4: "just as he chose us in him before the foundation of the world",
+        5: "having predestined us for adoption as sons through Jesus Christ",
+        6: "to the praise of the glory of his grace which he freely gave",
+        7: "in him we have redemption through his blood the forgiveness",
+        8: "which he made to abound toward us in all wisdom and prudence",
+        9: "having made known to us the mystery of his will",
+        10: "for an administration of the fullness of the times",
+        11: "in him we also were made a heritage having been predestined",
+        12: "that we should be to the praise of his glory",
+    }
+    assignments = {
+        "a1": ([3, 4, 5], "model-a"),
+        "a2": ([4, 6, 7], "model-b"),
+        "a3": ([5, 8, 9], "model-c"),
+        "a4": ([10, 11, 12], "model-a"),
+    }
+    for login, (verses, model) in assignments.items():
+        for verse in verses:
+            lease_and_submit(
+                store,
+                login,
+                rendering[verse],
+                model,
+                now,
+                config,
+                verse_ref=f"Ephesians 1:{verse}",
+            )
 
 
 class CrowdSchedulerTests(unittest.TestCase):
@@ -61,6 +122,10 @@ class CrowdSchedulerTests(unittest.TestCase):
         self.assertEqual(self.config["lease_hours"], 24)
         self.assertGreaterEqual(self.config["consensus_ready_score"], 0.7)
         self.assertEqual(self.config["min_distinct_models"], 2)
+        self.assertEqual(self.config["min_independent_submitters"], 3)
+        self.assertEqual(self.config["submitter_critiques_per_passage"], 3)
+        self.assertEqual(self.config["trusted_concurrent_leases"], 4)
+        self.assertEqual(self.config["trusted_submitters"][0]["github_id"], 252458578)
 
     def test_scheduler_expires_leases(self):
         store = crowd.empty_store()
@@ -103,18 +168,17 @@ class CrowdSchedulerTests(unittest.TestCase):
 
     def test_consensus_ready_queues_revision_not_approved(self):
         store = crowd.empty_store()
-        rendering = "just as he chose us in him before the foundation of the world"
-        lease_and_submit(store, "a1", rendering, "model-a", self.now, self.config)
-        lease_and_submit(store, "a2", rendering, "model-b", self.now, self.config)
-        lease_and_submit(store, "a3", rendering, "model-c", self.now, self.config)
+        cover_passage(store, self.now, self.config)
         report = scheduler.run_schedule(store, self.config, now=self.now)
         bucket = store["pericopes"]["ephesians.p02"]
         self.assertEqual(bucket["queue_state"], "needs_maintainer_revision")
         self.assertIn("ephesians.p02", report["revision_queue"])
         self.assertNotEqual(bucket["queue_state"], "approved")
         self.assertFalse(report["sets_approved"])
-        verse = store["consensus"]["ephesians.p02"]["verses"][0]
-        self.assertGreaterEqual(verse["score"], 0.7)
+        consensus = store["consensus"]["ephesians.p02"]
+        self.assertGreaterEqual(consensus["coverage"], 0.75)
+        self.assertGreaterEqual(consensus["score"], 0.7)
+        self.assertTrue(consensus["ready"])
 
     def test_same_model_weight_and_outlier_are_recorded(self):
         store = crowd.empty_store()
@@ -161,10 +225,7 @@ class CrowdSchedulerTests(unittest.TestCase):
 
     def test_revision_artifact_moves_to_human_queue(self):
         store = crowd.empty_store()
-        rendering = "just as he chose us in him before the foundation of the world"
-        lease_and_submit(store, "a1", rendering, "model-a", self.now, self.config)
-        lease_and_submit(store, "a2", rendering, "model-b", self.now, self.config)
-        lease_and_submit(store, "a3", rendering, "model-c", self.now, self.config)
+        cover_passage(store, self.now, self.config)
         scheduler.run_schedule(store, self.config, now=self.now)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

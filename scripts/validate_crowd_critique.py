@@ -21,7 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config  # noqa: E402
 
 SCHEMA_VERSION = "1.0.0"
-PROTOCOL_VERSION = "1.0.0"
+PROTOCOL_VERSION = "1.1.0"
+ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0"}
 KIND_CRITIQUE = "crowd_critique"
 KIND_LEASE = "crowd_lease"
 LEASE_HOURS = 24
@@ -70,6 +71,8 @@ LEASE_FIELDS = {
     "pericope_id",
     "agent",
 }
+LEASE_OPTIONAL_FIELDS = {"client_request_id"}
+CLIENT_REQUEST_RE = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
 COPYRIGHT_MARKERS = (
     "esv",
     "niv",
@@ -150,8 +153,9 @@ def require_str(value, label: str, min_len: int, max_len: int) -> str:
     return text
 
 
-def check_unknown(payload: dict, allowed: set[str], label: str) -> None:
-    extra = sorted(set(payload) - allowed)
+def check_unknown(payload: dict, allowed: set[str], label: str, optional: set[str] | None = None) -> None:
+    optional = optional or set()
+    extra = sorted(set(payload) - allowed - optional)
     if extra:
         fail(f"{label} has unknown fields: {', '.join(extra)}")
     missing = sorted(allowed - set(payload))
@@ -175,30 +179,45 @@ def check_agent(agent) -> dict:
     return cleaned
 
 
+COPYRIGHT_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    + "|".join(re.escape(marker) for marker in COPYRIGHT_MARKERS)
+    + r")(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+
+
 def contains_copyright_marker(text: str) -> bool:
-    lowered = text.lower()
-    return any(marker in lowered for marker in COPYRIGHT_MARKERS)
+    return COPYRIGHT_RE.search(text) is not None
 
 
 def validate_lease_request(payload: dict) -> dict:
     payload = require_dict(payload, "lease")
-    check_unknown(payload, LEASE_FIELDS, "lease")
+    version = payload.get("protocol_version")
+    optional = LEASE_OPTIONAL_FIELDS if version == "1.1.0" else set()
+    check_unknown(payload, LEASE_FIELDS, "lease", optional)
     if payload["schema_version"] != SCHEMA_VERSION:
         fail("schema_version must be 1.0.0")
     if payload["kind"] != KIND_LEASE:
         fail("kind must be crowd_lease")
-    if payload["protocol_version"] != PROTOCOL_VERSION:
-        fail("protocol_version must be 1.0.0")
+    if version not in ACCEPTED_PROTOCOL_VERSIONS:
+        fail("protocol_version must be 1.0.0 or 1.1.0")
     pericope_id = require_str(payload["pericope_id"], "pericope_id", 5, 40)
     if not PERICOPE_RE.match(pericope_id):
         fail("pericope_id is not a valid id")
-    return {
+    cleaned = {
         "schema_version": SCHEMA_VERSION,
         "kind": KIND_LEASE,
-        "protocol_version": PROTOCOL_VERSION,
+        "protocol_version": version,
         "pericope_id": pericope_id,
         "agent": check_agent(payload["agent"]),
     }
+    if "client_request_id" in payload:
+        request_id = require_str(payload["client_request_id"], "client_request_id", 1, 80)
+        if not CLIENT_REQUEST_RE.match(request_id):
+            fail("client_request_id is not valid")
+        cleaned["client_request_id"] = request_id
+    return cleaned
 
 
 def validate_critique(payload: dict) -> dict:
@@ -208,8 +227,8 @@ def validate_critique(payload: dict) -> dict:
         fail("schema_version must be 1.0.0")
     if payload["kind"] != KIND_CRITIQUE:
         fail("kind must be crowd_critique")
-    if payload["protocol_version"] != PROTOCOL_VERSION:
-        fail("protocol_version must be 1.0.0")
+    if payload["protocol_version"] not in ACCEPTED_PROTOCOL_VERSIONS:
+        fail("protocol_version must be 1.0.0 or 1.1.0")
 
     pericope_id = require_str(payload["pericope_id"], "pericope_id", 5, 40)
     if not PERICOPE_RE.match(pericope_id):
@@ -246,7 +265,7 @@ def validate_critique(payload: dict) -> dict:
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": KIND_CRITIQUE,
-        "protocol_version": PROTOCOL_VERSION,
+        "protocol_version": payload["protocol_version"],
         "pericope_id": pericope_id,
         "lease_id": lease_id,
         "verse_ref": verse_ref,
@@ -273,7 +292,7 @@ def dedup_key(critique: dict, submitter: str = "") -> str:
 
 def empty_store() -> dict:
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": "1.1.0",
         "next_lease": 1,
         "leases": [],
         "pericopes": {},
@@ -285,7 +304,40 @@ def empty_store() -> dict:
         "human_queue": [],
         "spot_check_queue": [],
         "ready_count": 0,
+        "processed_comments": [],
     }
+
+
+def migrate_store(data: dict) -> dict:
+    """Load a 1.0.0 crowd store without dropping accepted critiques."""
+    from crowd_config import is_trusted, load_config
+
+    try:
+        config = load_config()
+    except Exception:  # noqa: BLE001
+        config = {"trusted_submitters": []}
+    data.setdefault("schema_version", "1.0.0")
+    data["schema_version"] = "1.1.0"
+    data.setdefault("processed_comments", [])
+    for lease in data.get("leases") or []:
+        lease.setdefault("github_id", None)
+        lease.setdefault("client_request_id", None)
+        lease.setdefault("comment_id", None)
+        if "trusted" not in lease:
+            lease["trusted"] = is_trusted(
+                config, lease.get("login") or "", lease.get("github_id")
+            )
+    for bucket in (data.get("pericopes") or {}).values():
+        for critique in bucket.get("accepted") or []:
+            critique.setdefault("github_id", None)
+            critique.setdefault("comment_id", None)
+            if "trusted" not in critique:
+                critique["trusted"] = is_trusted(
+                    config,
+                    critique.get("submitter") or "",
+                    critique.get("github_id"),
+                )
+    return data
 
 
 def load_store(path: Path) -> dict:
@@ -294,7 +346,7 @@ def load_store(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         fail("store must be an object")
-    data.setdefault("schema_version", SCHEMA_VERSION)
+    data = migrate_store(data)
     data.setdefault("next_lease", 1)
     data.setdefault("leases", [])
     data.setdefault("pericopes", {})
@@ -306,6 +358,7 @@ def load_store(path: Path) -> dict:
     data.setdefault("human_queue", [])
     data.setdefault("spot_check_queue", [])
     data.setdefault("ready_count", 0)
+    data.setdefault("processed_comments", [])
     return data
 
 
@@ -320,11 +373,17 @@ def expire_leases(store: dict, now: datetime) -> None:
             lease["status"] = "expired"
 
 
+def active_leases_for_user(store: dict, login: str) -> list[dict]:
+    return [
+        lease
+        for lease in store["leases"]
+        if lease.get("login") == login and lease.get("status") == "active"
+    ]
+
+
 def active_lease_for_user(store: dict, login: str) -> dict | None:
-    for lease in store["leases"]:
-        if lease.get("login") == login and lease.get("status") == "active":
-            return lease
-    return None
+    leases = active_leases_for_user(store, login)
+    return leases[0] if leases else None
 
 
 def find_lease(store: dict, lease_id: str) -> dict | None:
@@ -343,16 +402,33 @@ def count_recent(events: list[str], now: datetime) -> int:
     return sum(1 for stamp in events if parse_time(stamp) > cutoff)
 
 
-def check_rate_limit(store: dict, login: str, kind: str, now: datetime, config: dict) -> None:
+def limits_for(config: dict, trusted: bool) -> dict:
+    if trusted:
+        return {
+            "leases_per_day": config["trusted_leases_per_day"],
+            "critiques_per_day": config["trusted_critiques_per_day"],
+            "concurrent_leases": config["trusted_concurrent_leases"],
+            "critiques_per_passage": config["trusted_critiques_per_passage"],
+        }
+    return {
+        "leases_per_day": config["submitter_leases_per_day"],
+        "critiques_per_day": config["submitter_critiques_per_day"],
+        "concurrent_leases": config["submitter_concurrent_leases"],
+        "critiques_per_passage": config["submitter_critiques_per_passage"],
+    }
+
+
+def check_rate_limit(
+    store: dict, login: str, kind: str, now: datetime, config: dict, trusted: bool = False
+) -> None:
     bucket = store.setdefault("rate", {}).setdefault(
         login, {"leases": [], "critiques": []}
     )
+    limits = limits_for(config, trusted)
     if kind == "lease":
-        if count_recent(bucket.get("leases") or [], now) >= config["submitter_leases_per_day"]:
+        if count_recent(bucket.get("leases") or [], now) >= limits["leases_per_day"]:
             fail("this GitHub account reached the daily lease limit")
-    elif count_recent(bucket.get("critiques") or [], now) >= config[
-        "submitter_critiques_per_day"
-    ]:
+    elif count_recent(bucket.get("critiques") or [], now) >= limits["critiques_per_day"]:
         fail("this GitHub account reached the daily critique limit")
 
 
@@ -364,37 +440,61 @@ def record_rate_event(store: dict, login: str, kind: str, now: datetime) -> None
     bucket.setdefault(key, []).append(isoformat(now))
 
 
+def outsider_critique_count(bucket: dict) -> int:
+    return sum(1 for item in bucket.get("accepted") or [] if not item.get("trusted"))
+
+
 def grant_lease(
     store: dict,
     request: dict,
     login: str,
     now: datetime | None = None,
     config: dict | None = None,
+    github_id: int | None = None,
+    comment_id: int | None = None,
 ) -> dict:
+    from crowd_config import is_trusted
+
     now = now or utc_now()
     config = config or load_config()
+    trusted = is_trusted(config, login, github_id)
     expire_leases(store, now)
-    check_rate_limit(store, login, "lease", now, config)
-    if active_lease_for_user(store, login):
-        fail("this GitHub account already holds an active crowd lease")
+    check_rate_limit(store, login, "lease", now, config, trusted)
+    limits = limits_for(config, trusted)
+    active = active_leases_for_user(store, login)
+    if len(active) >= limits["concurrent_leases"]:
+        fail("this GitHub account already holds the maximum number of active crowd leases")
     pericope_id = request["pericope_id"]
+    model = (request.get("agent") or {}).get("model") or ""
+    if any(
+        lease.get("pericope_id") == pericope_id
+        and ((lease.get("agent") or {}).get("model") or "") == model
+        for lease in active
+    ):
+        fail("this account already holds an active lease for this pericope and model")
     bucket = store["pericopes"].setdefault(
         pericope_id, {"accepted": [], "dedup_keys": [], "queue_state": "open_for_crowd"}
     )
     if bucket.get("queue_state") not in {None, "open_for_crowd"}:
         fail("this pericope is no longer open for crowd critiques")
-    if len(bucket["accepted"]) >= config["pericope_critique_cap"]:
+    if len(bucket["accepted"]) >= config["pericope_total_critique_cap"]:
         fail("this pericope already has the maximum number of critiques")
+    if not trusted and outsider_critique_count(bucket) >= config["pericope_critique_cap"]:
+        fail("this pericope already has the maximum number of outside critiques")
     lease_id = f"LSE-{int(store['next_lease']):06d}"
     store["next_lease"] = int(store["next_lease"]) + 1
     lease = {
         "lease_id": lease_id,
         "pericope_id": pericope_id,
         "login": login,
+        "github_id": github_id,
         "status": "active",
         "granted_at": isoformat(now),
         "expires_at": isoformat(now + timedelta(hours=int(config["lease_hours"]))),
         "agent": request["agent"],
+        "client_request_id": request.get("client_request_id"),
+        "comment_id": comment_id,
+        "trusted": trusted,
     }
     store["leases"].append(lease)
     record_rate_event(store, login, "lease", now)
@@ -407,11 +507,16 @@ def accept_critique(
     login: str,
     now: datetime | None = None,
     config: dict | None = None,
+    github_id: int | None = None,
+    comment_id: int | None = None,
 ) -> dict:
+    from crowd_config import is_trusted
+
     now = now or utc_now()
     config = config or load_config()
+    trusted = is_trusted(config, login, github_id)
     expire_leases(store, now)
-    check_rate_limit(store, login, "critique", now, config)
+    check_rate_limit(store, login, "critique", now, config, trusted)
     lease = find_lease(store, critique["lease_id"])
     if lease is None:
         fail("lease_id is unknown")
@@ -427,16 +532,31 @@ def accept_critique(
     )
     if bucket.get("queue_state") not in {None, "open_for_crowd"}:
         fail("this pericope is no longer open for crowd critiques")
-    if len(bucket["accepted"]) >= config["pericope_critique_cap"]:
+    if len(bucket["accepted"]) >= config["pericope_total_critique_cap"]:
         fail("this pericope already has the maximum number of critiques")
+    if not trusted and outsider_critique_count(bucket) >= config["pericope_critique_cap"]:
+        fail("this pericope already has the maximum number of outside critiques")
+    limits = limits_for(config, trusted)
+    own = [item for item in bucket["accepted"] if item.get("submitter") == login]
+    if len(own) >= limits["critiques_per_passage"]:
+        fail("this submitter already has the maximum critiques on this pericope")
+    model = ((critique.get("agent") or {}).get("model") or "").lower()
+    if any(
+        item.get("submitter") == login
+        and item.get("verse_ref") == critique["verse_ref"]
+        and ((item.get("agent") or {}).get("model") or "").lower() == model
+        for item in bucket["accepted"]
+    ):
+        fail("this account already submitted this verse with the same model")
     key = dedup_key(critique, login)
     if key in bucket["dedup_keys"]:
         fail("near-identical critique already accepted from this submitter")
-    if any(item.get("submitter") == login for item in bucket["accepted"]):
-        fail("this submitter already has an accepted critique on this pericope")
     record = dict(critique)
     record["accepted_at"] = isoformat(now)
     record["submitter"] = login
+    record["github_id"] = github_id
+    record["comment_id"] = comment_id
+    record["trusted"] = trusted
     record["dedup_key"] = key
     record["model_self_reported"] = True
     bucket["accepted"].append(record)
@@ -480,6 +600,17 @@ def parse_comment(comment: str) -> tuple[str, dict | None]:
     return "none", None
 
 
+def replay_processed(store: dict, comment_id: int) -> dict:
+    for lease in store.get("leases") or []:
+        if lease.get("comment_id") == comment_id:
+            return {"action": "lease", "lease": lease, "replay": True}
+    for bucket in (store.get("pericopes") or {}).values():
+        for critique in bucket.get("accepted") or []:
+            if critique.get("comment_id") == comment_id:
+                return {"action": "critique", "critique": critique, "replay": True}
+    return {"action": "ignore", "reason": "comment already processed"}
+
+
 def process_comment(
     store: dict,
     comment: str,
@@ -487,16 +618,40 @@ def process_comment(
     expected_pericope: str | None = None,
     now: datetime | None = None,
     config: dict | None = None,
+    github_id: int | None = None,
+    comment_id: int | None = None,
 ) -> dict:
+    if comment_id is not None and comment_id in (store.get("processed_comments") or []):
+        return replay_processed(store, comment_id)
     action, payload = parse_comment(comment)
     if action == "none":
         return {"action": "ignore"}
     if expected_pericope and payload["pericope_id"] != expected_pericope:
         fail("pericope_id does not match this issue")
     if action == "lease":
-        lease = grant_lease(store, payload, login, now=now, config=config)
+        lease = grant_lease(
+            store,
+            payload,
+            login,
+            now=now,
+            config=config,
+            github_id=github_id,
+            comment_id=comment_id,
+        )
+        if comment_id is not None:
+            store.setdefault("processed_comments", []).append(comment_id)
         return {"action": "lease", "lease": lease}
-    record = accept_critique(store, payload, login, now=now, config=config)
+    record = accept_critique(
+        store,
+        payload,
+        login,
+        now=now,
+        config=config,
+        github_id=github_id,
+        comment_id=comment_id,
+    )
+    if comment_id is not None:
+        store.setdefault("processed_comments", []).append(comment_id)
     return {"action": "critique", "critique": record}
 
 

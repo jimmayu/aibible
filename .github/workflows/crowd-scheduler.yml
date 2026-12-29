@@ -5,6 +5,11 @@ on:
     - cron: "17 * * * *"
   workflow_dispatch:
 
+concurrency:
+  group: crowd-critiques-store
+  cancel-in-progress: false
+  queue: max
+
 permissions:
   contents: write
   issues: write

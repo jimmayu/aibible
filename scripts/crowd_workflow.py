@@ -49,6 +49,8 @@ def api_request(method: str, url: str, token: str, payload: dict | None = None):
             parsed = json.loads(body) if body else {}
         except json.JSONDecodeError:
             parsed = {"message": body}
+        parsed = dict(parsed)
+        parsed["status"] = exc.code
         return exc.code, parsed
 
 
@@ -109,7 +111,7 @@ def write_store(repo: str, token: str, local_path: Path, message: str) -> None:
         body,
     )
     if status not in {200, 201}:
-        raise GitHubError(f"cannot write critique store: {result}")
+        raise GitHubError(f"cannot write critique store ({status}): {result}")
 
 
 def post_comment(repo: str, token: str, issue_number: int, body: str) -> None:
@@ -136,8 +138,13 @@ def comment_for_plan(plan: dict) -> str | None:
         )
     if action == "lease":
         lease = plan["lease"]
+        request = lease.get("client_request_id")
+        request_line = (
+            f"Client request `{request}`.\n" if request else ""
+        )
         return (
             f"Lease `{lease['lease_id']}` granted for `{lease['pericope_id']}`.\n\n"
+            f"{request_line}"
             f"Expires at `{lease['expires_at']}`.\n"
             "Submit one fenced JSON critique that cites this lease id."
         )
@@ -168,17 +175,32 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         ensure_branch(repo, token, default_branch)
-        read_store(repo, token, store_path)
-        store = load_store(store_path)
-        plan = plan_from_event(event, store)
-        if plan.get("action") in {"lease", "critique"}:
+        plan = {"action": "ignore"}
+        last_error = None
+        for _attempt in range(5):
+            read_store(repo, token, store_path)
+            store = load_store(store_path)
+            plan = plan_from_event(event, store)
+            if plan.get("action") not in {"lease", "critique", "reject"}:
+                break
+            if plan.get("action") == "reject" and plan.get("comment_id") is None:
+                break
             save_store(store_path, store)
-            write_store(
-                repo,
-                token,
-                store_path,
-                f"Record crowd {plan['action']} for {plan.get('pericope_id')}",
-            )
+            try:
+                write_store(
+                    repo,
+                    token,
+                    store_path,
+                    f"Record crowd {plan['action']} for {plan.get('pericope_id')}",
+                )
+                last_error = None
+                break
+            except GitHubError as exc:
+                last_error = exc
+                if "409" not in str(exc) and "sha" not in str(exc).lower():
+                    raise
+        if last_error is not None:
+            raise last_error
         body = comment_for_plan(plan)
         issue_number = (event.get("issue") or {}).get("number")
         if body and issue_number:

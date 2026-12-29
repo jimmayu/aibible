@@ -1,0 +1,123 @@
+{
+  "schema_version": "1.0.0",
+  "next_lease": 2,
+  "leases": [
+    {
+      "lease_id": "LSE-000001",
+      "pericope_id": "ephesians.p01",
+      "login": "jimmayu",
+      "status": "fulfilled",
+      "granted_at": "2026-12-29T15:56:51Z",
+      "expires_at": "2026-12-30T15:56:51Z",
+      "agent": {
+        "tool": "grok-bot",
+        "model": "grok-bot",
+        "model_version": "unspecified",
+        "model_self_reported": true
+      },
+      "fulfilled_at": "2026-12-29T15:57:57Z"
+    }
+  ],
+  "pericopes": {
+    "ephesians.p01": {
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.0.0",
+          "pericope_id": "ephesians.p01",
+          "lease_id": "LSE-000001",
+          "verse_ref": "Ephesians 1:1",
+          "source_words": [
+            "τοῖς",
+            "ἁγίοις",
+            "καὶ",
+            "πιστοῖς"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "The draft can be read as \"who are in Ephesus and (are) faithful\", making πιστοῖς a second predicate of the participle οὖσιν. In the Greek, πιστοῖς is dative plural and coordinate with ἁγίοις, sharing its article τοῖς, so it is most naturally a second description of the same addressees. Taking καὶ as explanatory (\"even\") shows that structure and avoids suggesting a separate group. A plain \"and\" is also defensible, so this is a minor clarity point.",
+          "proposed_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",
+          "agent": {
+            "tool": "grok-bot",
+            "model": "grok-bot",
+            "model_version": "unspecified",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T15:57:57Z",
+          "submitter": "jimmayu",
+          "dedup_key": "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e"
+      ],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p02": {
+      "accepted": [],
+      "dedup_keys": [],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p03": {
+      "accepted": [],
+      "dedup_keys": [],
+      "queue_state": "open_for_crowd"
+    }
+  },
+  "reputation": {},
+  "rate": {
+    "jimmayu": {
+      "leases": [
+        "2026-12-29T15:56:51Z"
+      ],
+      "critiques": [
+        "2026-12-29T15:57:57Z"
+      ]
+    }
+  },
+  "consensus": {
+    "ephesians.p01": {
+      "pericope_id": "ephesians.p01",
+      "critique_count": 1,
+      "distinct_models": 1,
+      "score": 0.0,
+      "ready": false,
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:1",
+          "critique_count": 1,
+          "distinct_models": 1,
+          "majority_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",
+          "score": 0.0,
+          "outlier_keys": []
+        }
+      ]
+    },
+    "ephesians.p02": {
+      "pericope_id": "ephesians.p02",
+      "critique_count": 0,
+      "distinct_models": 0,
+      "score": 0.0,
+      "ready": false,
+      "verses": []
+    },
+    "ephesians.p03": {
+      "pericope_id": "ephesians.p03",
+      "critique_count": 0,
+      "distinct_models": 0,
+      "score": 0.0,
+      "ready": false,
+      "verses": []
+    }
+  },
+  "open_pericopes": [
+    "ephesians.p01",
+    "ephesians.p02",
+    "ephesians.p03"
+  ],
+  "revision_queue": [],
+  "human_queue": [],
+  "spot_check_queue": [],
+  "ready_count": 0
+}

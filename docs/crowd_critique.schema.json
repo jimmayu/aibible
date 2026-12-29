@@ -29,7 +29,7 @@
     },
     "protocol_version": {
       "type": "string",
-      "const": "1.0.0"
+      "enum": ["1.0.0", "1.1.0"]
     },
     "pericope_id": {
       "type": "string",

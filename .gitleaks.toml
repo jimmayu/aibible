@@ -1,0 +1,16 @@
+title = "MABT"
+
+[extend]
+useDefault = true
+
+# gitleaks 8.24.3, the version installed by gitleaks-action v3.0.0, honors
+# [[rules.allowlists]] and ignores the later global [[allowlists]] form.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "SHA-256 dedup keys in the live crowd-store fixture are not credentials."
+condition = "AND"
+paths = ['''(^|/)tests/fixtures/crowd/live_store_1_0_0\.json$''']
+regexTarget = "match"
+regexes = ['''[0-9a-f]{64}''']

@@ -11,12 +11,23 @@ DEFAULT_CONFIG_PATH = ROOT / "docs" / "crowd_config.json"
 
 REQUIRED_NUMBERS = {
     "lease_hours": (1, 168),
-    "pericope_critique_cap": (1, 50),
+    "pericope_critique_cap": (1, 80),
+    "pericope_total_critique_cap": (1, 200),
     "max_open_crowd_pericopes": (1, 50),
     "submitter_leases_per_day": (1, 50),
     "submitter_critiques_per_day": (1, 50),
+    "submitter_concurrent_leases": (1, 10),
+    "submitter_critiques_per_passage": (1, 40),
+    "trusted_concurrent_leases": (1, 20),
+    "trusted_leases_per_day": (1, 80),
+    "trusted_critiques_per_day": (1, 80),
+    "trusted_critiques_per_passage": (1, 80),
     "min_critiques_for_consensus": (1, 50),
     "min_distinct_models": (1, 20),
+    "min_independent_submitters": (2, 20),
+    "coverage_fraction": (0.0, 1.0),
+    "finding_overlap_min": (0.0, 1.0),
+    "draft_overlap_min": (0.0, 1.0),
     "consensus_ready_score": (0.0, 1.0),
     "consensus_wait_score": (0.0, 1.0),
     "same_model_weight": (0.0, 1.0),
@@ -40,9 +51,9 @@ def load_config(path: Path | None = None) -> dict:
     data = json.loads(config_path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ConfigError("crowd config must be an object")
-    if data.get("schema_version") != "1.0.0":
-        raise ConfigError("crowd config schema_version must be 1.0.0")
-    cleaned = {"schema_version": "1.0.0"}
+    if data.get("schema_version") != "1.1.0":
+        raise ConfigError("crowd config schema_version must be 1.1.0")
+    cleaned = {"schema_version": data.get("schema_version")}
     for key, (low, high) in REQUIRED_NUMBERS.items():
         if key not in data:
             raise ConfigError(f"crowd config missing {key}")
@@ -58,4 +69,32 @@ def load_config(path: Path | None = None) -> dict:
         raise ConfigError("reputation_min cannot exceed reputation_max")
     if cleaned["min_critiques_for_consensus"] > cleaned["pericope_critique_cap"]:
         raise ConfigError("min_critiques_for_consensus cannot exceed the pericope cap")
+    if cleaned["pericope_critique_cap"] > cleaned["pericope_total_critique_cap"]:
+        raise ConfigError("outsider cap cannot exceed the total passage cap")
+    trusted = data.get("trusted_submitters")
+    if not isinstance(trusted, list) or not trusted:
+        raise ConfigError("trusted_submitters must be a non-empty array")
+    cleaned_trusted = []
+    for index, item in enumerate(trusted):
+        if not isinstance(item, dict):
+            raise ConfigError(f"trusted_submitters[{index}] must be an object")
+        login = item.get("login")
+        github_id = item.get("github_id")
+        if not isinstance(login, str) or not login:
+            raise ConfigError(f"trusted_submitters[{index}].login is required")
+        if not isinstance(github_id, int) or isinstance(github_id, bool) or github_id <= 0:
+            raise ConfigError(f"trusted_submitters[{index}].github_id must be a positive integer")
+        cleaned_trusted.append({"login": login, "github_id": github_id})
+    cleaned["trusted_submitters"] = cleaned_trusted
     return cleaned
+
+
+def is_trusted(config: dict, login: str, github_id: int | None) -> bool:
+    """Trusted status comes from config and the event identity, never from submission text."""
+    for item in config.get("trusted_submitters") or []:
+        if github_id is not None:
+            if int(github_id) == int(item["github_id"]):
+                return True
+        elif login and login == item["login"]:
+            return True
+    return False
