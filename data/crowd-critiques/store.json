@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "next_lease": 1,
+  "leases": [],
+  "pericopes": {},
+  "reputation": {},
+  "rate": {},
+  "consensus": {},
+  "open_pericopes": [],
+  "revision_queue": [],
+  "human_queue": [],
+  "spot_check_queue": [],
+  "ready_count": 0
+}
