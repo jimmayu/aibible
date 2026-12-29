@@ -1015,8 +1015,10 @@ Changes from sections 8 and 9 that this pilot needs:
   ppq.ai bills reasoning tokens as output, and its public docs do not say
   whether `max_tokens` includes those tokens. The runner therefore sends
   `max_tokens` equal to a visible JSON allowance plus a reasoning allowance,
-  and worst-case cost uses that same sent value. A retry is refused if it
-  would cross the cap. A missing model price refuses the run. HTTP 5xx keeps
+  and worst-case cost uses that same sent value. Input tokens are bounded by
+  UTF-8 byte length, because a character heuristic undercounted Greek on the
+  live `ephesians.p02` run. Dry-run uses the same bound. A retry is refused if
+  it would cross the cap. A missing model price refuses the run. HTTP 5xx keeps
   the worst-case reservation because the charge is uncertain.
 - `anthropic/claude-opus-5.6` does not list `temperature` or `seed` among
   supported parameters, so those fields are sent only when the model list

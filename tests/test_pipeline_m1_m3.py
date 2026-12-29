@@ -63,9 +63,9 @@ class PipelinePilotTests(unittest.TestCase):
 
     def test_token_counter_is_conservative(self):
         self.assertEqual(count_tokens(""), 0)
-        self.assertEqual(count_tokens("abc"), 1)
-        self.assertEqual(count_tokens("abcd"), 2)
-        self.assertEqual(TOKENIZER_ID, "chars_div_3_ceil")
+        self.assertEqual(count_tokens("abc"), 3)
+        self.assertEqual(count_tokens("υἱός"), len("υἱός".encode("utf-8")))
+        self.assertEqual(TOKENIZER_ID, "utf8_bytes")
 
     def test_dry_run_prints_tokens_and_makes_no_model_call(self):
         report = estimate("ephesians", "all")

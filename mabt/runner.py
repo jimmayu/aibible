@@ -114,23 +114,27 @@ def _draft_from_book(book: dict, source_verses: list[dict]) -> list[dict]:
 def estimate_pericope_cost(packet: dict, prices: dict, config: RunnerConfig) -> dict:
     draft_price = prices[config.draft_model]
     critique_price = prices[config.critique_model]
+    from mabt.prompts import conservative_draft_standin
+
+    standin = conservative_draft_standin(packet["source_verses"])
     revision_prompt = build_revision_prompt(
         packet,
-        [
-            {
-                "ref": verse["published_ref"],
-                "draft_text": "[draft pending]",
-                "italics": [],
-                "footnotes": [],
-                "rationale": "pending",
-            }
-            for verse in packet["source_verses"]
-        ],
+        standin,
         {
             "pericope_id": packet["pericope_id"],
             "needs_revision": True,
             "verses": [
-                {"ref": verse["published_ref"], "findings": []}
+                {
+                    "ref": verse["published_ref"],
+                    "findings": [
+                        {
+                            "category": "glossary",
+                            "severity": "blocking",
+                            "explanation": "x" * 240,
+                            "proposed_rendering": "x" * 120,
+                        }
+                    ],
+                }
                 for verse in packet["source_verses"]
             ],
         },

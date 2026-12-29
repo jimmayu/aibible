@@ -84,13 +84,7 @@ def build_packets(book_id: str, source: dict) -> list[dict]:
             context=context,
         )
         draft_placeholder = json.dumps(
-            [
-                {
-                    "ref": verse["published_ref"],
-                    "draft_text": "[draft pending]",
-                }
-                for verse in selected
-            ],
+            conservative_draft_standin(selected),
             ensure_ascii=False,
             indent=2,
         )
@@ -159,6 +153,22 @@ def _templates() -> tuple[str, str, str, str, str]:
         read_text(PROMPTS_DIR / "critique.md"),
         read_text(PROMPTS_DIR / "revision.md"),
     )
+
+
+def conservative_draft_standin(verses: list[dict]) -> list[dict]:
+    """Dry-run stand-in larger than a normal draft, so critique input is bounded."""
+    standin = []
+    for verse in verses:
+        standin.append(
+            {
+                "ref": verse["published_ref"],
+                "draft_text": "x" * 800,
+                "italics": [],
+                "footnotes": [{"id": "a", "text": "x" * 240}],
+                "rationale": "x" * 400,
+            }
+        )
+    return standin
 
 
 def build_critique_prompt(packet: dict, draft_verses: list[dict]) -> str:

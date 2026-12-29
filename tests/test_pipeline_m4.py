@@ -446,6 +446,32 @@ class PipelineM4Tests(unittest.TestCase):
         self.assertNotIn(FAKE_KEY, result.stderr)
         self.assertEqual(self.post_count(), 1)
 
+    def test_p02_input_bound_covers_observed_billed_tokens(self):
+        from mabt.ingest import load_normalized
+        from mabt.prompts import build_packets
+        from mabt.tokens import count_tokens
+
+        packets = {
+            packet["pericope_id"]: packet
+            for packet in build_packets("ephesians", load_normalized("ephesians"))
+        }
+        packet = packets["ephesians.p02"]
+        # Observed live run: draft estimated 8264 and billed 13575;
+        # critique estimated 11568 and billed 13042.
+        self.assertGreaterEqual(count_tokens(packet["draft_prompt"]), 13575)
+        self.assertGreaterEqual(packet["draft_input_tokens"], 13575)
+        live_critique_chars_at_least = 11568 * 3 - 2
+        self.assertGreaterEqual(live_critique_chars_at_least, 13042)
+        self.assertGreaterEqual(packet["critique_input_tokens"], 13042)
+        report = dry_run_report(
+            "ephesians",
+            ["ephesians.p02"],
+            load_config(allow_loopback=True),
+            catalog=PRICE_CATALOG,
+        )
+        self.assertGreaterEqual(report["pericopes"][0]["draft_input_tokens"], 13575)
+        self.assertGreaterEqual(report["pericopes"][0]["critique_input_tokens"], 13042)
+
     def test_request_max_tokens_covers_visible_output_and_reasoning(self):
         result = self.run_cli("--allow-paid")
         self.assertEqual(result.returncode, 0, result.stderr)

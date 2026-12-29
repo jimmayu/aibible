@@ -23,6 +23,9 @@ python3 -m mabt run --book ephesians --pericope ephesians.p01
 
 This builds the prompts, prints token ceilings, fetches the public price
 list, and prints the worst-case cost. It makes no chat completion call.
+Input tokens are counted as UTF-8 bytes, which bounds the billed input for
+Greek prompts. Dry-run critique and revision estimates use a large draft
+stand-in, because those prompts are not known until the draft exists.
 
 ## Live trial command
 
