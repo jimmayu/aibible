@@ -64,7 +64,7 @@
       "pericope_id": "ephesians.p01",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-29T16:59:33Z",
       "expires_at": "2026-12-30T16:59:33Z",
       "agent": {
@@ -75,7 +75,8 @@
       },
       "client_request_id": "orch-p01-notes-20261229-1",
       "comment_id": 8193124449,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T17:06:07Z"
     }
   ],
   "pericopes": {
@@ -110,10 +111,38 @@
           "github_id": null,
           "comment_id": 8191344765,
           "trusted": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p01",
+          "lease_id": "LSE-000004",
+          "verse_ref": "Ephesians 1:2",
+          "source_words": [
+            "ὑμῖν"
+          ],
+          "issue_category": "other",
+          "explanation": "No apparatus change needed. Footnote a is accurate: ὑμῖν is the second person plural pronoun (dative), so the note that 'the Greek pronoun is plural, addressing all the recipients together' correctly explains the English 'you' and matches the source token. No entry in glossary.json is triggered by this verse (χάρις, θεός, πατήρ, κύριος, Ἰησοῦς, χριστός are not locked terms). Neither the draft nor the footnote names or paraphrases a copyrighted modern translation or critical edition; Robinson-Pierpont is a permitted public-domain source. The italicized supplied 'the' before 'Lord' is an italics matter outside this lens, not a footnote defect. Draft and footnote may stand unchanged.",
+          "proposed_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/anthropic/claude-haiku-5.5",
+            "model_version": "5.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T17:06:07Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8193316099,
+          "trusted": true,
+          "dedup_key": "ddb52be9386800ebc48f8b9c0c0edaf7c1a999b92f9af0c09498992b9a0e6b84",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
-        "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e"
+        "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e",
+        "ddb52be9386800ebc48f8b9c0c0edaf7c1a999b92f9af0c09498992b9a0e6b84"
       ],
       "queue_state": "open_for_crowd"
     },
@@ -204,18 +233,19 @@
       "critiques": [
         "2026-12-29T15:57:57Z",
         "2026-12-29T16:54:13Z",
-        "2026-12-29T16:59:17Z"
+        "2026-12-29T16:59:17Z",
+        "2026-12-29T17:06:07Z"
       ]
     }
   },
   "consensus": {
     "ephesians.p01": {
       "pericope_id": "ephesians.p01",
-      "critique_count": 1,
-      "distinct_models": 1,
+      "critique_count": 2,
+      "distinct_models": 2,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.5,
+      "coverage": 1.0,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -250,6 +280,54 @@
                   [
                     "even",
                     "the"
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:2",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/anthropic/claude-haiku-5.5"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/anthropic/claude-haiku-5.5",
+              "issue_category": "other",
+              "proposed_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+              "explanation": "No apparatus change needed. Footnote a is accurate: ὑμῖν is the second person plural pronoun (dative), so the note that 'the Greek pronoun is plural, addressing all the recipients together' correctly explains the English 'you' and matches the source token. No entry in glossary.json is triggered by this verse (χάρις, θεός, πατήρ, κύριος, Ἰησοῦς, χριστός are not locked terms). Neither the draft nor the footnote names or paraphrases a copyrighted modern translation or critical edition; Robinson-Pierpont is a permitted public-domain source. The italicized supplied 'the' before 'Lord' is an italics matter outside this lens, not a footnote defect. Draft and footnote may stand unchanged.",
+              "endorses_draft": false,
+              "edit": [
+                [
+                  "insert",
+                  [],
+                  [
+                    "footnote",
+                    "a",
+                    "unchanged",
+                    "the",
+                    "greek",
+                    "pronoun",
+                    "is",
+                    "plural",
+                    "addressing",
+                    "all",
+                    "the",
+                    "recipients",
+                    "together"
                   ]
                 ]
               ],
@@ -369,6 +447,7 @@
     8192975820,
     8193082320,
     8193120903,
-    8193124449
+    8193124449,
+    8193316099
   ]
 }
