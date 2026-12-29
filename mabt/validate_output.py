@@ -34,12 +34,21 @@ def fail(message: str) -> None:
     raise OutputError(message)
 
 
+FENCE_RE = re.compile(
+    r"^```(?:json)?\s*\n?(.*?)\n?```$",
+    re.DOTALL | re.IGNORECASE,
+)
+
+
 def extract_json_object(text: str) -> dict:
     if not isinstance(text, str) or not text.strip():
         fail("model output is empty")
     body = text.strip()
-    if body.startswith("```"):
-        fail("model output must be a JSON object, not a markdown fence")
+    fence = FENCE_RE.match(body)
+    if fence:
+        body = fence.group(1).strip()
+    elif body.startswith("```"):
+        fail("model output must be one JSON object, optionally in a single markdown fence")
     try:
         payload = json.loads(body)
     except json.JSONDecodeError:
@@ -111,21 +120,54 @@ def validate_draft_output(payload: dict, pericope_id: str, source_verses: list[d
             seen_ids.add(note["id"])
             _check_text(note["text"], f"{item['ref']} footnote {note['id']}")
             note_text.append(note["text"].lower())
-        english = item["draft_text"].lower()
-        notes = " ".join(note_text)
-        for token in source["tokens"]:
-            term = glossary_by_strong.get(token.get("strong"))
-            if not term:
-                continue
-            rendering = term["rendering"].lower()
-            lemma = term["lemma"].lower()
-            if rendering not in english and lemma not in notes and rendering not in notes:
-                fail(
-                    f"{item['ref']} misses glossary rendering {term['rendering']!r} "
-                    f"for Strong's {term['strong']}"
-                )
         cleaned.append(item)
     return cleaned
+
+
+GLOSSARY_ALTERNATIVES = {
+    "346": ("to sum up", "sum up", "summed up", "sums up", "summing up"),
+    "728": ("earnest", "down payment", "guarantee"),
+    "2820": (
+        "claimed as his possession",
+        "claimed as God's possession",
+        "claimed as possession",
+    ),
+    "5206": ("adoption as sons", "adoption as son"),
+}
+
+
+def _plain_english(text: str) -> str:
+    return ITALICS_RE.sub(r"\1", text).lower()
+
+
+def glossary_warnings(draft_verses: list[dict], source_verses: list[dict], glossary: dict) -> list[str]:
+    """Return glossary misses. These warn; they do not reject a paid draft."""
+    glossary_by_strong = {
+        term["strong"]: term
+        for term in glossary.get("terms", [])
+        if term.get("strong")
+    }
+    warnings = []
+    for item, source in zip(draft_verses, source_verses):
+        english = _plain_english(item["draft_text"])
+        notes = " ".join(note["text"].lower() for note in item.get("footnotes") or [])
+        seen = set()
+        for token in source["tokens"]:
+            strong = token.get("strong")
+            term = glossary_by_strong.get(strong)
+            if not term or strong in seen:
+                continue
+            seen.add(strong)
+            rendering = term["rendering"].lower()
+            alternatives = GLOSSARY_ALTERNATIVES.get(strong, (rendering,))
+            haystack = english + " " + notes
+            if any(option.lower() in haystack for option in alternatives) or rendering in haystack:
+                continue
+            warnings.append(
+                f"{item['ref']} may miss glossary rendering {term['rendering']!r} "
+                f"for Strong's {strong}"
+            )
+    return warnings
 
 
 def validate_critique_output(payload: dict, pericope_id: str, source_verses: list[dict]) -> dict:

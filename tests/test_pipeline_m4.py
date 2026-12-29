@@ -22,7 +22,12 @@ PRICE_CATALOG = {
         {
             "id": "anthropic/claude-opus-5.6",
             "aliases": ["claude-opus-5.6"],
-            "supported_parameters": ["max_tokens", "reasoning_effort"],
+            "supported_parameters": [
+                "max_tokens",
+                "reasoning_effort",
+                "response_format",
+                "structured_outputs",
+            ],
             "pricing": {
                 "type": "per_token",
                 "currency": "USD",
@@ -40,6 +45,8 @@ PRICE_CATALOG = {
                 "top_p",
                 "seed",
                 "reasoning_effort",
+                "response_format",
+                "structured_outputs",
             ],
             "pricing": {
                 "type": "per_token",
@@ -172,6 +179,9 @@ class Handler(BaseHTTPRequestHandler):
                 headers={"Retry-After": "0"},
             )
             return
+        if mode == "500":
+            self._send(500, {"error": {"message": "upstream failed"}})
+            return
         if mode == "429-once":
             with STATE.lock:
                 STATE.mode = "ok"
@@ -185,6 +195,12 @@ class Handler(BaseHTTPRequestHandler):
         model = request["model"]
         if mode == "malformed":
             content = "this is not json"
+            finish = "stop"
+        elif mode == "fenced":
+            if "gemini" in model:
+                content = "```json\n" + json.dumps(critique_payload()) + "\n```"
+            else:
+                content = "```json\n" + json.dumps(draft_payload()) + "\n```"
             finish = "stop"
         elif mode == "truncated":
             content = '{"pericope_id":"ephesians.p01","verses":['
@@ -347,6 +363,14 @@ class PipelineM4Tests(unittest.TestCase):
         verse = book["verses"][0]
         self.assertEqual(verse["provenance"]["model"], "unknown")
         self.assertFalse((self.temp / "data" / "critique" / "ephesians.p01.json").exists())
+        failed = self.temp / "data" / "runs" / "ephesians" / "ephesians.p01" / "failed-draft.json"
+        self.assertTrue(failed.is_file())
+        saved = json.loads(failed.read_text())
+        self.assertEqual(saved["content"], "this is not json")
+        self.assertIn("usage", saved)
+        self.assertIn("failure_reason", saved)
+        self.assertNotIn(FAKE_KEY, failed.read_text())
+        self.assertNotIn("Authorization", failed.read_text())
 
     def test_truncated_output_is_not_saved(self):
         STATE.mode = "truncated"
@@ -421,6 +445,96 @@ class PipelineM4Tests(unittest.TestCase):
         self.assertIn("redirect", result.stderr)
         self.assertNotIn(FAKE_KEY, result.stderr)
         self.assertEqual(self.post_count(), 1)
+
+    def test_request_max_tokens_covers_visible_output_and_reasoning(self):
+        result = self.run_cli("--allow-paid")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        bodies = [
+            json.loads(call["body"])
+            for call in STATE.calls
+            if call["path"].endswith("/chat/completions")
+        ]
+        draft = next(body for body in bodies if "opus" in body["model"])
+        critique = next(body for body in bodies if "gemini" in body["model"])
+        self.assertGreaterEqual(draft["max_tokens"], 2048 + 8192)
+        self.assertGreaterEqual(critique["max_tokens"], 2048 + 4096)
+        self.assertEqual(draft["response_format"], {"type": "json_object"})
+        dry = self.run_cli("--json")
+        report = json.loads(dry.stdout)
+        self.assertEqual(
+            report["pericopes"][0]["draft_max_tokens"], draft["max_tokens"]
+        )
+
+    def test_fenced_json_is_accepted(self):
+        STATE.mode = "fenced"
+        result = self.run_cli("--allow-paid")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        book = json.loads((self.temp / "data" / "bible" / "ephesians.json").read_text())
+        self.assertEqual(book["verses"][0]["review"]["status"], "ai_critiqued")
+
+    def test_saved_failure_can_be_revalidated_without_paying_again(self):
+        STATE.mode = "malformed"
+        first = self.run_cli("--allow-paid")
+        self.assertNotEqual(first.returncode, 0)
+        failed = self.temp / "data" / "runs" / "ephesians" / "ephesians.p01" / "failed-draft.json"
+        saved = json.loads(failed.read_text())
+        saved["content"] = json.dumps(draft_payload())
+        saved["finish_reason"] = "stop"
+        failed.write_text(json.dumps(saved), encoding="utf-8")
+        STATE.mode = "ok"
+        before = self.post_count()
+        second = self.run_cli("--allow-paid")
+        self.assertEqual(second.returncode, 0, second.stderr)
+        draft_calls = [
+            call
+            for call in STATE.calls[before:]
+            if call["path"].endswith("/chat/completions")
+            and "opus" in call["body"]
+        ]
+        self.assertEqual(draft_calls, [])
+
+    def test_http_500_keeps_uncertain_spend(self):
+        STATE.mode = "500"
+        result = self.run_cli("--allow-paid")
+        self.assertNotEqual(result.returncode, 0)
+        ledger = json.loads((self.temp / "data" / "runs" / "spend-ledger.json").read_text())
+        self.assertGreater(ledger["spent_usd"], 0)
+        self.assertTrue(any(entry.get("status") == "uncertain" for entry in ledger["entries"]))
+
+    def test_glossary_inflection_is_a_warning_not_a_rejection(self):
+        from mabt.ingest import load_normalized
+        from mabt.segment import iter_range, load_pericopes
+        from mabt.validate_output import glossary_warnings, validate_draft_output
+
+        source = load_normalized("ephesians")
+        plan = load_pericopes("ephesians")
+        pericope = next(item for item in plan["pericopes"] if item["pericope_id"] == "ephesians.p02")
+        verses = iter_range(pericope["start"], pericope["end"], source["verses"])
+        glossary = json.loads((ROOT / "data" / "glossary.json").read_text())
+        draft = []
+        for verse in verses:
+            text = "A plain English line for this verse."
+            if verse["verse"] == 5:
+                text = "having predestined us to adoption *as sons* through Jesus Christ."
+            draft.append(
+                {
+                    "ref": verse["published_ref"],
+                    "draft_text": text,
+                    "italics": ["as sons"] if verse["verse"] == 5 else [],
+                    "footnotes": [],
+                    "rationale": "Checked against the Greek tokens.",
+                }
+            )
+        accepted = validate_draft_output(
+            {"pericope_id": "ephesians.p02", "verses": draft},
+            "ephesians.p02",
+            verses,
+            glossary,
+        )
+        self.assertEqual(len(accepted), 12)
+        warnings = glossary_warnings(draft, verses, glossary)
+        self.assertTrue(any("1:10" in item or "1:11" in item or "1:14" in item for item in warnings))
+        self.assertFalse(any("adoption as sons" in item for item in warnings))
 
     def test_price_loader_refuses_missing_model(self):
         config = load_config(base_url=self.base_url, allow_loopback=True)

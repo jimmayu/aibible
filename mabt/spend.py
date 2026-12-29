@@ -72,6 +72,15 @@ class SpendLedger:
         self.entries[-1]["settled_at"] = utc_now()
         self._write()
 
+    def keep_uncertain(self, reason: str) -> None:
+        if not self.entries or self.entries[-1].get("status") != "reserved":
+            return
+        self.entries[-1]["status"] = "uncertain"
+        self.entries[-1]["actual_usd"] = float(self.entries[-1]["worst_case_usd"])
+        self.entries[-1]["reason"] = reason
+        self.entries[-1]["settled_at"] = utc_now()
+        self._write()
+
     def release_unbilled(self) -> None:
         if not self.entries or self.entries[-1].get("status") != "reserved":
             return

@@ -34,7 +34,11 @@ python3 -m mabt run --book ephesians --pericope ephesians.p01 --allow-paid
 
 The default spend cap is $10 total across runs. The ledger is
 `data/runs/spend-ledger.json` and is not committed. Re-running the same
-command resumes finished steps and does not pay again for them.
+command resumes finished steps and does not pay again for them. If a paid
+response fails validation, the raw text, usage, and failure reason are saved
+under `data/runs/ephesians/<pericope_id>/`. A later run tries to re-validate
+that saved text before paying again. Glossary misses are warnings on the
+draft provenance. They do not discard a paid draft.
 
 ## Remaining pericopes
 

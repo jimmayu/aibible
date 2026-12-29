@@ -128,7 +128,8 @@ class ProviderClient:
         price = self.prices.get(model)
         if price is None:
             raise ProviderError(f"price for {model} cannot be determined")
-        billed_output = max_tokens + reasoning_ceiling
+        # max_tokens already includes the reasoning allowance. Cost the sent cap.
+        billed_output = max_tokens
         worst = self.ledger.worst_case(price, input_tokens, billed_output)
         attempt = 0
         while True:
@@ -151,8 +152,17 @@ class ProviderClient:
                 if exc.status in {402, 401, 403, 404}:
                     self.ledger.release_unbilled()
                     raise
-                if exc.status == 429 or (exc.status is not None and exc.status >= 500):
+                if exc.status == 429:
                     self.ledger.release_unbilled()
+                    if attempt > self.config.max_retries:
+                        raise
+                    delay = getattr(exc, "retry_after", None)
+                    if delay is None:
+                        delay = min(2 ** (attempt - 1), 8)
+                    self.sleeper(float(delay))
+                    continue
+                if exc.status is not None and exc.status >= 500:
+                    self.ledger.keep_uncertain(f"HTTP {exc.status}")
                     if attempt > self.config.max_retries:
                         raise
                     delay = getattr(exc, "retry_after", None)
@@ -199,6 +209,8 @@ class ProviderClient:
             body["seed"] = 1
         if "reasoning_effort" in params:
             body["reasoning_effort"] = "low"
+        if "response_format" in params:
+            body["response_format"] = {"type": "json_object"}
         data = json.dumps(body).encode("utf-8")
         request = Request(
             self.config.completions_url,

@@ -7,10 +7,14 @@ import json
 from pathlib import Path
 
 from mabt.config import (
-    CRITIQUE_OUTPUT_PER_VERSE,
     CRITIQUE_REASONING_CEILING,
-    DRAFT_OUTPUT_PER_VERSE,
+    CRITIQUE_VISIBLE_FLOOR,
+    CRITIQUE_VISIBLE_PER_VERSE,
     DRAFT_REASONING_CEILING,
+    DRAFT_VISIBLE_FLOOR,
+    DRAFT_VISIBLE_PER_VERSE,
+    request_max_tokens,
+    visible_token_ceiling,
 )
 from mabt.paths import GLOSSARY_PATH, PROMPTS_DIR, SPEC_PATH
 from mabt.segment import iter_range, load_pericopes
@@ -102,6 +106,12 @@ def build_packets(book_id: str, source: dict) -> list[dict]:
             draft=draft_placeholder,
         )
         verse_count = len(selected)
+        draft_visible = visible_token_ceiling(
+            verse_count, DRAFT_VISIBLE_PER_VERSE, DRAFT_VISIBLE_FLOOR
+        )
+        critique_visible = visible_token_ceiling(
+            verse_count, CRITIQUE_VISIBLE_PER_VERSE, CRITIQUE_VISIBLE_FLOOR
+        )
         packets.append(
             {
                 "pericope_id": pericope["pericope_id"],
@@ -112,8 +122,20 @@ def build_packets(book_id: str, source: dict) -> list[dict]:
                 "critique_prompt_version": prompt_version("critique", critique_template),
                 "draft_input_tokens": count_tokens(draft_prompt),
                 "critique_input_tokens": count_tokens(critique_prompt),
-                "draft_output_token_ceiling": verse_count * DRAFT_OUTPUT_PER_VERSE,
-                "critique_output_token_ceiling": verse_count * CRITIQUE_OUTPUT_PER_VERSE,
+                "draft_visible_token_ceiling": draft_visible,
+                "critique_visible_token_ceiling": critique_visible,
+                "draft_output_token_ceiling": request_max_tokens(
+                    draft_visible, DRAFT_REASONING_CEILING
+                ),
+                "critique_output_token_ceiling": request_max_tokens(
+                    critique_visible, CRITIQUE_REASONING_CEILING
+                ),
+                "draft_max_tokens": request_max_tokens(
+                    draft_visible, DRAFT_REASONING_CEILING
+                ),
+                "critique_max_tokens": request_max_tokens(
+                    critique_visible, CRITIQUE_REASONING_CEILING
+                ),
                 "draft_reasoning_ceiling": DRAFT_REASONING_CEILING,
                 "critique_reasoning_ceiling": CRITIQUE_REASONING_CEILING,
                 "draft_prompt_hash": prompt_hash(draft_template),

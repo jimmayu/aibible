@@ -26,6 +26,7 @@ from mabt.records import (
     load_json,
     pipeline_critique_ready,
     pipeline_draft_ready,
+    failed_response_path,
     state_path,
     verse_index,
     write_json,
@@ -36,6 +37,7 @@ from mabt.tokens import TOKENIZER_ID, count_tokens
 from mabt.validate_output import (
     OutputError,
     extract_json_object,
+    glossary_warnings,
     validate_critique_output,
     validate_draft_output,
 )
@@ -135,10 +137,8 @@ def estimate_pericope_cost(packet: dict, prices: dict, config: RunnerConfig) -> 
         1,
     )
     revision_input = count_tokens(revision_prompt)
-    draft_out = packet["draft_output_token_ceiling"] + packet["draft_reasoning_ceiling"]
-    critique_out = (
-        packet["critique_output_token_ceiling"] + packet["critique_reasoning_ceiling"]
-    )
+    draft_out = packet["draft_max_tokens"]
+    critique_out = packet["critique_max_tokens"]
     draft_cost = draft_price.worst_case_usd(packet["draft_input_tokens"], draft_out)
     critique_cost = critique_price.worst_case_usd(
         packet["critique_input_tokens"], critique_out
@@ -184,13 +184,10 @@ def dry_run_report(
             "verse_count": packet["verse_count"],
             "draft_input_tokens": packet["draft_input_tokens"],
             "critique_input_tokens": packet["critique_input_tokens"],
-            "draft_output_token_ceiling": (
-                packet["draft_output_token_ceiling"] + packet["draft_reasoning_ceiling"]
-            ),
-            "critique_output_token_ceiling": (
-                packet["critique_output_token_ceiling"]
-                + packet["critique_reasoning_ceiling"]
-            ),
+            "draft_max_tokens": packet["draft_max_tokens"],
+            "critique_max_tokens": packet["critique_max_tokens"],
+            "draft_output_token_ceiling": packet["draft_max_tokens"],
+            "critique_output_token_ceiling": packet["critique_max_tokens"],
         }
         if prices:
             cost = estimate_pericope_cost(packet, prices, config)
@@ -252,12 +249,52 @@ def format_dry_run(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _accept_completion(result, key_holder: ProviderClient) -> dict:
+def _accept_completion(result) -> dict:
     if result.finish_reason == "length":
         raise OutputError("model output was truncated")
     if result.finish_reason not in {None, "stop"}:
         raise OutputError(f"model stopped with finish_reason {result.finish_reason}")
     return extract_json_object(result.content)
+
+
+def save_failed_response(
+    output_root: Path,
+    book_id: str,
+    pericope_id: str,
+    stage: str,
+    result,
+    reason: str,
+    key: str,
+) -> None:
+    from mabt.redact import redact
+
+    write_json(
+        failed_response_path(output_root, book_id, pericope_id, stage),
+        {
+            "pericope_id": pericope_id,
+            "stage": stage,
+            "model": result.model,
+            "finish_reason": result.finish_reason,
+            "usage": result.usage,
+            "failure_reason": reason,
+            "content": redact(result.content, key),
+        },
+    )
+
+
+def load_failed_response(output_root: Path, book_id: str, pericope_id: str, stage: str):
+    path = failed_response_path(output_root, book_id, pericope_id, stage)
+    if not path.is_file():
+        return None
+    return load_json(path)
+
+
+class _SavedResult:
+    def __init__(self, payload: dict):
+        self.content = payload.get("content") or ""
+        self.finish_reason = payload.get("finish_reason")
+        self.model = payload.get("model") or ""
+        self.usage = payload.get("usage") or {}
 
 
 def run_live(
@@ -319,25 +356,49 @@ def run_live(
                 glossary,
             )
         else:
-            result = client.complete(
-                model=config.draft_model,
-                prompt=packet["draft_prompt"],
-                max_tokens=packet["draft_output_token_ceiling"],
-                reasoning_ceiling=packet["draft_reasoning_ceiling"],
-                input_tokens=packet["draft_input_tokens"],
-                stage="draft",
-                pericope_id=pericope_id,
-            )
-            payload = _accept_completion(result, client)
-            draft_verses = validate_draft_output(
-                payload, pericope_id, source_verses, glossary
-            )
+            saved = load_failed_response(output_root, book_id, pericope_id, "draft")
+            result = None
+            if saved:
+                try:
+                    payload = _accept_completion(_SavedResult(saved))
+                    draft_verses = validate_draft_output(
+                        payload, pericope_id, source_verses, glossary
+                    )
+                    result = _SavedResult(saved)
+                except OutputError:
+                    draft_verses = None
+            if draft_verses is None:
+                result = client.complete(
+                    model=config.draft_model,
+                    prompt=packet["draft_prompt"],
+                    max_tokens=packet["draft_max_tokens"],
+                    reasoning_ceiling=packet["draft_reasoning_ceiling"],
+                    input_tokens=packet["draft_input_tokens"],
+                    stage="draft",
+                    pericope_id=pericope_id,
+                )
+                try:
+                    payload = _accept_completion(result)
+                    draft_verses = validate_draft_output(
+                        payload, pericope_id, source_verses, glossary
+                    )
+                except OutputError as exc:
+                    save_failed_response(
+                        output_root,
+                        book_id,
+                        pericope_id,
+                        "draft",
+                        result,
+                        str(exc),
+                        key,
+                    )
+                    raise
             usage = dict(result.usage)
             cost = prices[config.draft_model].actual_usd(
                 usage["input_tokens"],
                 usage["output_tokens"],
                 usage["reasoning_tokens"],
-            ) if usage.get("reported") else ledger.entries[-1]["worst_case_usd"]
+            ) if usage.get("reported") else 0
             provenance = draft_provenance(
                 provider=config.provider,
                 model=config.draft_model,
@@ -349,6 +410,9 @@ def run_live(
             provenance["rationale_by_ref"] = {
                 item["ref"]: item["rationale"] for item in draft_verses
             }
+            provenance["glossary_warnings"] = glossary_warnings(
+                draft_verses, source_verses, glossary
+            )
             apply_draft(book, source_verses, draft_verses, provenance, pericope_id)
             write_json(book_path(output_root, book_id), book)
 
@@ -364,19 +428,44 @@ def run_live(
         while True:
             if critique is None:
                 critique_prompt = build_critique_prompt(packet, draft_verses)
-                result = client.complete(
-                    model=config.critique_model,
-                    prompt=critique_prompt,
-                    max_tokens=packet["critique_output_token_ceiling"],
-                    reasoning_ceiling=packet["critique_reasoning_ceiling"],
-                    input_tokens=count_tokens(critique_prompt),
-                    stage="critique",
-                    pericope_id=pericope_id,
+                saved = load_failed_response(
+                    output_root, book_id, pericope_id, "critique"
                 )
-                payload = _accept_completion(result, client)
-                critique = validate_critique_output(
-                    payload, pericope_id, source_verses
-                )
+                critique = None
+                if saved:
+                    try:
+                        payload = _accept_completion(_SavedResult(saved))
+                        critique = validate_critique_output(
+                            payload, pericope_id, source_verses
+                        )
+                    except OutputError:
+                        critique = None
+                if critique is None:
+                    result = client.complete(
+                        model=config.critique_model,
+                        prompt=critique_prompt,
+                        max_tokens=packet["critique_max_tokens"],
+                        reasoning_ceiling=packet["critique_reasoning_ceiling"],
+                        input_tokens=count_tokens(critique_prompt),
+                        stage="critique",
+                        pericope_id=pericope_id,
+                    )
+                    try:
+                        payload = _accept_completion(result)
+                        critique = validate_critique_output(
+                            payload, pericope_id, source_verses
+                        )
+                    except OutputError as exc:
+                        save_failed_response(
+                            output_root,
+                            book_id,
+                            pericope_id,
+                            "critique",
+                            result,
+                            str(exc),
+                            key,
+                        )
+                        raise
                 write_json(
                     state_file,
                     {
@@ -395,16 +484,28 @@ def run_live(
             result = client.complete(
                 model=config.draft_model,
                 prompt=revision_prompt,
-                max_tokens=packet["draft_output_token_ceiling"],
+                max_tokens=packet["draft_max_tokens"],
                 reasoning_ceiling=packet["draft_reasoning_ceiling"],
                 input_tokens=count_tokens(revision_prompt),
                 stage="revision",
                 pericope_id=pericope_id,
             )
-            payload = _accept_completion(result, client)
-            draft_verses = validate_draft_output(
-                payload, pericope_id, source_verses, glossary
-            )
+            try:
+                payload = _accept_completion(result)
+                draft_verses = validate_draft_output(
+                    payload, pericope_id, source_verses, glossary
+                )
+            except OutputError as exc:
+                save_failed_response(
+                    output_root,
+                    book_id,
+                    pericope_id,
+                    "revision",
+                    result,
+                    str(exc),
+                    key,
+                )
+                raise
             usage = dict(result.usage)
             cost = prices[config.draft_model].actual_usd(
                 usage["input_tokens"],
@@ -418,6 +519,12 @@ def run_live(
                 prompt_hash=revision_hash,
                 usage=usage,
                 cost_usd=cost,
+            )
+            provenance["rationale_by_ref"] = {
+                item["ref"]: item["rationale"] for item in draft_verses
+            }
+            provenance["glossary_warnings"] = glossary_warnings(
+                draft_verses, source_verses, glossary
             )
             apply_draft(book, source_verses, draft_verses, provenance, pericope_id)
             write_json(book_path(output_root, book_id), book)

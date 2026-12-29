@@ -17,14 +17,25 @@ KEY_ENV = "PPQ_API_KEY"
 ALLOWED_LIVE_HOSTS = {"api.ppq.ai"}
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
-# Visible JSON ceilings stay above the M3 dry-run floors. Reasoning tokens are
-# billed as output and are counted on top of max_tokens because the provider
-# does not document that max_tokens caps reasoning.
-DRAFT_OUTPUT_PER_VERSE = 200
-CRITIQUE_OUTPUT_PER_VERSE = 160
+# ppq.ai bills reasoning tokens as output, but its public docs do not say
+# whether max_tokens includes those tokens. The request therefore sends
+# max_tokens = visible JSON allowance + reasoning allowance. Worst-case cost
+# uses that same sent max_tokens value.
+DRAFT_VISIBLE_PER_VERSE = 400
+CRITIQUE_VISIBLE_PER_VERSE = 320
+DRAFT_VISIBLE_FLOOR = 2048
+CRITIQUE_VISIBLE_FLOOR = 2048
 DRAFT_REASONING_CEILING = 8192
 CRITIQUE_REASONING_CEILING = 4096
 MAX_REVISION_LOOPS = 2
+
+
+def visible_token_ceiling(verse_count: int, per_verse: int, floor: int) -> int:
+    return max(floor, verse_count * per_verse)
+
+
+def request_max_tokens(visible: int, reasoning: int) -> int:
+    return visible + reasoning
 
 
 @dataclass(frozen=True)

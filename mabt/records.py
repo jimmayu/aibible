@@ -25,6 +25,10 @@ def ledger_path(root: Path) -> Path:
     return root / "data" / "runs" / "spend-ledger.json"
 
 
+def failed_response_path(root: Path, book_id: str, pericope_id: str, stage: str) -> Path:
+    return root / "data" / "runs" / book_id / pericope_id / f"failed-{stage}.json"
+
+
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 

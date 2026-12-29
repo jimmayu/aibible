@@ -1012,9 +1012,12 @@ Changes from sections 8 and 9 that this pilot needs:
 - Dry-run stays the default. A live call needs `--allow-paid`.
 - A persisted hard spend cap defaults to $10. Before every request the
   runner adds the worst-case cost of that call to spend already recorded.
-  Worst-case output includes `max_tokens` plus a reasoning-token ceiling,
-  because reasoning tokens bill as output. A retry is refused if it would
-  cross the cap. A missing model price refuses the run.
+  ppq.ai bills reasoning tokens as output, and its public docs do not say
+  whether `max_tokens` includes those tokens. The runner therefore sends
+  `max_tokens` equal to a visible JSON allowance plus a reasoning allowance,
+  and worst-case cost uses that same sent value. A retry is refused if it
+  would cross the cap. A missing model price refuses the run. HTTP 5xx keeps
+  the worst-case reservation because the charge is uncertain.
 - `anthropic/claude-opus-5.6` does not list `temperature` or `seed` among
   supported parameters, so those fields are sent only when the model list
   says the model accepts them.
@@ -1022,9 +1025,14 @@ Changes from sections 8 and 9 that this pilot needs:
   so the recovered drafts remain readable.
 - Public-domain comparison files are not in the repository yet. The runner
   applies the same copyright marker screen used by crowd critiques, plus
-  schema, verse coverage, italics, and glossary checks. A human still reads
-  the draft. The local-only checker against a reviewer's own modern Bibles
-  stays outside the repository.
+  schema, verse coverage, and italics checks. A glossary miss is a warning
+  recorded on the draft, not a hard rejection after a paid call, because
+  legitimate renderings can inflect or use a documented alternative such as
+  "guarantee" for *arrabon*. The critique and the human reviewer still see
+  the warning. A human still reads the draft. The local-only checker against
+  a reviewer's own modern Bibles stays outside the repository. Failed model
+  text is saved under uncommitted `data/runs/` so it can be inspected and
+  re-validated without paying again.
 
 The runner writes `draft` after a valid draft or revision, then
 `ai_critiqued` after a valid critique. It never writes `human_reviewed` or
