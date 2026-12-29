@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p07",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 15081,
+    "output_tokens": 361,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07125892,
+  "verses": [
+    {
+      "ref": "Ephesians 3:14",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:15",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek phrase ἐν οὐρανοῖς is anarthrous; 'the' before 'heavens' is supplied for English idiom and could be italicized or omitted ('in heaven' or 'in *the* heavens').",
+          "proposed_rendering": "from whom every family^a in *the* heavens and on earth is named,"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 3:16",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:17",
+      "findings": [
+        {
+          "category": "footnote",
+          "severity": "note",
+          "explanation": "As noted in the rationale, the infinitive κατοικῆσαι (with accusative subject τὸν χριστὸν) can be construed either as epexegetical/result ('so that Christ may dwell') or as parallel to κραταιωθῆναι depending on δῴη ('that Christ may dwell'). Adding a footnote for the alternative syntactic reading would align well with the spec's guidance on ambiguities.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 3:18",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:19",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:20",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 3:21",
+      "findings": []
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p05",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 15847,
+    "output_tokens": 232,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07176953999999999,
+  "verses": [
+    {
+      "ref": "Ephesians 2:11",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:13",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:14",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:15",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:16",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:17",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:18",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:19",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:20",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:21",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 2:22",
+      "findings": []
+    }
+  ]
+}

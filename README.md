@@ -29,8 +29,7 @@ The translation is incomplete. No book is approved.
 
 | Book | Status |
 | --- | --- |
-| Ephesians 1-2 | Unreviewed draft migrated from legacy verified JSON. |
-| Ephesians 3-6 | Unreviewed draft recovered from earlier rendered HTML. |
+| Ephesians | Unreviewed AI draft. All 155 verses have been AI-critiqued and await human review. Not approved. |
 | Daniel | Unreviewed draft recovered from earlier rendered HTML. The recovered numbering is mixed. Daniel will be retranslated. |
 | Matthew 1 | Unreviewed draft migrated from legacy verified JSON. |
 | Matthew 2-28 | Not yet translated. The site shows a notice. Placeholder Greek is not published. |

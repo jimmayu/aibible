@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p02",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 13042,
+    "output_tokens": 738,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.07060904,
+  "verses": [
+    {
+      "ref": "Ephesians 1:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:4",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:5",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:7",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek τῶν παραπτωμάτων uses the definite article, which frequently functions as a possessive in Greek idiom, though italicizing \"our\" (replacing the literal \"the\") is an acceptable way to mark the shift.",
+          "proposed_rendering": "in whom we have redemption^a through His blood, the forgiveness of *our* trespasses, according to the riches of His grace,"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 1:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:9",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:10",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The indefinite article \"an\" before οἰκονομίαν is supplied for English grammar, whereas in 1:4, 1:6, 1:11, 1:12, and 1:14 supplied articles for anarthrous prepositional objects are italicized. However, standard practice with italicized words usually exempts English articles unless needed for special emphasis, so consider harmonizing article italicization across the pericope.",
+          "proposed_rendering": null
+        },
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In τὰ ἐπὶ τοῖς οὐρανοῖς καὶ τὰ ἐπὶ τῆς γῆς, the word \"things\" is supplied twice to render the substantive neuter plural articles τὰ and τὰ. Under a strict application of the supplied-words rule, \"things\" could be italicized, though substantive articles often include the nominal idea in English.",
+          "proposed_rendering": "for an administration^a of the fullness of the times, to sum up^b all things in Christ, the *things* in the heavens^c and the *things* on the earth,"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 1:11",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The words \"as His possession\" in the mandatory glossary rendering \"claimed as His possession\" are part of the lexical expansion of the passive verb ἐκληρώθημεν, so leaving them unitalicized is appropriate, though \"His\" has no separate pronoun in Greek.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 1:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:13",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 1:14",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In Greek, τῆς δόξης has the definite article (unlike 1:6 and 1:12), while ἔπαινον is anarthrous. The draft italicizes \"the\" before \"praise\" (εἰς ἔπαινον), which matches the anarthrous Greek noun.",
+          "proposed_rendering": null
+        }
+      ]
+    }
+  ]
+}

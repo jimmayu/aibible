@@ -16,7 +16,7 @@ from pathlib import Path
 
 SCHEMA_VERSION = "1.0.0"
 REVIEW_STATUSES = {"draft", "ai_critiqued", "human_reviewed", "approved"}
-CATALOG_STATUSES = {"not_started", "draft", "partial_draft"}
+CATALOG_STATUSES = {"not_started", "draft", "partial_draft", "ai_critiqued"}
 BOOK_REQUIRED = (
     "schema_version",
     "book_id",

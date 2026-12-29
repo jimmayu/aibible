@@ -37,8 +37,8 @@ Deferred:
 
 - Daniel will be retranslated on the new pipeline. The recovered HTML draft
   uses mixed chapter numbering and is kept only as an unreviewed archive.
-- Ephesians 3-6 and Matthew 1 remain unreviewed drafts until the new pipeline
-  and human review records exist.
+- Ephesians is now an unreviewed AI draft. All 155 verses are `ai_critiqued`
+  and await human review. Matthew 1 remains an unreviewed recovered draft.
 - A review-record checker for published (`approved`) verses is in place at the
   schema level. Full pipeline enforcement belongs to Phase 3.
 - Expanding the mandatory glossary remains a later documentation task.
@@ -71,7 +71,7 @@ The unit of work is one pericope.
 
 ## Phase 4: Books
 
-- Re-run Ephesians as the pilot on the new pipeline, including chapters 3-6
+- Finish human review of the AI-critiqued Ephesians pilot, including chapters 3-6
 - Retranslate Daniel
 - Finish Matthew from chapter 2 onward
 - Then translate the next books one at a time, with human review on each

@@ -43,7 +43,7 @@ Every run prints token and cost estimates before spending.
 | UXLC Hebrew | `data/source/source-texts/tanach/Books/*.xml`. UXLC 2.4 (27.5), Oct 2025. Verses contain `<w>` words with vowels and cantillation. Ketiv/qere pairs use `<k>` and `<q>`. UXLC has no morphology. |
 | Torah `*.DH.xml` | Documentary Hypothesis markup. Out of scope for translation ingest. |
 | Robinson-Pierpont Greek | Submodule pinned at `27a45ff1b7be6c17ccbfeac414f3f55732ae8e28` (RP 2018). Prefer accented `csv-unicode/ccat/no-variants/` for the running text, `csv-unicode/strongs/with-parsing/` for Strong's numbers and parsing, and `csv-unicode/ccat/with-variants/` only as a public-domain apparatus aid. |
-| Canonical drafts | `data/bible/ephesians.json` (155 verses, all `draft`), `daniel.json` (361 recovered verses, mixed numbering), `matthew.json` (chapter 1 only). |
+| Canonical drafts | `data/bible/ephesians.json` (155 verses, all `ai_critiqued`, awaiting human review), `daniel.json` (361 recovered verses, mixed numbering), `matthew.json` (chapter 1 only). |
 | Spec glossary | Short mandatory list in the spec. Phase 3 needs a machine-readable copy. |
 | Benchmarks | [../tests/BENCHMARK.md](../tests/BENCHMARK.md) is still a draft checklist. |
 | Local model hint | `.env.example` already names `LM_STUDIO_URL` and `LM_STUDIO_MODEL`. |

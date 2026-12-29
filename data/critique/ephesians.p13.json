@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p13",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 14588,
+    "output_tokens": 300,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.06789136,
+  "verses": [
+    {
+      "ref": "Ephesians 6:1",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:2",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:4",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:5",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek article τοῖς (3588) before κυρίοις (2962) functions idiomatically as an unemphatic possessive pronoun ('your'). While italicizing 'your' follows traditional practice when no genitive pronoun is present, it translates τοῖς directly and does not strictly need to be marked as supplied.",
+          "proposed_rendering": "Bondservants,^a obey your masters according to *the* flesh,^b with fear and trembling, in singleness^c of your heart, as to Christ;"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 6:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:7",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:9",
+      "findings": []
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p11",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 13367,
+    "output_tokens": 366,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.06413134,
+  "verses": [
+    {
+      "ref": "Ephesians 5:15",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:16",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:17",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:18",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 5:19",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The prepositions 'in' and 'to' before 'psalms' (ψαλμοῖς) and 'one another' (ἑαυτοῖς) both render the Greek dative case rather than separate prepositions; italicizing 'in' as supplied is slightly over-literal, since case inflection is part of the source syntax, though the rationale explains the choice clearly.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 5:20",
+      "findings": [
+        {
+          "category": "fidelity",
+          "severity": "note",
+          "explanation": "In τῷ θεῷ καὶ πατρί, the Greek has the article τῷ rather than a possessive pronoun. Rendering it 'to God the Father' or 'to God, even *the* Father' (as noted in footnote b) would avoid supplying the pronoun '*our*' while keeping the single-referent force of the shared article.",
+          "proposed_rendering": "giving thanks always for all *things* in *the* name of our Lord Jesus Christ to God *the* Father,"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 5:21",
+      "findings": []
+    }
+  ]
+}

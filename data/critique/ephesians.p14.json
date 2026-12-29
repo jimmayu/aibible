@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p14",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 0,
+  "token_usage": {
+    "input_tokens": 12814,
+    "output_tokens": 618,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.06711488,
+  "verses": [
+    {
+      "ref": "Ephesians 6:10",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:11",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:13",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The Greek neuter plural adjective ἅπαντα (537) has no accompanying noun in the source tokens; if the noun 'things' is supplied in English rather than rendering simply 'all', consider whether 'things' should be italicized or if 'all' is preferable.",
+          "proposed_rendering": "having accomplished all, to stand."
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 6:14",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:15",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:16",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In τοῦ πονηροῦ (3588, 4190), 'one' renders the substantival masculine singular article and adjective; if treated as a supplied English noun parallel to *forces* and *places* in v. 12, consider italicizing *one*.",
+          "proposed_rendering": "the evil *one*"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 6:17",
+      "findings": [
+        {
+          "category": "fidelity",
+          "severity": "note",
+          "explanation": "The source text has the aorist middle/passive infinitive δέξασθαι (1209), continuing the construction from Στῆτε (v. 14) or functioning as an imperatival infinitive. The footnote accurately documents this, though starting a new sentence with capitalized 'And' slightly obscures the syntactical continuity with vv. 14-18.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 6:18",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In εἰς αὐτὸ τοῦτο (1519, 846, 3778), the noun 'purpose' is supplied in English for the neuter pronouns αὐτὸ τοῦτο (as noted in footnote b, 'Literally \"unto this very thing\"'). Under the spec's strict italics rule for supplied words, 'purpose' (or 'thing') should be italicized, or rendered without a supplied noun.",
+          "proposed_rendering": "and being watchful unto this very *thing*"
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 6:19",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:20",
+      "findings": []
+    }
+  ]
+}

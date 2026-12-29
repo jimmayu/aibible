@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p15",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 9259,
+    "output_tokens": 96,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.04109858,
+  "verses": [
+    {
+      "ref": "Ephesians 6:21",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:22",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:23",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 6:24",
+      "findings": []
+    }
+  ]
+}

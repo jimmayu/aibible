@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "pericope_id": "ephesians.p08",
+  "provider": "ppq.ai",
+  "model": "google/gemini-4-argon",
+  "prompt_version": "critique@d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "prompt_hash": "d9209008281a0b949141a46379d783bbae22e8d3ae7ec383fd36be1bd10a0838",
+  "same_model": false,
+  "needs_revision": false,
+  "revision_loops": 1,
+  "token_usage": {
+    "input_tokens": 17709,
+    "output_tokens": 639,
+    "reasoning_tokens": 0,
+    "reported": true
+  },
+  "cost_usd": 0.08821488,
+  "verses": [
+    {
+      "ref": "Ephesians 4:1",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:2",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:3",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:4",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:5",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:6",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:7",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:8",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:9",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:10",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:11",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:12",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:13",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "The indefinite article 'a' before 'mature man' translates the anarthrous Greek phrase ἄνδρα τέλειον. While English grammar requires the indefinite article here, elsewhere in the draft supplied articles for anarthrous nouns are italicized.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 4:14",
+      "findings": []
+    },
+    {
+      "ref": "Ephesians 4:15",
+      "findings": [
+        {
+          "category": "italics",
+          "severity": "note",
+          "explanation": "In the phrase τὰ πάντα ('in all things'), the preposition 'in' and the noun 'things' are supplied in English to render the Greek adverbial accusative of respect without separate prepositional or nominal tokens in the Greek text.",
+          "proposed_rendering": null
+        }
+      ]
+    },
+    {
+      "ref": "Ephesians 4:16",
+      "findings": []
+    }
+  ]
+}

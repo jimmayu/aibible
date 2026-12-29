@@ -255,7 +255,22 @@ class PipelineM4Tests(unittest.TestCase):
         self.temp = Path(tempfile.mkdtemp())
         bible = self.temp / "data" / "bible"
         bible.mkdir(parents=True)
-        shutil.copy(ROOT / "data" / "bible" / "ephesians.json", bible / "ephesians.json")
+        book = json.loads((ROOT / "data" / "bible" / "ephesians.json").read_text())
+        for verse in book["verses"]:
+            verse["review"] = {
+                "status": "draft",
+                "reviewer": None,
+                "approval_date": None,
+            }
+            verse["provenance"] = {
+                "model": "unknown",
+                "prompt_version": "unknown",
+                "date": None,
+                "notes": "Test fixture reset. Original pipeline result is not used here.",
+            }
+        (bible / "ephesians.json").write_text(
+            json.dumps(book, indent=2) + "\n", encoding="utf-8"
+        )
         self.price_file = self.temp / "prices.json"
         self.price_file.write_text(json.dumps(PRICE_CATALOG), encoding="utf-8")
 
