@@ -159,8 +159,8 @@ class CrowdFlowTests(unittest.TestCase):
             "Ephesians 1:12": "that we should be to the praise of his glory",
         }
         close = {
-            "Ephesians 1:4": "just as He chose us in Him before the foundation of the world",
-            "Ephesians 1:5": "having predestined us to adoption as sons through Jesus Christ",
+            "Ephesians 1:4": "Just as he chose us in him before the foundation of the world.",
+            "Ephesians 1:5": "Having predestined us for adoption as sons through Jesus Christ.",
         }
         for login, items in plan.items():
             for verse_ref, model in items:
@@ -516,14 +516,12 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertFalse(crowd_issue.bot_opened_crowd_issue(issues[2]))
 
     def test_live_store_loads_and_keeps_the_accepted_critique(self):
-        live = json.loads((FIXTURES / "live_store_1_0_0.json").read_text(encoding="utf-8"))
-        critique = live["pericopes"]["ephesians.p01"]["accepted"][0]
-        live_key = crowd.dedup_key(critique, "jimmayu")
-        critique["dedup_key"] = live_key
-        live["pericopes"]["ephesians.p01"]["dedup_keys"] = [live_key]
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "store.json"
-            path.write_text(json.dumps(live, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            path.write_text(
+                (FIXTURES / "live_store_1_0_0.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
             store = crowd.load_store(path)
         self.assertEqual(store["schema_version"], "1.1.0")
         self.assertEqual(store["next_lease"], 2)
@@ -532,7 +530,10 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(accepted[0]["verse_ref"], "Ephesians 1:1")
         self.assertEqual(accepted[0]["submitter"], "jimmayu")
         self.assertEqual(accepted[0]["lease_id"], "LSE-000001")
-        self.assertEqual(accepted[0]["dedup_key"], live_key)
+        self.assertEqual(
+            accepted[0]["dedup_key"],
+            crowd.dedup_key(accepted[0], "jimmayu"),
+        )
         self.assertIn("even *the* faithful in Christ Jesus", accepted[0]["proposed_rendering"])
         self.assertTrue(accepted[0]["trusted"])
         self.assertEqual(store["leases"][0]["status"], "fulfilled")
@@ -574,6 +575,272 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(writes["count"], 2)
         self.assertTrue(posted.called)
+
+    def _p01_critique(self, submitter, model, rendering, explanation, category="fidelity"):
+        return {
+            "submitter": submitter,
+            "agent": {"model": model},
+            "issue_category": category,
+            "explanation": explanation,
+            "proposed_rendering": rendering,
+            "dedup_key": submitter + model,
+            "verse_ref": "Ephesians 1:1",
+            "lease_id": "LSE-000001",
+        }
+
+    def test_ephesians_1_1_conflicting_edits_are_not_consensus(self):
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        critiques = [
+            self._p01_critique(
+                "a",
+                "model-a",
+                draft.replace("faithful", "unfaithful"),
+                "The greeting should not call the recipients faithful in this draft.",
+            ),
+            self._p01_critique(
+                "b",
+                "model-b",
+                draft.replace("Jesus Christ", "Satan", 1),
+                "The opening Christ title is the wrong name in this draft line.",
+            ),
+            self._p01_critique(
+                "c",
+                "model-c",
+                draft,
+                "No change needed. The draft already follows the Greek of this verse.",
+                category="other",
+            ),
+        ]
+        scored = consensus.score_verse(
+            "Ephesians 1:1", critiques, {}, self.config, draft
+        )
+        self.assertLess(scored["score"], 0.7)
+        self.assertLess(scored["agreed_submitters"], 3)
+        self.assertFalse(scored["majority_endorses_draft"] and scored["score"] >= 0.7)
+        reversed_score = consensus.score_verse(
+            "Ephesians 1:1", list(reversed(critiques)), {}, self.config, draft
+        )
+        self.assertEqual(scored["score"], reversed_score["score"])
+        self.assertEqual(scored["majority_rendering"], reversed_score["majority_rendering"])
+        self.assertEqual(scored["agreed_submitters"], reversed_score["agreed_submitters"])
+
+    def test_ephesians_1_1_unanimous_one_word_fix_is_consensus_for_the_fix(self):
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        fix = draft.replace("faithful", "believing")
+        critiques = [
+            self._p01_critique(
+                login,
+                model,
+                fix,
+                "The Greek word pistos is better rendered believing in this greeting.",
+            )
+            for login, model in (("a", "model-a"), ("b", "model-b"), ("c", "model-c"))
+        ]
+        scored = consensus.score_verse(
+            "Ephesians 1:1", critiques, {}, self.config, draft
+        )
+        self.assertEqual(scored["score"], 1.0)
+        self.assertEqual(scored["agreed_submitters"], 3)
+        self.assertFalse(scored["majority_endorses_draft"])
+        self.assertIn("believing", scored["majority_rendering"])
+        self.assertNotEqual(
+            consensus.normalize_rendering(scored["majority_rendering"]),
+            consensus.normalize_rendering(draft),
+        )
+        store = crowd.empty_store()
+        store["pericopes"]["ephesians.p01"] = {
+            "accepted": critiques,
+            "dedup_keys": [],
+            "queue_state": "open_for_crowd",
+        }
+        passage = consensus.score_pericope(
+            "ephesians.p01", store["pericopes"]["ephesians.p01"], store, self.config
+        )
+        verse = passage["verses"][0]
+        self.assertIn("believing", verse["majority_rendering"])
+        self.assertEqual(len(verse["findings"]), 3)
+
+    def test_same_spot_conflicting_edits_do_not_agree(self):
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        left = self._p01_critique(
+            "a",
+            "model-a",
+            draft.replace("faithful", "unfaithful"),
+            "Replace faithful with unfaithful in this greeting line.",
+        )
+        right = self._p01_critique(
+            "b",
+            "model-b",
+            draft.replace("faithful", "believing"),
+            "Replace faithful with believing in this greeting line.",
+        )
+        self.assertFalse(consensus.findings_agree(left, right, draft, self.config))
+
+    def test_no_change_phrase_with_different_rendering_does_not_endorse_draft(self):
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        critique = self._p01_critique(
+            "a",
+            "model-a",
+            draft.replace("faithful", "believing"),
+            "No change needed, though believing is the clearer English word here.",
+            category="other",
+        )
+        self.assertFalse(consensus.endorses_draft(critique, draft, self.config))
+        same = self._p01_critique(
+            "b",
+            "model-b",
+            draft.replace("*an*", "an").replace("^a", "").replace("^b", ""),
+            "No change needed. Italics and footnote markers are not wording changes.",
+            category="other",
+        )
+        self.assertTrue(consensus.endorses_draft(same, draft, self.config))
+
+    def test_human_decision_does_not_reward_a_different_key_word(self):
+        store = crowd.empty_store()
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        store["pericopes"]["ephesians.p01"] = {
+            "accepted": [
+                self._p01_critique(
+                    "a1",
+                    "model-a",
+                    draft.replace("faithful", "believing"),
+                    "The Greek word pistos is better rendered believing in this greeting.",
+                )
+            ],
+            "dedup_keys": [],
+            "queue_state": "open_for_crowd",
+        }
+        result = consensus.record_human_decision(
+            store, "Ephesians 1:1", draft, self.config
+        )
+        self.assertFalse(result["updated"][0]["agreed"])
+        self.assertLess(store["reputation"]["a1"]["score"], 0.5)
+
+    def test_trusted_account_disagreement_abstains_and_keeps_findings_visible(self):
+        draft = consensus.draft_text_for("Ephesians 1:1")
+        critiques = [
+            self._p01_critique(
+                "jimmayu",
+                "model-a",
+                draft.replace("faithful", "believing"),
+                "The Greek word pistos is better rendered believing in this greeting.",
+            ),
+            self._p01_critique(
+                "jimmayu",
+                "model-b",
+                draft,
+                "No change needed. The draft already follows the Greek of this verse.",
+                category="other",
+            ),
+            self._p01_critique(
+                "ann",
+                "model-c",
+                draft.replace("faithful", "believing"),
+                "The Greek word pistos is better rendered believing in this greeting.",
+            ),
+        ]
+        scored = consensus.score_verse(
+            "Ephesians 1:1", critiques, {}, self.config, draft
+        )
+        self.assertEqual(scored["independent_votes"], 1)
+        self.assertEqual(len(scored["findings"]), 3)
+        self.assertTrue(
+            any(item["account_abstained"] for item in scored["findings"] if item["submitter"] == "jimmayu")
+        )
+
+    def test_model_diversity_is_required_among_agreeing_accounts(self):
+        store = crowd.empty_store()
+        rendering = {
+            3: "blessed be the God and Father of our Lord Jesus Christ",
+            4: "just as he chose us in him before the foundation of the world",
+            5: "having predestined us for adoption as sons through Jesus Christ",
+            6: "to the praise of the glory of his grace which he freely gave",
+            7: "in him we have redemption through his blood the forgiveness",
+            8: "which he made to abound toward us in all wisdom and prudence",
+            9: "having made known to us the mystery of his will",
+            10: "for an administration of the fullness of the times",
+            11: "in him we also were made a heritage having been predestined",
+            12: "that we should be to the praise of his glory",
+        }
+        assignments = {
+            "a1": [3, 4, 5],
+            "a2": [4, 6, 7],
+            "a3": [5, 8, 9],
+            "a4": [10, 11, 12],
+        }
+        explanation = "The Greek syntax supports this rendering of the verse."
+        for login, verses in assignments.items():
+            for verse in verses:
+                self.submit(
+                    store,
+                    login,
+                    f"Ephesians 1:{verse}",
+                    rendering[verse],
+                    "same-model",
+                    explanation,
+                )
+        self.submit(
+            store,
+            "loner",
+            "Ephesians 1:13",
+            "that we who first hoped in Christ should be to the praise",
+            "other-model",
+            explanation,
+        )
+        scored = consensus.score_pericope(
+            "ephesians.p02", store["pericopes"]["ephesians.p02"], store, self.config
+        )
+        self.assertGreaterEqual(scored["distinct_models"], 2)
+        self.assertEqual(scored["agreeing_models"], ["same-model"])
+        self.assertFalse(scored["ready"])
+
+    def test_workflows_queue_pending_runs_instead_of_replacing_them(self):
+        for name in ("crowd-critique.yml", "crowd-scheduler.yml"):
+            text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            self.assertIn("queue: max", text)
+            self.assertIn("cancel-in-progress: false", text)
+
+    def test_simultaneous_comments_are_reconciled_exactly_once(self):
+        store = crowd.empty_store()
+        issue = {
+            "number": 9,
+            "labels": [
+                {"name": "needs-crowd-critique"},
+                {"name": "pericope:ephesians.p02"},
+            ],
+        }
+        comments = []
+        for index, login in enumerate(("ann", "ben", "cam"), start=1):
+            comments.append(
+                {
+                    "id": 100 + index,
+                    "body": fenced(lease_payload(f"model-{index}", request_id=f"req-{index}")),
+                    "user": {"login": login, "id": 1000 + index, "type": "User"},
+                }
+            )
+        first = crowd_action.plan_from_event(
+            {"issue": issue, "comment": comments[0]}, store
+        )
+        self.assertEqual(first["action"], "lease")
+        self.assertEqual(len(store["leases"]), 1)
+        issue["comments_data"] = comments
+        plans = scheduler_workflow.reconcile_unprocessed_comments(
+            "jimmayu/aibible", "token", store, [issue]
+        )
+        self.assertEqual(len(store["leases"]), 3)
+        self.assertEqual(sorted(store["processed_comments"]), [101, 102, 103])
+        again = scheduler_workflow.reconcile_unprocessed_comments(
+            "jimmayu/aibible", "token", store, [issue]
+        )
+        self.assertEqual(again, [])
+        self.assertEqual(len(store["leases"]), 3)
+        self.assertEqual(len(plans), 2)
+
+    def test_gitleaks_exception_is_limited_to_the_live_store_fixture(self):
+        text = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
+        self.assertIn("useDefault = true", text)
+        self.assertIn("tests/fixtures/crowd/live_store_1_0_0", text)
+        self.assertNotIn("paths = ['''.*''']", text)
 
 
 if __name__ == "__main__":

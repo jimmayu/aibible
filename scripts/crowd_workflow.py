@@ -181,7 +181,9 @@ def main(argv: list[str] | None = None) -> int:
             read_store(repo, token, store_path)
             store = load_store(store_path)
             plan = plan_from_event(event, store)
-            if plan.get("action") not in {"lease", "critique"}:
+            if plan.get("action") not in {"lease", "critique", "reject"}:
+                break
+            if plan.get("action") == "reject" and plan.get("comment_id") is None:
                 break
             save_store(store_path, store)
             try:

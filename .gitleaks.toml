@@ -1,0 +1,10 @@
+title = "MABT"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SHA-256 dedup keys in the live crowd-store fixture are not credentials."
+paths = ['''(^|/)tests/fixtures/crowd/live_store_1_0_0\.json$''']
+regexTarget = "match"
+regexes = ['''[0-9a-f]{64}''']

@@ -3,13 +3,16 @@
 
 This module uses only accepted critique records and later human decisions.
 It never calls a model and never sets review status to approved.
+Agreement is based on the edits each critique makes to the current draft.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -17,46 +20,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config  # noqa: E402
 from validate_crowd_critique import load_store, save_store  # noqa: E402
 
+FOOTNOTE_RE = re.compile(r"\^[A-Za-z0-9]+")
+
 
 def normalize_rendering(text: str) -> str:
-    cleaned = (text or "").lower().replace("*", " ")
+    cleaned = FOOTNOTE_RE.sub(" ", text or "")
+    cleaned = cleaned.lower().replace("*", " ")
     cleaned = "".join(ch if ch.isalnum() or ch.isspace() else " " for ch in cleaned)
     return " ".join(cleaned.split())
 
 
+def token_list(text: str) -> list[str]:
+    return [token for token in normalize_rendering(text).split() if token]
+
+
 def token_set(text: str) -> set[str]:
-    return {token for token in normalize_rendering(text).split() if token}
-
-
-def endorses_draft(critique: dict, draft_text: str, config: dict) -> bool:
-    explanation = (critique.get("explanation") or "").lower()
-    if "no change" in explanation and critique.get("issue_category") == "other":
-        return True
-    if not draft_text:
-        return False
-    return overlap(critique.get("proposed_rendering") or "", draft_text) >= config[
-        "draft_overlap_min"
-    ]
-
-
-def findings_agree(left: dict, right: dict, draft_text: str, config: dict) -> bool:
-    if endorses_draft(left, draft_text, config) and endorses_draft(right, draft_text, config):
-        return True
-    if left.get("issue_category") != right.get("issue_category"):
-        return False
-    return overlap(
-        left.get("proposed_rendering") or "",
-        right.get("proposed_rendering") or "",
-    ) >= config["finding_overlap_min"]
-
-
-def collapse_submitter_votes(critiques: list[dict]) -> list[dict]:
-    """One account contributes one vote per verse, however many models it used."""
-    chosen = {}
-    for critique in critiques:
-        login = critique.get("submitter") or ""
-        chosen.setdefault(login, critique)
-    return list(chosen.values())
+    return set(token_list(text))
 
 
 def overlap(left: str, right: str) -> float:
@@ -65,6 +44,90 @@ def overlap(left: str, right: str) -> float:
     if not a or not b:
         return 0.0
     return len(a & b) / len(a | b)
+
+
+def edit_signature(rendering: str, draft_text: str) -> tuple:
+    """Return the draft-relative edits in a proposed rendering."""
+    draft_tokens = token_list(draft_text)
+    proposed_tokens = token_list(rendering)
+    matcher = SequenceMatcher(a=draft_tokens, b=proposed_tokens, autojunk=False)
+    edits = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        edits.append((tag, tuple(draft_tokens[i1:i2]), tuple(proposed_tokens[j1:j2])))
+    return tuple(edits)
+
+
+def endorses_draft(critique: dict, draft_text: str, config: dict | None = None) -> bool:
+    """A finding endorses the draft only when its rendering matches the draft."""
+    del config
+    if not draft_text:
+        return False
+    return normalize_rendering(critique.get("proposed_rendering") or "") == normalize_rendering(
+        draft_text
+    )
+
+
+def findings_agree(left: dict, right: dict, draft_text: str, config: dict | None = None) -> bool:
+    del config
+    if not draft_text:
+        return normalize_rendering(left.get("proposed_rendering") or "") == normalize_rendering(
+            right.get("proposed_rendering") or ""
+        )
+    return edit_signature(left.get("proposed_rendering") or "", draft_text) == edit_signature(
+        right.get("proposed_rendering") or "", draft_text
+    )
+
+
+def _critique_sort_key(critique: dict) -> tuple:
+    return (
+        critique.get("submitter") or "",
+        critique.get("accepted_at") or "",
+        critique.get("lease_id") or "",
+        ((critique.get("agent") or {}).get("model") or "").lower(),
+        critique.get("proposed_rendering") or "",
+    )
+
+
+def collapse_submitter_votes(
+    critiques: list[dict], draft_text: str = ""
+) -> tuple[list[dict], list[dict]]:
+    """One account contributes one vote per verse.
+
+    If that account's models disagree on the verse, the account abstains.
+    Every finding stays visible in the returned record list.
+    """
+    by_login: dict[str, list[dict]] = {}
+    for critique in critiques:
+        by_login.setdefault(critique.get("submitter") or "", []).append(critique)
+    votes = []
+    visible = []
+    for login in sorted(by_login):
+        group = sorted(by_login[login], key=_critique_sort_key)
+        signatures = {
+            edit_signature(item.get("proposed_rendering") or "", draft_text) for item in group
+        }
+        agreed = len(signatures) == 1
+        representative = dict(group[0])
+        representative["account_abstained"] = not agreed
+        representative["account_finding_count"] = len(group)
+        if agreed:
+            votes.append(representative)
+        for item in group:
+            record = {
+                "submitter": item.get("submitter") or "",
+                "model": ((item.get("agent") or {}).get("model") or ""),
+                "issue_category": item.get("issue_category"),
+                "proposed_rendering": item.get("proposed_rendering") or "",
+                "explanation": item.get("explanation") or "",
+                "endorses_draft": endorses_draft(item, draft_text),
+                "edit": [list(part) for part in edit_signature(item.get("proposed_rendering") or "", draft_text)],
+                "counted_vote": agreed,
+                "account_abstained": not agreed,
+            }
+            visible.append(record)
+    return votes, visible
 
 
 def reputation_for(store: dict, login: str, config: dict) -> float:
@@ -107,37 +170,41 @@ def score_verse(
     config: dict,
     draft_text: str = "",
 ) -> dict:
-    votes = collapse_submitter_votes(critiques)
-    clusters: list[list[dict]] = []
+    votes, findings = collapse_submitter_votes(critiques, draft_text)
+    clusters: dict[tuple, list[dict]] = {}
     for vote in votes:
-        placed = False
-        for cluster in clusters:
-            if findings_agree(vote, cluster[0], draft_text, config):
-                cluster.append(vote)
-                placed = True
-                break
-        if not placed:
-            clusters.append([vote])
-    majority = max(clusters, key=len) if clusters else []
-    majority_rendering = majority[0]["proposed_rendering"] if majority else ""
-    if majority and endorses_draft(majority[0], draft_text, config) and draft_text:
+        signature = edit_signature(vote.get("proposed_rendering") or "", draft_text)
+        clusters.setdefault(signature, []).append(vote)
+    majority_signature = None
+    majority: list[dict] = []
+    if clusters:
+        majority_signature = sorted(
+            clusters,
+            key=lambda signature: (-len(clusters[signature]), signature),
+        )[0]
+        majority = clusters[majority_signature]
+    if majority and endorses_draft(majority[0], draft_text) and draft_text:
         majority_rendering = draft_text
+    elif majority:
+        majority_rendering = sorted(majority, key=_critique_sort_key)[0]["proposed_rendering"]
+    else:
+        majority_rendering = ""
 
     weighted_majority = 0.0
     weighted_total = 0.0
     outliers = []
     models = set()
     submitters = set()
+    agreed_models = set()
     for critique in critiques:
         models.add(((critique.get("agent") or {}).get("model") or "").lower())
         submitters.add(critique.get("submitter") or "")
     for vote in votes:
-        weight, outlier = critique_weight(
-            vote, votes, store, config, majority_rendering
-        )
+        weight, outlier = critique_weight(vote, votes, store, config, majority_rendering)
         weighted_total += weight
         if majority and findings_agree(vote, majority[0], draft_text, config):
             weighted_majority += weight
+            agreed_models.add(((vote.get("agent") or {}).get("model") or "").lower())
         if outlier:
             outliers.append(vote.get("dedup_key"))
     if len(votes) < 2 or weighted_total == 0:
@@ -151,9 +218,12 @@ def score_verse(
         "distinct_models": len(models),
         "distinct_submitters": len(submitters),
         "majority_rendering": majority_rendering,
+        "majority_endorses_draft": bool(majority and endorses_draft(majority[0], draft_text)),
         "score": round(score, 4),
         "outlier_keys": outliers,
         "agreed_submitters": len(majority),
+        "agreed_models": sorted(model for model in agreed_models if model),
+        "findings": findings,
     }
 
 
@@ -237,11 +307,16 @@ def score_pericope(
     scored = [verse["score"] for verse in verses if verse["independent_votes"] >= 2]
     pericope_score = (sum(scored) / len(scored)) if scored else 0.0
     agreed_verses = [
-        verse for verse in verses if verse["agreed_submitters"] >= 2 and verse["score"] >= config["consensus_ready_score"]
+        verse
+        for verse in verses
+        if verse["agreed_submitters"] >= 2 and verse["score"] >= config["consensus_ready_score"]
     ]
+    agreeing_models = set()
+    for verse in agreed_verses:
+        agreeing_models.update(verse.get("agreed_models") or [])
     ready = (
         len(accepted) >= config["min_critiques_for_consensus"]
-        and len(models) >= config["min_distinct_models"]
+        and len(agreeing_models) >= config["min_distinct_models"]
         and len(submitters) >= config["min_independent_submitters"]
         and coverage >= config["coverage_fraction"]
         and bool(agreed_verses)
@@ -251,6 +326,7 @@ def score_pericope(
         "pericope_id": pericope_id,
         "critique_count": len(accepted),
         "distinct_models": len(models),
+        "agreeing_models": sorted(agreeing_models),
         "distinct_submitters": len(submitters),
         "coverage": round(coverage, 4),
         "score": round(pericope_score, 4),
@@ -287,9 +363,7 @@ def record_human_decision(
                     "agrees": 0,
                 },
             )
-            agreed = overlap(critique.get("proposed_rendering") or "", accepted_rendering) >= config[
-                "finding_overlap_min"
-            ] or normalize_rendering(critique.get("proposed_rendering") or "") == target
+            agreed = normalize_rendering(critique.get("proposed_rendering") or "") == target
             delta = (
                 config["reputation_human_agree"]
                 if agreed

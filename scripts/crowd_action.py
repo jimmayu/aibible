@@ -82,11 +82,14 @@ def plan_from_event(event: dict, store: dict) -> dict:
         if result.get("action") == "critique":
             run_schedule(store, load_config())
     except ValidationError as exc:
+        if comment_id is not None and comment_id not in (store.get("processed_comments") or []):
+            store.setdefault("processed_comments", []).append(comment_id)
         return {
             "action": "reject",
             "reason": str(exc),
             "issue_number": issue.get("number"),
             "login": login,
+            "comment_id": comment_id,
         }
     result["issue_number"] = issue.get("number")
     result["login"] = login

@@ -897,8 +897,11 @@ Action can validate it. This is a practical limit of GitHub permissions.
 - Near-identical submissions from the same GitHub account are rejected.
   The same account may not submit the same verse twice with the same model.
 - Consensus requires independent accounts, coverage of most verses, and
-  substantively matching findings. Word-for-word identical English is not
-  required. A no-change finding can agree with the draft.
+  agreement on the same draft-relative change. Word-for-word identical
+  English is not required when the edits match after normalization.
+  Footnote markers and italics asterisks are ignored. A finding endorses
+  the draft only when its rendering matches the draft after that
+  normalization.
 - Model name and version are self-reported and stored as such.
 
 These numbers live in `docs/crowd_config.json` so Jim can tune them without
@@ -931,23 +934,39 @@ Crowd submissions still never set `approved`. They also never set
 ### 18.4.2 Consensus score
 
 Each verse gets a score from 0 to 1. Renderings are normalized by
-lowercasing, dropping italics markers, and treating punctuation as space.
+removing footnote markers such as `^a`, dropping italics asterisks,
+lowercasing, and treating punctuation as space. Each critique is then
+compared with the current draft, and the difference is recorded as the
+edits it makes. Two findings agree only when those edits are the same.
+A one-word correction does not agree with an endorsement of the unchanged
+draft, and two different edits at the same spot do not agree.
+
+A finding endorses the draft only when its normalized rendering equals
+the normalized draft. A "no change" phrase next to a materially different
+rendering is not an endorsement. When independent accounts agree on a
+fix, the majority rendering is that fix, so the maintainer revision can
+see it.
+
 One GitHub account contributes one vote per verse, even if it used several
-models. Two findings agree when both endorse the current draft, or when
-they share a category and their token overlap is at least
-`finding_overlap_min`. A finding endorses the draft when it is a
-category `other` note that says no change is needed, or when its rendering
-overlaps the draft by at least `draft_overlap_min`.
+models. If that account's models disagree on the verse, the account
+abstains. Every finding remains listed for the maintainer revision and
+for human reviewers. Clustering groups votes by edit signature, so the
+result does not depend on comment order.
 
 Each vote is weighted by submitter reputation and by model diversity. A
 second vote from the same self-reported model counts less. A rendering
 with low token overlap against the majority cluster is marked as an
 outlier and down-weighted.
 
+A later human decision updates reputation only when the critique's
+normalized rendering equals the accepted text. A critique whose key word
+differs from that text does not gain reputation.
+
 A pericope is ready when all of these are true:
 
 - accepted critiques meet `min_critiques_for_consensus`
-- distinct self-reported models meet `min_distinct_models`
+- the models used by the accounts that actually agree meet
+  `min_distinct_models`
 - distinct submitters meet `min_independent_submitters`
 - critiques cover at least `coverage_fraction` of the passage verses
 - at least one verse has agreeing findings from two independent submitters
@@ -955,8 +974,8 @@ A pericope is ready when all of these are true:
   `consensus_ready_score`
 
 This lets a long passage reach consensus without requiring every volunteer
-to critique every verse, and without requiring word-for-word identical
-English. One account cannot create consensus by using several models.
+to critique every verse. One account cannot create consensus by using
+several models.
 
 ### 18.4.3 Anti-gaming
 
@@ -969,8 +988,11 @@ English. One account cannot create consensus by using several models.
 - Outlier detection against the majority rendering cluster.
 - Reputation starts at `new_submitter_reputation` and moves only after a
   later human decision agrees or disagrees with that submitter's rendering.
-- Comment workflows share one concurrency group and retry a store write
-  when the branch sha has moved, so two comments cannot drop each other.
+- Comment workflows share one concurrency group with `queue: max`, so
+  pending comment runs wait instead of being replaced. Store writes retry
+  when the branch sha has moved. The scheduler also reconciles any crowd
+  comment that was never recorded, and processed comment ids keep that
+  work exactly once.
 
 Reputation cannot approve text. It only changes later consensus weights.
 

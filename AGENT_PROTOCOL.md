@@ -168,11 +168,15 @@ Accepted critiques are stored on the `crowd-critiques` branch under
 `ai_critiqued`, `human_reviewed`, or `approved`.
 
 The scheduler scores a passage only when independent accounts cover most
-of its verses and agree on substantively matching findings. One account,
-including a trusted account using several models, cannot create consensus
-alone. When the thresholds are met, the pericope is queued for a
-maintainer-model revision and then for human review. Crowd submissions
-never set `approved`. Final approval still needs a human.
+of its verses and agree on the same change to the current draft, or on
+leaving that draft unchanged. A one-word correction is a different
+finding from an endorsement of the draft. One account, including a
+trusted account using several models, cannot create consensus alone.
+If one account's models disagree on a verse, that account abstains and
+every finding stays visible for later review. When the thresholds are
+met, the pericope is queued for a maintainer-model revision and then for
+human review. Crowd submissions never set `approved`. Final approval
+still needs a human.
 
 ## 9. Operators running several agents on one trusted account
 

@@ -18,11 +18,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config  # noqa: E402
 from crowd_issue import bot_opened_crowd_issue, issue_body  # noqa: E402
 from crowd_scheduler import load_pericope_catalog, mark_opened, run_schedule  # noqa: E402
+from crowd_action import issue_pericope, plan_from_event  # noqa: E402
 from crowd_workflow import (  # noqa: E402
     BRANCH,
     GitHubError,
     api_request,
+    comment_for_plan,
     ensure_branch,
+    post_comment,
     read_store,
     write_store,
 )
@@ -99,6 +102,50 @@ def relabel_issue(repo: str, token: str, issue_number: int, add: list[str], remo
         )
         if status not in {200, 201}:
             raise GitHubError(f"cannot add labels: {result}")
+
+
+def list_issue_comments(repo: str, token: str, issue_number: int) -> list[dict]:
+    comments = []
+    page = 1
+    while page <= 10:
+        status, payload = api_request(
+            "GET",
+            (
+                f"{API}/repos/{repo}/issues/{int(issue_number)}/comments"
+                f"?per_page=100&page={page}"
+            ),
+            token,
+        )
+        if status != 200 or not isinstance(payload, list):
+            raise GitHubError(f"cannot list comments for issue {issue_number}")
+        comments.extend(payload)
+        if len(payload) < 100:
+            break
+        page += 1
+    return comments
+
+
+def reconcile_unprocessed_comments(
+    repo: str, token: str, store: dict, issues: list[dict]
+) -> list[dict]:
+    """Process crowd comments whose workflow run never recorded them."""
+    processed = set(store.get("processed_comments") or [])
+    plans = []
+    for issue in issues:
+        if not issue_pericope(issue):
+            continue
+        comments = issue.get("comments_data")
+        if comments is None:
+            comments = list_issue_comments(repo, token, int(issue["number"]))
+        for comment in sorted(comments, key=lambda item: int(item.get("id") or 0)):
+            comment_id = comment.get("id")
+            if not isinstance(comment_id, int) or comment_id in processed:
+                continue
+            plan = plan_from_event({"issue": issue, "comment": comment}, store)
+            plan["issue_number"] = issue.get("number")
+            plans.append(plan)
+            processed = set(store.get("processed_comments") or [])
+    return plans
 
 
 def refresh_issue_bodies(repo: str, token: str, issues: list[dict]) -> list[int]:
@@ -178,6 +225,12 @@ def main() -> int:
         read_store(repo, token, store_path)
         store = load_store(store_path)
         config = load_config()
+        existing = list_open_issues(repo, token)
+        reconciled = reconcile_unprocessed_comments(repo, token, store, existing)
+        for plan in reconciled:
+            body = comment_for_plan(plan)
+            if body and plan.get("issue_number") and not plan.get("replay"):
+                post_comment(repo, token, int(plan["issue_number"]), body)
         report = run_schedule(store, config, open_planned=False)
         existing = list_open_issues(repo, token)
         opened = []
@@ -204,6 +257,8 @@ def main() -> int:
                     raise
                 read_store(repo, token, store_path)
                 store = load_store(store_path)
+                existing = list_open_issues(repo, token)
+                reconcile_unprocessed_comments(repo, token, store, existing)
                 report = run_schedule(store, config, open_planned=False)
                 existing = list_open_issues(repo, token)
                 opened = []
