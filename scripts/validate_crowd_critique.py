@@ -18,11 +18,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from crowd_config import load_config  # noqa: E402
+from crowd_config import load_config, normalize_model_id  # noqa: E402
 
 SCHEMA_VERSION = "1.0.0"
-PROTOCOL_VERSION = "1.1.0"
-ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0"}
+PROTOCOL_VERSION = "1.2.0"
+ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0", "1.2.0"}
+PROTOCOL_VERSION_MESSAGE = "protocol_version must be 1.0.0, 1.1.0, or 1.2.0"
 KIND_CRITIQUE = "crowd_critique"
 KIND_LEASE = "crowd_lease"
 LEASE_HOURS = 24
@@ -63,6 +64,18 @@ CRITIQUE_FIELDS = {
     "proposed_rendering",
     "agent",
 }
+CRITIQUE_OPTIONAL_FIELDS = {"no_change"}
+SPAN_RE = re.compile(r"\([^()]*\)|\[[^\[\]]*\]")
+COMMENTARY_CUE_RE = re.compile(
+    r"\b(?:footnote|foot-note|unchanged|commentary|apparatus|see note|no change)\b",
+    re.IGNORECASE,
+)
+COMMENTARY_MESSAGE = (
+    "proposed_rendering must contain only the verse text. "
+    "Put comments in explanation. To endorse the draft, copy the draft "
+    "exactly, or on protocol 1.2.0 set no_change to true."
+)
+ROOT = Path(__file__).resolve().parents[1]
 AGENT_FIELDS = {"tool", "model", "model_version", "model_self_reported"}
 LEASE_FIELDS = {
     "schema_version",
@@ -194,14 +207,14 @@ def contains_copyright_marker(text: str) -> bool:
 def validate_lease_request(payload: dict) -> dict:
     payload = require_dict(payload, "lease")
     version = payload.get("protocol_version")
-    optional = LEASE_OPTIONAL_FIELDS if version == "1.1.0" else set()
+    optional = LEASE_OPTIONAL_FIELDS if version in {"1.1.0", "1.2.0"} else set()
     check_unknown(payload, LEASE_FIELDS, "lease", optional)
     if payload["schema_version"] != SCHEMA_VERSION:
         fail("schema_version must be 1.0.0")
     if payload["kind"] != KIND_LEASE:
         fail("kind must be crowd_lease")
     if version not in ACCEPTED_PROTOCOL_VERSIONS:
-        fail("protocol_version must be 1.0.0 or 1.1.0")
+        fail(PROTOCOL_VERSION_MESSAGE)
     pericope_id = require_str(payload["pericope_id"], "pericope_id", 5, 40)
     if not PERICOPE_RE.match(pericope_id):
         fail("pericope_id is not a valid id")
@@ -220,15 +233,63 @@ def validate_lease_request(payload: dict) -> dict:
     return cleaned
 
 
+def draft_text_for(verse_ref: str, root: Path | None = None) -> str:
+    root = root or ROOT
+    parts = verse_ref.rsplit(" ", 1)
+    if len(parts) != 2 or ":" not in parts[1]:
+        return ""
+    book_name, citation = parts
+    chapter, verse = (int(part) for part in citation.split(":"))
+    bible = root / "data" / "bible"
+    if not bible.is_dir():
+        return ""
+    for path in bible.glob("*.json"):
+        if path.name == "catalog.json":
+            continue
+        book = json.loads(path.read_text(encoding="utf-8"))
+        if book.get("book_name") != book_name:
+            continue
+        for item in book.get("verses") or []:
+            if item.get("chapter") == chapter and item.get("verse") == verse:
+                return item.get("draft_text") or ""
+    return ""
+
+
+def commentary_problem(rendering: str, draft_text: str = "") -> str | None:
+    """Return a rejection reason when proposed_rendering contains non-verse commentary."""
+    draft = draft_text or ""
+    draft_spans = set(SPAN_RE.findall(draft))
+    for span in SPAN_RE.findall(rendering):
+        if span in draft_spans:
+            continue
+        if COMMENTARY_CUE_RE.search(span):
+            return COMMENTARY_MESSAGE
+    if COMMENTARY_CUE_RE.search(rendering) and not COMMENTARY_CUE_RE.search(draft):
+        return COMMENTARY_MESSAGE
+    if draft and rendering.strip().startswith(draft.strip()):
+        rest = rendering.strip()[len(draft.strip()) :].strip()
+        if rest:
+            return COMMENTARY_MESSAGE
+    return None
+
+
 def validate_critique(payload: dict) -> dict:
     payload = require_dict(payload, "critique")
-    check_unknown(payload, CRITIQUE_FIELDS, "critique")
+    version = payload.get("protocol_version")
+    if "no_change" in payload and version != "1.2.0":
+        fail("no_change requires protocol_version 1.2.0")
+    optional = set(CRITIQUE_OPTIONAL_FIELDS) if version == "1.2.0" else set()
+    required = set(CRITIQUE_FIELDS)
+    if version == "1.2.0" and payload.get("no_change") is True:
+        required.discard("proposed_rendering")
+        optional.add("proposed_rendering")
+    check_unknown(payload, required, "critique", optional)
     if payload["schema_version"] != SCHEMA_VERSION:
         fail("schema_version must be 1.0.0")
     if payload["kind"] != KIND_CRITIQUE:
         fail("kind must be crowd_critique")
-    if payload["protocol_version"] not in ACCEPTED_PROTOCOL_VERSIONS:
-        fail("protocol_version must be 1.0.0 or 1.1.0")
+    if version not in ACCEPTED_PROTOCOL_VERSIONS:
+        fail(PROTOCOL_VERSION_MESSAGE)
 
     pericope_id = require_str(payload["pericope_id"], "pericope_id", 5, 40)
     if not PERICOPE_RE.match(pericope_id):
@@ -256,13 +317,31 @@ def validate_critique(payload: dict) -> dict:
     explanation = require_str(
         payload["explanation"], "explanation", 20, MAX_EXPLANATION
     )
-    rendering = require_str(
-        payload["proposed_rendering"], "proposed_rendering", 1, MAX_RENDERING
-    )
+    draft = draft_text_for(verse_ref)
+    no_change = payload.get("no_change") is True
+    if "no_change" in payload and payload.get("no_change") not in {True, False}:
+        fail("no_change must be true or false")
+    if no_change:
+        if not draft:
+            fail("no_change requires a current draft for this verse")
+        if "proposed_rendering" in payload:
+            rendering = require_str(
+                payload["proposed_rendering"], "proposed_rendering", 1, MAX_RENDERING
+            )
+            if rendering != draft:
+                fail("no_change requires proposed_rendering to match the current draft")
+        rendering = draft
+    else:
+        rendering = require_str(
+            payload["proposed_rendering"], "proposed_rendering", 1, MAX_RENDERING
+        )
+        problem = commentary_problem(rendering, draft)
+        if problem:
+            fail(problem)
     if contains_copyright_marker(explanation) or contains_copyright_marker(rendering):
         fail("submission names a copyrighted translation or critical edition")
 
-    return {
+    cleaned = {
         "schema_version": SCHEMA_VERSION,
         "kind": KIND_CRITIQUE,
         "protocol_version": payload["protocol_version"],
@@ -275,6 +354,9 @@ def validate_critique(payload: dict) -> dict:
         "proposed_rendering": rendering,
         "agent": check_agent(payload["agent"]),
     }
+    if no_change:
+        cleaned["no_change"] = True
+    return cleaned
 
 
 def dedup_key(critique: dict, submitter: str = "") -> str:
@@ -465,10 +547,11 @@ def grant_lease(
     if len(active) >= limits["concurrent_leases"]:
         fail("this GitHub account already holds the maximum number of active crowd leases")
     pericope_id = request["pericope_id"]
-    model = (request.get("agent") or {}).get("model") or ""
+    model = normalize_model_id((request.get("agent") or {}).get("model") or "", config)
     if any(
         lease.get("pericope_id") == pericope_id
-        and ((lease.get("agent") or {}).get("model") or "") == model
+        and normalize_model_id((lease.get("agent") or {}).get("model") or "", config)
+        == model
         for lease in active
     ):
         fail("this account already holds an active lease for this pericope and model")
@@ -540,11 +623,12 @@ def accept_critique(
     own = [item for item in bucket["accepted"] if item.get("submitter") == login]
     if len(own) >= limits["critiques_per_passage"]:
         fail("this submitter already has the maximum critiques on this pericope")
-    model = ((critique.get("agent") or {}).get("model") or "").lower()
+    model = normalize_model_id((critique.get("agent") or {}).get("model") or "", config)
     if any(
         item.get("submitter") == login
         and item.get("verse_ref") == critique["verse_ref"]
-        and ((item.get("agent") or {}).get("model") or "").lower() == model
+        and normalize_model_id((item.get("agent") or {}).get("model") or "", config)
+        == model
         for item in bucket["accepted"]
     ):
         fail("this account already submitted this verse with the same model")

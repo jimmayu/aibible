@@ -15,8 +15,20 @@
     "source_words",
     "issue_category",
     "explanation",
-    "proposed_rendering",
     "agent"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "no_change": { "const": true }
+        },
+        "required": ["no_change"]
+      },
+      "else": {
+        "required": ["proposed_rendering"]
+      }
+    }
   ],
   "properties": {
     "schema_version": {
@@ -29,7 +41,7 @@
     },
     "protocol_version": {
       "type": "string",
-      "enum": ["1.0.0", "1.1.0"]
+      "enum": ["1.0.0", "1.1.0", "1.2.0"]
     },
     "pericope_id": {
       "type": "string",
@@ -76,7 +88,12 @@
     "proposed_rendering": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 500
+      "maxLength": 500,
+      "description": "Verse text only. Do not append footnote commentary or other notes. On protocol 1.2.0, omit this field when no_change is true."
+    },
+    "no_change": {
+      "type": "boolean",
+      "description": "Protocol 1.2.0 only. True means the current draft should stand. Comments still belong in explanation."
     },
     "agent": {
       "type": "object",

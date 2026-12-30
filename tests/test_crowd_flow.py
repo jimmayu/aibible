@@ -16,7 +16,7 @@ import crowd_scheduler as scheduler  # noqa: E402
 import crowd_scheduler_workflow as scheduler_workflow  # noqa: E402
 import crowd_workflow  # noqa: E402
 import validate_crowd_critique as crowd  # noqa: E402
-from crowd_config import is_trusted, load_config  # noqa: E402
+from crowd_config import is_trusted, load_config, normalize_model_id  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures" / "crowd"
 TRUSTED_ID = 252458578
@@ -1154,12 +1154,232 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertEqual(len(remote["store"]["leases"]), 1)
         self.assertEqual(remote["store"]["leases"][0]["login"], "erin")
 
+    def _live_accepted(self, verse_ref):
+        store = load_json("live_store_1_1_0.json")
+        for bucket in store["pericopes"].values():
+            for item in bucket.get("accepted") or []:
+                if item.get("verse_ref") == verse_ref:
+                    return item
+        self.fail(f"live fixture is missing {verse_ref}")
+
+    def _submission_from_live(self, verse_ref):
+        item = self._live_accepted(verse_ref)
+        return {
+            "schema_version": item["schema_version"],
+            "kind": item["kind"],
+            "protocol_version": item["protocol_version"],
+            "pericope_id": item["pericope_id"],
+            "lease_id": item["lease_id"],
+            "verse_ref": item["verse_ref"],
+            "source_words": item["source_words"],
+            "issue_category": item["issue_category"],
+            "explanation": item["explanation"],
+            "proposed_rendering": item["proposed_rendering"],
+            "agent": item["agent"],
+        }
+
+    def test_live_1_1_0_store_keeps_the_four_accepted_critiques(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "store.json"
+            path.write_text(
+                (FIXTURES / "live_store_1_1_0.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            store = crowd.load_store(path)
+        accepted = [
+            item
+            for bucket in store["pericopes"].values()
+            for item in bucket.get("accepted") or []
+        ]
+        self.assertEqual(store["schema_version"], "1.1.0")
+        self.assertEqual(len(accepted), 4)
+        self.assertEqual(
+            sorted(item["verse_ref"] for item in accepted),
+            [
+                "Ephesians 1:1",
+                "Ephesians 1:10",
+                "Ephesians 1:17",
+                "Ephesians 1:2",
+            ],
+        )
+        self.assertEqual(
+            self._live_accepted("Ephesians 1:2")["proposed_rendering"],
+            "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. "
+            "(Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+        )
+
+    def test_live_1_2_commentary_rendering_is_rejected_and_scores_as_endorsement(self):
+        payload = self._submission_from_live("Ephesians 1:2")
+        with self.assertRaises(crowd.ValidationError) as raised:
+            crowd.validate_critique(payload)
+        self.assertIn("Put comments in explanation", str(raised.exception))
+        draft = consensus.draft_text_for("Ephesians 1:2")
+        stored = self._live_accepted("Ephesians 1:2")
+        self.assertTrue(consensus.endorses_draft(stored, draft, self.config))
+        self.assertEqual(consensus.scoring_rendering(stored, draft), draft)
+        no_change = dict(payload)
+        no_change["protocol_version"] = "1.2.0"
+        no_change["no_change"] = True
+        no_change.pop("proposed_rendering")
+        cleaned = crowd.validate_critique(no_change)
+        self.assertEqual(cleaned["proposed_rendering"], draft)
+        self.assertTrue(cleaned["no_change"])
+        old = dict(payload)
+        old["no_change"] = True
+        with self.assertRaises(crowd.ValidationError) as old_raised:
+            crowd.validate_critique(old)
+        self.assertIn("no_change requires protocol_version 1.2.0", str(old_raised.exception))
+
+    def test_live_1_10_italics_finding_does_not_endorse_the_draft(self):
+        stored = self._live_accepted("Ephesians 1:10")
+        draft = consensus.draft_text_for("Ephesians 1:10")
+        self.assertEqual(
+            stored["proposed_rendering"],
+            "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+        )
+        self.assertEqual(
+            consensus.normalize_rendering(stored["proposed_rendering"]),
+            consensus.normalize_rendering(draft),
+        )
+        self.assertFalse(consensus.endorses_draft(stored, draft, self.config))
+        signature = consensus.finding_signature(stored, draft)
+        self.assertEqual(signature[0], "italics")
+        self.assertEqual(signature[1], ("an", "up"))
+        cleaned = crowd.validate_critique(self._submission_from_live("Ephesians 1:10"))
+        self.assertEqual(cleaned["proposed_rendering"], stored["proposed_rendering"])
+
+    def test_live_1_17_fidelity_finding_ignores_dropped_markers(self):
+        stored = self._live_accepted("Ephesians 1:17")
+        draft = consensus.draft_text_for("Ephesians 1:17")
+        self.assertEqual(
+            stored["proposed_rendering"],
+            "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+        )
+        self.assertNotIn("^a", stored["proposed_rendering"])
+        self.assertIn("^a", draft)
+        self.assertIn("*the* knowledge", draft)
+        self.assertFalse(consensus.endorses_draft(stored, draft, self.config))
+        self.assertEqual(
+            consensus.edit_signature(stored["proposed_rendering"], draft),
+            (("replace", ("the",), ("a",)),),
+        )
+        marker_only = dict(stored)
+        marker_only["proposed_rendering"] = (
+            draft.replace("^a", "").replace("^b", "").replace("*the* knowledge", "the knowledge")
+        )
+        self.assertTrue(consensus.endorses_draft(marker_only, draft, self.config))
+
+    def test_parenthetical_verse_text_is_not_treated_as_commentary(self):
+        for verse_ref in ("Matthew 1:23", "Ephesians 5:9"):
+            draft = consensus.draft_text_for(verse_ref)
+            self.assertTrue("(" in draft and ")" in draft)
+            self.assertIsNone(crowd.commentary_problem(draft, draft))
+            payload = load_json("valid_critique.json")
+            payload["protocol_version"] = "1.2.0"
+            payload["verse_ref"] = verse_ref
+            payload["pericope_id"] = (
+                "matthew.p01" if verse_ref.startswith("Matthew") else "ephesians.p08"
+            )
+            payload["proposed_rendering"] = draft
+            payload["source_words"] = ["καὶ"] if verse_ref.startswith("Matthew") else ["καρπὸς"]
+            cleaned = crowd.validate_critique(payload)
+            self.assertEqual(cleaned["proposed_rendering"], draft)
+        edited = consensus.draft_text_for("Matthew 1:23").replace(
+            "(which means God with us)",
+            "(which means, God with us)",
+        )
+        self.assertIsNone(
+            crowd.commentary_problem(edited, consensus.draft_text_for("Matthew 1:23"))
+        )
+
+    def test_routing_prefix_does_not_create_a_second_model(self):
+        self.assertEqual(
+            normalize_model_id("ppq/google/gemini-2.5-flash", self.config),
+            "google/gemini-2.5-flash",
+        )
+        self.assertEqual(
+            normalize_model_id("openrouter/ppq/deepseek/deepseek-v4-pro-0813", self.config),
+            "deepseek/deepseek-v4-pro-0813",
+        )
+        self.assertEqual(
+            normalize_model_id("google/gemini-2.5-flash", self.config),
+            "google/gemini-2.5-flash",
+        )
+        self.assertNotEqual(
+            normalize_model_id("google/gemini-2.5-flash", self.config),
+            normalize_model_id("anthropic/claude-haiku-5.5", self.config),
+        )
+        store = crowd.empty_store()
+        explanation = "The Greek syntax supports this rendering of the verse."
+        first = crowd.process_comment(
+            store,
+            fenced(lease_payload("google/gemini-2.5-flash", protocol="1.2.0")),
+            "jimmayu",
+            "ephesians.p02",
+            now=self.now,
+            config=self.config,
+            github_id=TRUSTED_ID,
+        )
+        crowd.process_comment(
+            store,
+            fenced(
+                critique_payload(
+                    first["lease"]["lease_id"],
+                    "Ephesians 1:4",
+                    "just as he chose us in him before the foundation of the world",
+                    "google/gemini-2.5-flash",
+                    explanation,
+                )
+            ),
+            "jimmayu",
+            "ephesians.p02",
+            now=self.now,
+            config=self.config,
+            github_id=TRUSTED_ID,
+        )
+        second = crowd.process_comment(
+            store,
+            fenced(lease_payload("ppq/google/gemini-2.5-flash", protocol="1.2.0")),
+            "jimmayu",
+            "ephesians.p02",
+            now=self.now,
+            config=self.config,
+            github_id=TRUSTED_ID,
+        )
+        with self.assertRaises(crowd.ValidationError) as raised:
+            crowd.process_comment(
+                store,
+                fenced(
+                    critique_payload(
+                        second["lease"]["lease_id"],
+                        "Ephesians 1:4",
+                        "just as He chose us in Him before the foundation of the world",
+                        "ppq/google/gemini-2.5-flash",
+                        explanation,
+                    )
+                ),
+                "jimmayu",
+                "ephesians.p02",
+                now=self.now,
+                config=self.config,
+                github_id=TRUSTED_ID,
+            )
+        self.assertIn("same model", str(raised.exception))
+        scored = consensus.score_verse(
+            "Ephesians 1:4",
+            store["pericopes"]["ephesians.p02"]["accepted"],
+            store,
+            self.config,
+            consensus.draft_text_for("Ephesians 1:4"),
+        )
+        self.assertEqual(scored["distinct_models"], 1)
+
     def test_gitleaks_exception_is_limited_to_the_live_store_fixture(self):
         text = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
         self.assertIn("useDefault = true", text)
         self.assertIn("[[rules.allowlists]]", text)
         self.assertIn('condition = "AND"', text)
-        self.assertIn("tests/fixtures/crowd/live_store_1_0_0", text)
+        self.assertIn("tests/fixtures/crowd/live_store_[0-9_]+", text)
         self.assertIn("[0-9a-f]{64}", text)
         self.assertNotIn("paths = ['''.*''']", text)
 

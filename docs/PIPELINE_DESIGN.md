@@ -899,10 +899,14 @@ Action can validate it. This is a practical limit of GitHub permissions.
 - Consensus requires independent accounts, coverage of most verses, and
   agreement on the same draft-relative change. Word-for-word identical
   English is not required when the edits match after normalization.
-  Footnote markers and italics asterisks are ignored. A finding endorses
-  the draft only when its rendering matches the draft after that
-  normalization.
+  Fidelity findings ignore incidental footnote markers and italics
+  asterisks. Italics and footnote findings are compared on the markup
+  they change. A finding endorses the draft only when its scored
+  rendering matches the draft for that category.
 - Model name and version are self-reported and stored as such.
+  Routing prefixes `ppq/` and `openrouter/` are stripped only when
+  checking duplicate models and model diversity. Vendor names stay.
+  Normalization cannot create extra model diversity.
 
 These numbers live in `docs/crowd_config.json` so Jim can tune them without
 changing validator code.
@@ -933,19 +937,29 @@ Crowd submissions still never set `approved`. They also never set
 
 ### 18.4.2 Consensus score
 
-Each verse gets a score from 0 to 1. Renderings are normalized by
+Each verse gets a score from 0 to 1. For fidelity, glossary, theology,
+style, copyright, and other findings, renderings are normalized by
 removing footnote markers such as `^a`, dropping italics asterisks,
-lowercasing, and treating punctuation as space. Each critique is then
-compared with the current draft, and the difference is recorded as the
-edits it makes. Two findings agree only when those edits are the same.
-A one-word correction does not agree with an endorsement of the unchanged
-draft, and two different edits at the same spot do not agree.
+lowercasing, and treating punctuation as space. Each such critique is
+then compared with the current draft, and the difference is recorded as
+the edits it makes. An italics finding is compared on which words are
+italicized, plus any real word edits. A footnote finding is compared on
+its footnote markers, plus any real word edits. Two findings agree only
+when those category-aware signatures are the same. A one-word correction
+does not agree with an endorsement of the unchanged draft, and two
+different edits at the same spot do not agree.
 
-A finding endorses the draft only when its normalized rendering equals
-the normalized draft. A "no change" phrase next to a materially different
+A fidelity finding endorses the draft only when its normalized rendering
+equals the normalized draft. An italics finding endorses the draft only
+when the words and the italics both match. A footnote finding endorses
+the draft only when the words and the footnote markers both match.
+`proposed_rendering` must be verse text. Commentary belongs in
+`explanation`. Protocol `1.2.0` may set `no_change` to endorse the draft
+without copying it. A "no change" phrase next to a materially different
 rendering is not an endorsement. When independent accounts agree on a
 fix, the majority rendering is that fix, so the maintainer revision can
-see it.
+see it. Already accepted critiques stay in the store. Scoring applies
+these rules when consensus is recomputed.
 
 One GitHub account contributes one vote per verse, even if it used several
 models. If that account's models disagree on the verse, the account
@@ -959,8 +973,9 @@ with low token overlap against the majority cluster is marked as an
 outlier and down-weighted.
 
 A later human decision updates reputation only when the critique's
-normalized rendering equals the accepted text. A critique whose key word
-differs from that text does not gain reputation.
+category-aware finding matches the accepted text. A critique whose key
+word, italics, or footnote markers differ from that text does not gain
+reputation.
 
 A pericope is ready when all of these are true:
 
@@ -984,6 +999,8 @@ several models.
 - Trusted critiques do not consume the outside-volunteer passage cap.
 - The same account cannot hold two active leases for the same passage and
   model, and cannot submit the same verse twice with the same model.
+  Model ids are compared after stripping only the routing prefixes listed
+  in `docs/crowd_config.json`.
 - Model-diversity weighting so one model cannot dominate by repetition.
 - Outlier detection against the majority rendering cluster.
 - Reputation starts at `new_submitter_reputation` and moves only after a

@@ -11,6 +11,6 @@ id = "generic-api-key"
 [[rules.allowlists]]
 description = "SHA-256 dedup keys in the live crowd-store fixture are not credentials."
 condition = "AND"
-paths = ['''(^|/)tests/fixtures/crowd/live_store_1_0_0\.json$''']
+paths = ['''(^|/)tests/fixtures/crowd/live_store_[0-9_]+\.json$''']
 regexTarget = "match"
 regexes = ['''[0-9a-f]{64}''']

@@ -17,12 +17,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from crowd_config import load_config  # noqa: E402
-from validate_crowd_critique import load_store, save_store  # noqa: E402
+from crowd_config import load_config, normalize_model_id  # noqa: E402
+from validate_crowd_critique import commentary_problem, load_store, save_store  # noqa: E402
 
 FOOTNOTE_RE = re.compile(r"\^[A-Za-z0-9]+")
-
-
+ITALIC_RE = re.compile(r"\*([^*]+)\*")
 def normalize_rendering(text: str) -> str:
     cleaned = FOOTNOTE_RE.sub(" ", text or "")
     cleaned = cleaned.lower().replace("*", " ")
@@ -59,25 +58,66 @@ def edit_signature(rendering: str, draft_text: str) -> tuple:
     return tuple(edits)
 
 
+def scoring_rendering(critique: dict, draft_text: str) -> str:
+    """Verse text used for scoring, with a no-change flag or trailing commentary removed."""
+    if critique.get("no_change") and draft_text:
+        return draft_text
+    rendering = critique.get("proposed_rendering") or ""
+    if draft_text and rendering.strip().startswith(draft_text.strip()):
+        rest = rendering.strip()[len(draft_text.strip()) :].strip()
+        if rest and commentary_problem(rendering, draft_text):
+            return draft_text
+    return rendering
+
+
+def italic_marks(text: str) -> tuple[str, ...]:
+    return tuple(match.group(1).strip().lower() for match in ITALIC_RE.finditer(text or ""))
+
+
+def footnote_marks(text: str) -> tuple[str, ...]:
+    return tuple(FOOTNOTE_RE.findall(text or ""))
+
+
+def finding_signature(critique: dict, draft_text: str) -> tuple:
+    """Category-aware draft-relative signature.
+
+    Fidelity and similar categories ignore incidental italics and footnote
+    markers. Italics and footnote findings are compared on the markup they
+    change, plus any real word edits.
+    """
+    rendering = scoring_rendering(critique, draft_text)
+    text_edit = edit_signature(rendering, draft_text)
+    category = critique.get("issue_category") or ""
+    if category == "italics":
+        return ("italics", italic_marks(rendering), italic_marks(draft_text), text_edit)
+    if category == "footnote":
+        return ("footnote", footnote_marks(rendering), footnote_marks(draft_text), text_edit)
+    return ("text", text_edit)
+
+
 def endorses_draft(critique: dict, draft_text: str, config: dict | None = None) -> bool:
-    """A finding endorses the draft only when its rendering matches the draft."""
+    """A finding endorses the draft only when its scored rendering matches the draft."""
     del config
     if not draft_text:
         return False
-    return normalize_rendering(critique.get("proposed_rendering") or "") == normalize_rendering(
-        draft_text
-    )
+    rendering = scoring_rendering(critique, draft_text)
+    if normalize_rendering(rendering) != normalize_rendering(draft_text):
+        return False
+    category = critique.get("issue_category") or ""
+    if category == "italics":
+        return italic_marks(rendering) == italic_marks(draft_text)
+    if category == "footnote":
+        return footnote_marks(rendering) == footnote_marks(draft_text)
+    return True
 
 
 def findings_agree(left: dict, right: dict, draft_text: str, config: dict | None = None) -> bool:
     del config
     if not draft_text:
-        return normalize_rendering(left.get("proposed_rendering") or "") == normalize_rendering(
-            right.get("proposed_rendering") or ""
+        return normalize_rendering(scoring_rendering(left, draft_text)) == normalize_rendering(
+            scoring_rendering(right, draft_text)
         )
-    return edit_signature(left.get("proposed_rendering") or "", draft_text) == edit_signature(
-        right.get("proposed_rendering") or "", draft_text
-    )
+    return finding_signature(left, draft_text) == finding_signature(right, draft_text)
 
 
 def _critique_sort_key(critique: dict) -> tuple:
@@ -105,9 +145,7 @@ def collapse_submitter_votes(
     visible = []
     for login in sorted(by_login):
         group = sorted(by_login[login], key=_critique_sort_key)
-        signatures = {
-            edit_signature(item.get("proposed_rendering") or "", draft_text) for item in group
-        }
+        signatures = {finding_signature(item, draft_text) for item in group}
         agreed = len(signatures) == 1
         representative = dict(group[0])
         representative["account_abstained"] = not agreed
@@ -122,7 +160,7 @@ def collapse_submitter_votes(
                 "proposed_rendering": item.get("proposed_rendering") or "",
                 "explanation": item.get("explanation") or "",
                 "endorses_draft": endorses_draft(item, draft_text),
-                "edit": [list(part) for part in edit_signature(item.get("proposed_rendering") or "", draft_text)],
+                "edit": [list(part) if isinstance(part, tuple) else part for part in finding_signature(item, draft_text)],
                 "counted_vote": agreed,
                 "account_abstained": not agreed,
             }
@@ -144,12 +182,12 @@ def critique_weight(
     majority_rendering: str | None,
 ) -> tuple[float, bool]:
     login = critique.get("submitter") or ""
-    model = ((critique.get("agent") or {}).get("model") or "").lower()
+    model = normalize_model_id((critique.get("agent") or {}).get("model") or "", config)
     weight = reputation_for(store, login, config)
     same_model = sum(
         1
         for other in verse_critiques
-        if ((other.get("agent") or {}).get("model") or "").lower() == model
+        if normalize_model_id((other.get("agent") or {}).get("model") or "", config) == model
     )
     if same_model > 1:
         weight *= config["same_model_weight"]
@@ -173,7 +211,7 @@ def score_verse(
     votes, findings = collapse_submitter_votes(critiques, draft_text)
     clusters: dict[tuple, list[dict]] = {}
     for vote in votes:
-        signature = edit_signature(vote.get("proposed_rendering") or "", draft_text)
+        signature = finding_signature(vote, draft_text)
         clusters.setdefault(signature, []).append(vote)
     majority_signature = None
     majority: list[dict] = []
@@ -197,14 +235,16 @@ def score_verse(
     submitters = set()
     agreed_models = set()
     for critique in critiques:
-        models.add(((critique.get("agent") or {}).get("model") or "").lower())
+        models.add(normalize_model_id((critique.get("agent") or {}).get("model") or "", config))
         submitters.add(critique.get("submitter") or "")
     for vote in votes:
         weight, outlier = critique_weight(vote, votes, store, config, majority_rendering)
         weighted_total += weight
         if majority and findings_agree(vote, majority[0], draft_text, config):
             weighted_majority += weight
-            agreed_models.add(((vote.get("agent") or {}).get("model") or "").lower())
+            agreed_models.add(
+                normalize_model_id((vote.get("agent") or {}).get("model") or "", config)
+            )
         if outlier:
             outliers.append(vote.get("dedup_key"))
     if len(votes) < 2 or weighted_total == 0:
@@ -289,7 +329,7 @@ def score_pericope(
     submitters = set()
     for critique in accepted:
         by_verse.setdefault(critique["verse_ref"], []).append(critique)
-        models.add(((critique.get("agent") or {}).get("model") or "").lower())
+        models.add(normalize_model_id((critique.get("agent") or {}).get("model") or "", config))
         submitters.add(critique.get("submitter") or "")
     expected = passage_verses(pericope_id, root)
     verses = [
@@ -348,7 +388,6 @@ def record_human_decision(
     """Update reputation from a later human decision. Does not set approved."""
     config = config or load_config()
     store.setdefault("reputation", {})
-    target = normalize_rendering(accepted_rendering)
     updated = []
     for bucket in (store.get("pericopes") or {}).values():
         for critique in bucket.get("accepted") or []:
@@ -363,7 +402,19 @@ def record_human_decision(
                     "agrees": 0,
                 },
             )
-            agreed = normalize_rendering(critique.get("proposed_rendering") or "") == target
+            draft = draft_text_for(verse_ref)
+            accepted = {
+                "proposed_rendering": accepted_rendering,
+                "issue_category": critique.get("issue_category"),
+            }
+            if draft:
+                agreed = finding_signature(critique, draft) == finding_signature(
+                    accepted, draft
+                )
+            else:
+                agreed = normalize_rendering(
+                    scoring_rendering(critique, draft)
+                ) == normalize_rendering(accepted_rendering)
             delta = (
                 config["reputation_human_agree"]
                 if agreed
