@@ -101,7 +101,7 @@
       "pericope_id": "ephesians.p03",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-30T17:01:58Z",
       "expires_at": "2026-12-31T17:01:58Z",
       "agent": {
@@ -112,7 +112,8 @@
       },
       "client_request_id": "orch-p03-english-20261230-1",
       "comment_id": 8228283313,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-30T17:07:12Z"
     }
   ],
   "pericopes": {
@@ -249,10 +250,39 @@
           "trusted": true,
           "dedup_key": "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p03",
+          "lease_id": "LSE-000006",
+          "verse_ref": "Ephesians 1:23",
+          "source_words": [
+            "ἐν",
+            "πᾶσιν"
+          ],
+          "issue_category": "style",
+          "explanation": "The phrase \"in all\" at the end of the sentence, while a literal translation, feels incomplete and less natural in English. Making the implied \"things\" explicit improves readability and naturalness for modern readers. As \"things\" is not explicitly present in the Greek, it should be italicized to indicate it is a supplied word.",
+          "proposed_rendering": "which is His body, the fullness^a of Him who fills^b all things in all *things*.",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/google/gemini-2.5-flash",
+            "model_version": "2.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-30T17:07:12Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8228431925,
+          "trusted": true,
+          "dedup_key": "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
-        "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927"
+        "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
+        "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103"
       ],
       "queue_state": "open_for_crowd"
     }
@@ -272,7 +302,8 @@
         "2026-12-29T15:57:57Z",
         "2026-12-29T16:54:13Z",
         "2026-12-29T16:59:17Z",
-        "2026-12-29T17:06:07Z"
+        "2026-12-29T17:06:07Z",
+        "2026-12-30T17:07:12Z"
       ]
     }
   },
@@ -412,11 +443,11 @@
     },
     "ephesians.p03": {
       "pericope_id": "ephesians.p03",
-      "critique_count": 1,
-      "distinct_models": 1,
+      "critique_count": 2,
+      "distinct_models": 2,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.1111,
+      "coverage": 0.2222,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -469,6 +500,45 @@
               "account_abstained": false
             }
           ]
+        },
+        {
+          "verse_ref": "Ephesians 1:23",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "which is His body, the fullness^a of Him who fills^b all things in all *things*.",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "google/gemini-2.5-flash"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/google/gemini-2.5-flash",
+              "issue_category": "style",
+              "proposed_rendering": "which is His body, the fullness^a of Him who fills^b all things in all *things*.",
+              "explanation": "The phrase \"in all\" at the end of the sentence, while a literal translation, feels incomplete and less natural in English. Making the implied \"things\" explicit improves readability and naturalness for modern readers. As \"things\" is not explicitly present in the Greek, it should be italicized to indicate it is a supplied word.",
+              "endorses_draft": false,
+              "edit": [
+                "text",
+                [
+                  [
+                    "insert",
+                    [],
+                    [
+                      "things"
+                    ]
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
         }
       ]
     }
@@ -501,6 +571,7 @@
     8193324850,
     8228228803,
     8228280016,
-    8228283313
+    8228283313,
+    8228431925
   ]
 }
