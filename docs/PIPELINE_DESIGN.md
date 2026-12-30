@@ -1093,3 +1093,11 @@ Changes from sections 8 and 9 that this pilot needs:
 The runner writes `draft` after a valid draft or revision, then
 `ai_critiqued` after a valid critique. It never writes `human_reviewed` or
 `approved`. Automatic revision stops after two loops.
+
+## 20. Addendum: public governance design
+
+The proposed rules for opening the repository to public drafting and
+critique are in [GOVERNANCE_DESIGN.md](GOVERNANCE_DESIGN.md). That document
+is a design only. It does not change the live crowd critique system, the
+charter, or review status. If it conflicts with
+[TRANSLATION_SPEC.md](TRANSLATION_SPEC.md), the spec wins.
