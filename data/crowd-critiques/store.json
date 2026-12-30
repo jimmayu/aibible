@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "next_lease": 5,
+  "next_lease": 6,
   "leases": [
     {
       "lease_id": "LSE-000001",
@@ -77,6 +77,24 @@
       "comment_id": 8193124449,
       "trusted": true,
       "fulfilled_at": "2026-12-29T17:06:07Z"
+    },
+    {
+      "lease_id": "LSE-000005",
+      "pericope_id": "ephesians.p02",
+      "login": "jimmayu",
+      "github_id": 252458578,
+      "status": "active",
+      "granted_at": "2026-12-30T17:00:03Z",
+      "expires_at": "2026-12-31T17:00:03Z",
+      "agent": {
+        "tool": "mabt/fidelity",
+        "model": "ppq/deepseek/deepseek-v4-pro-0813",
+        "model_version": "0813",
+        "model_self_reported": true
+      },
+      "client_request_id": "orch-p02-fidelity-20261230-1",
+      "comment_id": 8228228803,
+      "trusted": true
     }
   ],
   "pericopes": {
@@ -228,7 +246,8 @@
         "2026-12-29T15:56:51Z",
         "2026-12-29T16:35:10Z",
         "2026-12-29T16:57:53Z",
-        "2026-12-29T16:59:33Z"
+        "2026-12-29T16:59:33Z",
+        "2026-12-30T17:00:03Z"
       ],
       "critiques": [
         "2026-12-29T15:57:57Z",
@@ -460,6 +479,7 @@
     8193088855,
     8193128756,
     8193135820,
-    8193324850
+    8193324850,
+    8228228803
   ]
 }
