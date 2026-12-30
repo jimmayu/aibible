@@ -120,7 +120,7 @@
       "pericope_id": "ephesians.p02",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-30T17:07:41Z",
       "expires_at": "2026-12-31T17:07:41Z",
       "agent": {
@@ -131,7 +131,8 @@
       },
       "client_request_id": "orch-p02-notes-20261230-1",
       "comment_id": 8228435357,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-30T17:09:21Z"
     }
   ],
   "pericopes": {
@@ -230,10 +231,39 @@
           "trusted": true,
           "dedup_key": "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000007",
+          "verse_ref": "Ephesians 1:14",
+          "source_words": [
+            "περιποιήσεως",
+            "ἀπολύτρωσιν"
+          ],
+          "issue_category": "copyright",
+          "explanation": "Footnote c's alternative, 'until we acquire possession of it,' reproduces verbatim the distinctive wording of a modern copyrighted translation's rendering of this clause (a reversal of this exact Greek phrase), so it should not appear in the apparatus. It also imports a temporal 'until' that the Greek εἰς ἀπολύτρωσιν τῆς περιποιήσεως does not express. Proposed replacement for footnote c: 'Greek peripoiesis (Strong's 4047), \"acquiring,\" hence that which is acquired or possessed. Most likely God's own people as His possession; compare 1 Peter 2:9. Or, taking the noun actively, \"for the redemption that obtains the possession.\"' The draft text and the other footnotes (a: the neuter ὅ variant agreeing with πνεῦμα; b: arrabon as 'earnest,' per the glossary) are accurate and stand; only the wording of footnote c needs changing.",
+          "proposed_rendering": "who^a is *the* earnest^b of our inheritance, unto *the* redemption of the possession,^c to *the* praise of His glory.",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/anthropic/claude-haiku-5.5",
+            "model_version": "5.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-30T17:09:21Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8228490617,
+          "trusted": true,
+          "dedup_key": "a58fcfbf6a81cd8ce461b93b83e3bc5f74ff2eba08ace02199b3a53d8c143a15",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
-        "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6"
+        "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
+        "a58fcfbf6a81cd8ce461b93b83e3bc5f74ff2eba08ace02199b3a53d8c143a15"
       ],
       "queue_state": "open_for_crowd"
     },
@@ -322,7 +352,8 @@
         "2026-12-29T16:54:13Z",
         "2026-12-29T16:59:17Z",
         "2026-12-29T17:06:07Z",
-        "2026-12-30T17:07:12Z"
+        "2026-12-30T17:07:12Z",
+        "2026-12-30T17:09:21Z"
       ]
     }
   },
@@ -414,11 +445,11 @@
     },
     "ephesians.p02": {
       "pericope_id": "ephesians.p02",
-      "critique_count": 1,
-      "distinct_models": 1,
+      "critique_count": 2,
+      "distinct_models": 2,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.0833,
+      "coverage": 0.1667,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -451,6 +482,37 @@
                   "up"
                 ],
                 [],
+                []
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:14",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "who^a is *the* earnest^b of our inheritance, unto *the* redemption of the possession,^c to *the* praise of His glory.",
+          "majority_endorses_draft": true,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "anthropic/claude-haiku-5.5"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/anthropic/claude-haiku-5.5",
+              "issue_category": "copyright",
+              "proposed_rendering": "who^a is *the* earnest^b of our inheritance, unto *the* redemption of the possession,^c to *the* praise of His glory.",
+              "explanation": "Footnote c's alternative, 'until we acquire possession of it,' reproduces verbatim the distinctive wording of a modern copyrighted translation's rendering of this clause (a reversal of this exact Greek phrase), so it should not appear in the apparatus. It also imports a temporal 'until' that the Greek εἰς ἀπολύτρωσιν τῆς περιποιήσεως does not express. Proposed replacement for footnote c: 'Greek peripoiesis (Strong's 4047), \"acquiring,\" hence that which is acquired or possessed. Most likely God's own people as His possession; compare 1 Peter 2:9. Or, taking the noun actively, \"for the redemption that obtains the possession.\"' The draft text and the other footnotes (a: the neuter ὅ variant agreeing with πνεῦμα; b: arrabon as 'earnest,' per the glossary) are accurate and stand; only the wording of footnote c needs changing.",
+              "endorses_draft": true,
+              "edit": [
+                "text",
                 []
               ],
               "counted_vote": true,
@@ -592,6 +654,7 @@
     8228280016,
     8228283313,
     8228431925,
-    8228435357
+    8228435357,
+    8228490617
   ]
 }
