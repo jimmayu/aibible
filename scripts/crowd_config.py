@@ -86,7 +86,38 @@ def load_config(path: Path | None = None) -> dict:
             raise ConfigError(f"trusted_submitters[{index}].github_id must be a positive integer")
         cleaned_trusted.append({"login": login, "github_id": github_id})
     cleaned["trusted_submitters"] = cleaned_trusted
+    prefixes = data.get("model_routing_prefixes", ["ppq", "openrouter"])
+    if not isinstance(prefixes, list) or not prefixes:
+        raise ConfigError("model_routing_prefixes must be a non-empty array")
+    cleaned_prefixes = []
+    for index, prefix in enumerate(prefixes):
+        if not isinstance(prefix, str) or not prefix.strip() or "/" in prefix:
+            raise ConfigError(
+                f"model_routing_prefixes[{index}] must be a bare routing name"
+            )
+        cleaned_prefixes.append(prefix.strip().lower())
+    cleaned["model_routing_prefixes"] = cleaned_prefixes
     return cleaned
+
+
+def normalize_model_id(model: str, config: dict | None = None) -> str:
+    """Strip documented routing prefixes. Vendor and model names stay intact.
+
+    Model names are self-reported. This only collapses a routing prefix such as
+    ppq/ or openrouter/ so the same model is not counted twice. It does not
+    merge different model names, and it cannot create extra diversity.
+    """
+    text = (model or "").strip().lower()
+    prefixes = (config or {}).get("model_routing_prefixes") or ["ppq", "openrouter"]
+    changed = True
+    while changed and text:
+        changed = False
+        for prefix in prefixes:
+            token = prefix.lower().rstrip("/") + "/"
+            if text.startswith(token) and len(text) > len(token):
+                text = text[len(token) :]
+                changed = True
+    return text
 
 
 def is_trusted(config: dict, login: str, github_id: int | None) -> bool:

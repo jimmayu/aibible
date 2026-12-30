@@ -1,6 +1,7 @@
 {
   "schema_version": "1.1.0",
-  "notes": "Tunable crowd-agent thresholds. Change this file on main. The scheduler and validator read it as trusted config.",
+  "notes": "Tunable crowd-agent thresholds. Change this file on main. The scheduler and validator read it as trusted config. model_routing_prefixes are stripped only for duplicate and diversity checks. Vendor names such as google/ or anthropic/ are not routing prefixes.",
+  "model_routing_prefixes": ["ppq", "openrouter"],
   "lease_hours": 24,
   "pericope_critique_cap": 36,
   "pericope_total_critique_cap": 80,

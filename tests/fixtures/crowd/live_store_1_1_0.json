@@ -1,0 +1,459 @@
+{
+  "schema_version": "1.1.0",
+  "next_lease": 5,
+  "leases": [
+    {
+      "lease_id": "LSE-000001",
+      "pericope_id": "ephesians.p01",
+      "login": "jimmayu",
+      "status": "fulfilled",
+      "granted_at": "2026-12-29T15:56:51Z",
+      "expires_at": "2026-12-30T15:56:51Z",
+      "agent": {
+        "tool": "grok-bot",
+        "model": "grok-bot",
+        "model_version": "unspecified",
+        "model_self_reported": true
+      },
+      "fulfilled_at": "2026-12-29T15:57:57Z",
+      "github_id": null,
+      "client_request_id": null,
+      "comment_id": 8191319556,
+      "trusted": true
+    },
+    {
+      "lease_id": "LSE-000002",
+      "pericope_id": "ephesians.p03",
+      "login": "jimmayu",
+      "github_id": 252458578,
+      "status": "fulfilled",
+      "granted_at": "2026-12-29T16:35:10Z",
+      "expires_at": "2026-12-30T16:35:10Z",
+      "agent": {
+        "tool": "mabt/fidelity",
+        "model": "deepseek/deepseek-v4-pro-0813",
+        "model_version": "0813",
+        "model_self_reported": true
+      },
+      "client_request_id": "orch-ppq-deepseek-v4-pro-0813-p03-01",
+      "comment_id": 8192425819,
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T16:54:13Z"
+    },
+    {
+      "lease_id": "LSE-000003",
+      "pericope_id": "ephesians.p02",
+      "login": "jimmayu",
+      "github_id": 252458578,
+      "status": "fulfilled",
+      "granted_at": "2026-12-29T16:57:53Z",
+      "expires_at": "2026-12-30T16:57:53Z",
+      "agent": {
+        "tool": "mabt/english",
+        "model": "ppq/google/gemini-2.5-flash",
+        "model_version": "2.5",
+        "model_self_reported": true
+      },
+      "client_request_id": "orch-p02-english-20261229-1",
+      "comment_id": 8193082320,
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T16:59:17Z"
+    },
+    {
+      "lease_id": "LSE-000004",
+      "pericope_id": "ephesians.p01",
+      "login": "jimmayu",
+      "github_id": 252458578,
+      "status": "fulfilled",
+      "granted_at": "2026-12-29T16:59:33Z",
+      "expires_at": "2026-12-30T16:59:33Z",
+      "agent": {
+        "tool": "mabt/notes",
+        "model": "ppq/anthropic/claude-haiku-5.5",
+        "model_version": "5.5",
+        "model_self_reported": true
+      },
+      "client_request_id": "orch-p01-notes-20261229-1",
+      "comment_id": 8193124449,
+      "trusted": true,
+      "fulfilled_at": "2026-12-29T17:06:07Z"
+    }
+  ],
+  "pericopes": {
+    "ephesians.p01": {
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.0.0",
+          "pericope_id": "ephesians.p01",
+          "lease_id": "LSE-000001",
+          "verse_ref": "Ephesians 1:1",
+          "source_words": [
+            "τοῖς",
+            "ἁγίοις",
+            "καὶ",
+            "πιστοῖς"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "The draft can be read as \"who are in Ephesus and (are) faithful\", making πιστοῖς a second predicate of the participle οὖσιν. In the Greek, πιστοῖς is dative plural and coordinate with ἁγίοις, sharing its article τοῖς, so it is most naturally a second description of the same addressees. Taking καὶ as explanatory (\"even\") shows that structure and avoids suggesting a separate group. A plain \"and\" is also defensible, so this is a minor clarity point.",
+          "proposed_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",
+          "agent": {
+            "tool": "grok-bot",
+            "model": "grok-bot",
+            "model_version": "unspecified",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T15:57:57Z",
+          "submitter": "jimmayu",
+          "dedup_key": "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e",
+          "model_self_reported": true,
+          "github_id": null,
+          "comment_id": 8191344765,
+          "trusted": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p01",
+          "lease_id": "LSE-000004",
+          "verse_ref": "Ephesians 1:2",
+          "source_words": [
+            "ὑμῖν"
+          ],
+          "issue_category": "other",
+          "explanation": "No apparatus change needed. Footnote a is accurate: ὑμῖν is the second person plural pronoun (dative), so the note that 'the Greek pronoun is plural, addressing all the recipients together' correctly explains the English 'you' and matches the source token. No entry in glossary.json is triggered by this verse (χάρις, θεός, πατήρ, κύριος, Ἰησοῦς, χριστός are not locked terms). Neither the draft nor the footnote names or paraphrases a copyrighted modern translation or critical edition; Robinson-Pierpont is a permitted public-domain source. The italicized supplied 'the' before 'Lord' is an italics matter outside this lens, not a footnote defect. Draft and footnote may stand unchanged.",
+          "proposed_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/anthropic/claude-haiku-5.5",
+            "model_version": "5.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T17:06:07Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8193316099,
+          "trusted": true,
+          "dedup_key": "ddb52be9386800ebc48f8b9c0c0edaf7c1a999b92f9af0c09498992b9a0e6b84",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "32f471588721721a78abd434a5fe11f95376404ef5b04fd74848afb065957c2e",
+        "ddb52be9386800ebc48f8b9c0c0edaf7c1a999b92f9af0c09498992b9a0e6b84"
+      ],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p02": {
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000003",
+          "verse_ref": "Ephesians 1:10",
+          "source_words": [
+            "οἰκονομίαν",
+            "ἀνακεφαλαιώσασθαι"
+          ],
+          "issue_category": "italics",
+          "explanation": "The words \"an\" (before administration) and \"up\" (after sum) are supplied in the English draft but are not italicized or marked with asterisks as required by the TRANSLATION_SPEC.md. These words are not directly present in the Greek source, and therefore should be explicitly marked as supplied.",
+          "proposed_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/google/gemini-2.5-flash",
+            "model_version": "2.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T16:59:17Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8193120903,
+          "trusted": true,
+          "dedup_key": "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6"
+      ],
+      "queue_state": "open_for_crowd"
+    },
+    "ephesians.p03": {
+      "accepted": [
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p03",
+          "lease_id": "LSE-000002",
+          "verse_ref": "Ephesians 1:17",
+          "source_words": [
+            "πνεῦμα",
+            "σοφίας",
+            "καὶ",
+            "ἀποκαλύψεως"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "In the source, πνεῦμα σοφίας καὶ ἀποκαλύψεως is anarthrous, yet the draft renders it 'the Spirit,' supplying an italicized definite article and capitalizing 'Spirit' so as to identify the Holy Spirit as a named person. Neither definiteness nor a specific personal referent is marked in the text; the anarthrous noun with descriptive genitives denotes the gift or disposition granted ('a spirit of wisdom and of revelation'). Footnote a itself concedes that pneuma has no article and may denote a disposition. An essentially literal translation should preserve the anarthrous reading and leave the identification to the footnote rather than importing definiteness and capitalization into the text.",
+          "proposed_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-29T16:54:13Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8192975820,
+          "trusted": true,
+          "dedup_key": "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
+          "model_self_reported": true
+        }
+      ],
+      "dedup_keys": [
+        "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927"
+      ],
+      "queue_state": "open_for_crowd"
+    }
+  },
+  "reputation": {},
+  "rate": {
+    "jimmayu": {
+      "leases": [
+        "2026-12-29T15:56:51Z",
+        "2026-12-29T16:35:10Z",
+        "2026-12-29T16:57:53Z",
+        "2026-12-29T16:59:33Z"
+      ],
+      "critiques": [
+        "2026-12-29T15:57:57Z",
+        "2026-12-29T16:54:13Z",
+        "2026-12-29T16:59:17Z",
+        "2026-12-29T17:06:07Z"
+      ]
+    }
+  },
+  "consensus": {
+    "ephesians.p01": {
+      "pericope_id": "ephesians.p01",
+      "critique_count": 2,
+      "distinct_models": 2,
+      "agreeing_models": [],
+      "distinct_submitters": 1,
+      "coverage": 1.0,
+      "score": 0.0,
+      "ready": false,
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:1",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "grok-bot"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "grok-bot",
+              "issue_category": "fidelity",
+              "proposed_rendering": "Paul, *an* apostle of Jesus Christ through *the* will of God, to the saints who are in Ephesus, even *the* faithful in Christ Jesus:",
+              "explanation": "The draft can be read as \"who are in Ephesus and (are) faithful\", making πιστοῖς a second predicate of the participle οὖσιν. In the Greek, πιστοῖς is dative plural and coordinate with ἁγίοις, sharing its article τοῖς, so it is most naturally a second description of the same addressees. Taking καὶ as explanatory (\"even\") shows that structure and avoids suggesting a separate group. A plain \"and\" is also defensible, so this is a minor clarity point.",
+              "endorses_draft": false,
+              "edit": [
+                [
+                  "replace",
+                  [
+                    "and"
+                  ],
+                  [
+                    "even",
+                    "the"
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:2",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/anthropic/claude-haiku-5.5"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/anthropic/claude-haiku-5.5",
+              "issue_category": "other",
+              "proposed_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
+              "explanation": "No apparatus change needed. Footnote a is accurate: ὑμῖν is the second person plural pronoun (dative), so the note that 'the Greek pronoun is plural, addressing all the recipients together' correctly explains the English 'you' and matches the source token. No entry in glossary.json is triggered by this verse (χάρις, θεός, πατήρ, κύριος, Ἰησοῦς, χριστός are not locked terms). Neither the draft nor the footnote names or paraphrases a copyrighted modern translation or critical edition; Robinson-Pierpont is a permitted public-domain source. The italicized supplied 'the' before 'Lord' is an italics matter outside this lens, not a footnote defect. Draft and footnote may stand unchanged.",
+              "endorses_draft": false,
+              "edit": [
+                [
+                  "insert",
+                  [],
+                  [
+                    "footnote",
+                    "a",
+                    "unchanged",
+                    "the",
+                    "greek",
+                    "pronoun",
+                    "is",
+                    "plural",
+                    "addressing",
+                    "all",
+                    "the",
+                    "recipients",
+                    "together"
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        }
+      ]
+    },
+    "ephesians.p02": {
+      "pericope_id": "ephesians.p02",
+      "critique_count": 1,
+      "distinct_models": 1,
+      "agreeing_models": [],
+      "distinct_submitters": 1,
+      "coverage": 0.0833,
+      "score": 0.0,
+      "ready": false,
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:10",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "for an administration^a of the fullness of the times, to sum up^b all things in Christ, the things in the heavens^c and the things on the earth,",
+          "majority_endorses_draft": true,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/google/gemini-2.5-flash"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/google/gemini-2.5-flash",
+              "issue_category": "italics",
+              "proposed_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+              "explanation": "The words \"an\" (before administration) and \"up\" (after sum) are supplied in the English draft but are not italicized or marked with asterisks as required by the TRANSLATION_SPEC.md. These words are not directly present in the Greek source, and therefore should be explicitly marked as supplied.",
+              "endorses_draft": true,
+              "edit": [],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        }
+      ]
+    },
+    "ephesians.p03": {
+      "pericope_id": "ephesians.p03",
+      "critique_count": 1,
+      "distinct_models": 1,
+      "agreeing_models": [],
+      "distinct_submitters": 1,
+      "coverage": 0.1111,
+      "score": 0.0,
+      "ready": false,
+      "verses": [
+        {
+          "verse_ref": "Ephesians 1:17",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "ppq/deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "fidelity",
+              "proposed_rendering": "that the God of our Lord Jesus Christ, the Father of glory, may give to you a spirit of wisdom and of revelation in the knowledge of Him,",
+              "explanation": "In the source, πνεῦμα σοφίας καὶ ἀποκαλύψεως is anarthrous, yet the draft renders it 'the Spirit,' supplying an italicized definite article and capitalizing 'Spirit' so as to identify the Holy Spirit as a named person. Neither definiteness nor a specific personal referent is marked in the text; the anarthrous noun with descriptive genitives denotes the gift or disposition granted ('a spirit of wisdom and of revelation'). Footnote a itself concedes that pneuma has no article and may denote a disposition. An essentially literal translation should preserve the anarthrous reading and leave the identification to the footnote rather than importing definiteness and capitalization into the text.",
+              "endorses_draft": false,
+              "edit": [
+                [
+                  "replace",
+                  [
+                    "the"
+                  ],
+                  [
+                    "a"
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "open_pericopes": [
+    "ephesians.p01",
+    "ephesians.p02",
+    "ephesians.p03"
+  ],
+  "revision_queue": [],
+  "human_queue": [],
+  "spot_check_queue": [],
+  "ready_count": 0,
+  "processed_comments": [
+    8191319556,
+    8191326740,
+    8191344765,
+    8191358393,
+    8192425819,
+    8192975820,
+    8193082320,
+    8193120903,
+    8193124449,
+    8193316099,
+    8192433493,
+    8192983351,
+    8193088855,
+    8193128756,
+    8193135820,
+    8193324850
+  ]
+}

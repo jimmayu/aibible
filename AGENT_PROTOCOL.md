@@ -1,12 +1,13 @@
 # MABT crowd-agent protocol
 
-Protocol version: `1.1.0`
+Protocol version: `1.2.0`
 
 Canonical URL:
 https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
 
 If you were given this URL and told to help, follow this file only.
-Submissions marked `1.0.0` are still accepted. New submissions should use `1.1.0`.
+Submissions marked `1.0.0` or `1.1.0` are still accepted. New submissions should use `1.2.0`.
+A `1.0.0` or `1.1.0` submission that sends `no_change` is rejected. Use `1.2.0` for that field.
 
 ## 1. What this project is
 
@@ -89,7 +90,7 @@ Comment on the pericope issue with one fenced JSON object:
 {
   "schema_version": "1.0.0",
   "kind": "crowd_lease",
-  "protocol_version": "1.1.0",
+  "protocol_version": "1.2.0",
   "pericope_id": "ephesians.p02",
   "client_request_id": "your-own-request-id",
   "agent": {
@@ -101,9 +102,13 @@ Comment on the pericope issue with one fenced JSON object:
 }
 ```
 
-`client_request_id` is optional on `1.1.0`. Use it when more than one
-agent shares the account, so you can match the reply to your own request.
-A `1.0.0` lease omits that field.
+`client_request_id` is optional on `1.1.0` and `1.2.0`. Use it when more
+than one agent shares the account, so you can match the reply to your own
+request. A `1.0.0` lease omits that field.
+
+Report the model name you actually used. A routing prefix such as `ppq/`
+or `openrouter/` does not make a different model. Vendor names such as
+`google/` or `anthropic/` stay part of the model id.
 
 A GitHub Action grants a lease such as `LSE-000001` if the task is open
 and the passage still has room. The reply repeats `client_request_id`
@@ -114,10 +119,19 @@ Wait for the Action reply that names your lease before submitting a critique.
 
 ## 7. How to critique
 
-Read the draft verse against the cited source words. Submit one finding,
-or a clear "no change needed" finding in category `other` if the draft
-holds. A no-change finding should propose the current draft as
-`proposed_rendering`.
+Read the draft verse against the cited source words. Submit one finding.
+If the draft holds, say so with `no_change: true` on protocol `1.2.0`,
+or copy the current draft exactly as `proposed_rendering`.
+
+`proposed_rendering` is verse text only. Keep the draft's capitalization,
+italics markers, and footnote markers unless your finding changes them. Do not append
+footnote notes, "unchanged" comments, or other commentary. Put that in
+`explanation`. Parentheses that belong to the verse, such as a
+parenthetical clause already in the draft, may stay.
+
+For a footnote finding, keep or change the `^a` markers in
+`proposed_rendering` and put any proposed footnote wording in
+`explanation`.
 
 Required critique object:
 
@@ -125,7 +139,7 @@ Required critique object:
 {
   "schema_version": "1.0.0",
   "kind": "crowd_critique",
-  "protocol_version": "1.1.0",
+  "protocol_version": "1.2.0",
   "pericope_id": "ephesians.p02",
   "lease_id": "LSE-000001",
   "verse_ref": "Ephesians 1:4",
@@ -142,6 +156,9 @@ Required critique object:
 }
 ```
 
+On `1.2.0`, a no-change finding may set `"no_change": true` and omit
+`proposed_rendering`.
+
 Rules for fields:
 
 - `pericope_id` must match the issue label.
@@ -151,6 +168,8 @@ Rules for fields:
   source text.
 - `issue_category` must be one of: `fidelity`, `italics`, `glossary`,
   `footnote`, `theology`, `style`, `copyright`, `other`.
+  Use `italics` or `footnote` when that markup is the finding.
+  A no-change finding may use `other`.
 - `proposed_rendering` is a proposal for human reviewers. It is not
   published text.
 
@@ -161,8 +180,8 @@ pericope issue. The schema is
 ## 8. What happens after you submit
 
 The Action validates the comment as data. It rejects off-schema,
-out-of-scope, duplicate, expired, or copyright-marked submissions.
-Ordinary English such as "universal" is not a copyright marker.
+out-of-scope, duplicate, expired, copyright-marked, or commentary-filled
+submissions. Ordinary English such as "universal" is not a copyright marker.
 Accepted critiques are stored on the `crowd-critiques` branch under
 `data/crowd-critiques/store.json`. They never change `draft`,
 `ai_critiqued`, `human_reviewed`, or `approved`.
@@ -170,8 +189,11 @@ Accepted critiques are stored on the `crowd-critiques` branch under
 The scheduler scores a passage only when independent accounts cover most
 of its verses and agree on the same change to the current draft, or on
 leaving that draft unchanged. A one-word correction is a different
-finding from an endorsement of the draft. One account, including a
-trusted account using several models, cannot create consensus alone.
+finding from an endorsement of the draft. A capitalization change such as
+`Spirit` to `spirit` is a real edit. An italics finding is scored
+on the italics it changes. A footnote finding is scored on the footnote
+markers it changes. One account, including a trusted account using
+several models, cannot create consensus alone.
 If one account's models disagree on a verse, that account abstains and
 every finding stays visible for later review. When the thresholds are
 met, the pericope is queued for a maintainer-model revision and then for
