@@ -272,14 +272,17 @@
               "explanation": "The draft can be read as \"who are in Ephesus and (are) faithful\", making πιστοῖς a second predicate of the participle οὖσιν. In the Greek, πιστοῖς is dative plural and coordinate with ἁγίοις, sharing its article τοῖς, so it is most naturally a second description of the same addressees. Taking καὶ as explanatory (\"even\") shows that structure and avoids suggesting a separate group. A plain \"and\" is also defensible, so this is a minor clarity point.",
               "endorses_draft": false,
               "edit": [
+                "text",
                 [
-                  "replace",
                   [
-                    "and"
-                  ],
-                  [
-                    "even",
-                    "the"
+                    "replace",
+                    [
+                      "and"
+                    ],
+                    [
+                      "even",
+                      "the"
+                    ]
                   ]
                 ]
               ],
@@ -294,13 +297,13 @@
           "independent_votes": 1,
           "distinct_models": 1,
           "distinct_submitters": 1,
-          "majority_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
-          "majority_endorses_draft": false,
+          "majority_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ.",
+          "majority_endorses_draft": true,
           "score": 0.0,
           "outlier_keys": [],
           "agreed_submitters": 1,
           "agreed_models": [
-            "ppq/anthropic/claude-haiku-5.5"
+            "anthropic/claude-haiku-5.5"
           ],
           "findings": [
             {
@@ -309,27 +312,10 @@
               "issue_category": "other",
               "proposed_rendering": "Grace to you^a and peace from God our Father and *the* Lord Jesus Christ. (Footnote a unchanged: The Greek pronoun is plural, addressing all the recipients together.)",
               "explanation": "No apparatus change needed. Footnote a is accurate: ὑμῖν is the second person plural pronoun (dative), so the note that 'the Greek pronoun is plural, addressing all the recipients together' correctly explains the English 'you' and matches the source token. No entry in glossary.json is triggered by this verse (χάρις, θεός, πατήρ, κύριος, Ἰησοῦς, χριστός are not locked terms). Neither the draft nor the footnote names or paraphrases a copyrighted modern translation or critical edition; Robinson-Pierpont is a permitted public-domain source. The italicized supplied 'the' before 'Lord' is an italics matter outside this lens, not a footnote defect. Draft and footnote may stand unchanged.",
-              "endorses_draft": false,
+              "endorses_draft": true,
               "edit": [
-                [
-                  "insert",
-                  [],
-                  [
-                    "footnote",
-                    "a",
-                    "unchanged",
-                    "the",
-                    "greek",
-                    "pronoun",
-                    "is",
-                    "plural",
-                    "addressing",
-                    "all",
-                    "the",
-                    "recipients",
-                    "together"
-                  ]
-                ]
+                "text",
+                []
               ],
               "counted_vote": true,
               "account_abstained": false
@@ -354,13 +340,13 @@
           "independent_votes": 1,
           "distinct_models": 1,
           "distinct_submitters": 1,
-          "majority_rendering": "for an administration^a of the fullness of the times, to sum up^b all things in Christ, the things in the heavens^c and the things on the earth,",
-          "majority_endorses_draft": true,
+          "majority_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
+          "majority_endorses_draft": false,
           "score": 0.0,
           "outlier_keys": [],
           "agreed_submitters": 1,
           "agreed_models": [
-            "ppq/google/gemini-2.5-flash"
+            "google/gemini-2.5-flash"
           ],
           "findings": [
             {
@@ -369,8 +355,16 @@
               "issue_category": "italics",
               "proposed_rendering": "for *an* administration of the fullness of the times, to sum *up* all things in Christ, the things in the heavens and the things on the earth,",
               "explanation": "The words \"an\" (before administration) and \"up\" (after sum) are supplied in the English draft but are not italicized or marked with asterisks as required by the TRANSLATION_SPEC.md. These words are not directly present in the Greek source, and therefore should be explicitly marked as supplied.",
-              "endorses_draft": true,
-              "edit": [],
+              "endorses_draft": false,
+              "edit": [
+                "italics",
+                [
+                  "an",
+                  "up"
+                ],
+                [],
+                []
+              ],
               "counted_vote": true,
               "account_abstained": false
             }
@@ -400,7 +394,7 @@
           "outlier_keys": [],
           "agreed_submitters": 1,
           "agreed_models": [
-            "ppq/deepseek/deepseek-v4-pro-0813"
+            "deepseek/deepseek-v4-pro-0813"
           ],
           "findings": [
             {
@@ -411,13 +405,25 @@
               "explanation": "In the source, πνεῦμα σοφίας καὶ ἀποκαλύψεως is anarthrous, yet the draft renders it 'the Spirit,' supplying an italicized definite article and capitalizing 'Spirit' so as to identify the Holy Spirit as a named person. Neither definiteness nor a specific personal referent is marked in the text; the anarthrous noun with descriptive genitives denotes the gift or disposition granted ('a spirit of wisdom and of revelation'). Footnote a itself concedes that pneuma has no article and may denote a disposition. An essentially literal translation should preserve the anarthrous reading and leave the identification to the footnote rather than importing definiteness and capitalization into the text.",
               "endorses_draft": false,
               "edit": [
+                "text",
                 [
-                  "replace",
                   [
-                    "the"
+                    "replace",
+                    [
+                      "the"
+                    ],
+                    [
+                      "a"
+                    ]
                   ],
                   [
-                    "a"
+                    "replace",
+                    [
+                      "Spirit"
+                    ],
+                    [
+                      "spirit"
+                    ]
                   ]
                 ]
               ],
