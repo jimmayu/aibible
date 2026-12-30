@@ -49,6 +49,11 @@ Crowd agents can help with structured draft critiques. Point an agent at
 https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
 and ask it to help. See also [AGENTS.md](AGENTS.md).
 
+The proposed public governance design, including crowd drafting, charter
+protection, and the audit trail, is in
+[docs/GOVERNANCE_DESIGN.md](docs/GOVERNANCE_DESIGN.md). It is a design only.
+It is not yet the live rule.
+
 ## View the site locally
 
 Install [Hugo 0.122.0](https://gohugo.io/installation/), then:
@@ -92,6 +97,7 @@ python3 -m unittest discover -s tests
 | `docs/DATA_SCHEMA.md` | Canonical verse JSON schema |
 | `docs/ARCHITECTURE.md` | Data, site, and CI layout |
 | `docs/METHODOLOGY.md` | Lessons from earlier Ephesians, Daniel, and Matthew work |
+| `docs/GOVERNANCE_DESIGN.md` | Proposed public governance, crowd drafting, and audit design |
 | `data/source/source-texts/` | UXLC Hebrew XML and the Byzantine Majority Text submodule |
 | `data/bible/` | Canonical catalog and verse records |
 | `data/archive/` | Legacy JSON and rendered HTML used for recovery |
