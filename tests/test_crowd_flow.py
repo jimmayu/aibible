@@ -159,8 +159,8 @@ class CrowdFlowTests(unittest.TestCase):
             "Ephesians 1:12": "that we should be to the praise of his glory",
         }
         close = {
-            "Ephesians 1:4": "Just as he chose us in him before the foundation of the world.",
-            "Ephesians 1:5": "Having predestined us for adoption as sons through Jesus Christ.",
+            "Ephesians 1:4": "just as he chose us in him before the foundation of the world.",
+            "Ephesians 1:5": "having predestined us for adoption as sons through Jesus Christ.",
         }
         for login, items in plan.items():
             for verse_ref, model in items:
@@ -1261,7 +1261,10 @@ class CrowdFlowTests(unittest.TestCase):
         self.assertFalse(consensus.endorses_draft(stored, draft, self.config))
         self.assertEqual(
             consensus.edit_signature(stored["proposed_rendering"], draft),
-            (("replace", ("the",), ("a",)),),
+            (
+                ("replace", ("the",), ("a",)),
+                ("replace", ("Spirit",), ("spirit",)),
+            ),
         )
         marker_only = dict(stored)
         marker_only["proposed_rendering"] = (
@@ -1373,6 +1376,74 @@ class CrowdFlowTests(unittest.TestCase):
             consensus.draft_text_for("Ephesians 1:4"),
         )
         self.assertEqual(scored["distinct_models"], 1)
+
+    def _p17_critique(self, submitter, model, rendering, explanation):
+        return {
+            "submitter": submitter,
+            "agent": {"model": model},
+            "issue_category": "fidelity",
+            "explanation": explanation,
+            "proposed_rendering": rendering,
+            "dedup_key": submitter + model,
+            "verse_ref": "Ephesians 1:17",
+            "lease_id": "LSE-000001",
+        }
+
+    def test_capitalization_only_fix_is_not_an_endorsement(self):
+        draft = consensus.draft_text_for("Ephesians 1:17")
+        fix = draft.replace("Spirit", "spirit")
+        explanation = "The anarthrous noun should not be capitalized as a divine name here."
+        caps = self._p17_critique("ann", "model-a", fix, explanation)
+        endorsement = self._p17_critique(
+            "ben",
+            "model-b",
+            draft,
+            "No change needed. The draft already follows the Greek of this verse.",
+        )
+        self.assertFalse(consensus.endorses_draft(caps, draft, self.config))
+        self.assertTrue(consensus.endorses_draft(endorsement, draft, self.config))
+        self.assertFalse(consensus.findings_agree(caps, endorsement, draft, self.config))
+        mixed = consensus.score_verse(
+            "Ephesians 1:17", [caps, endorsement], {}, self.config, draft
+        )
+        self.assertLess(mixed["agreed_submitters"], 2)
+        self.assertLess(mixed["score"], 1.0)
+        unanimous = consensus.score_verse(
+            "Ephesians 1:17",
+            [
+                caps,
+                self._p17_critique("ben", "model-b", fix, explanation),
+                self._p17_critique("cam", "model-c", fix, explanation),
+            ],
+            {},
+            self.config,
+            draft,
+        )
+        self.assertEqual(unanimous["score"], 1.0)
+        self.assertEqual(unanimous["agreed_submitters"], 3)
+        self.assertFalse(unanimous["majority_endorses_draft"])
+        self.assertIn("spirit", unanimous["majority_rendering"])
+        self.assertNotEqual(unanimous["majority_rendering"], draft)
+        self.assertEqual(
+            consensus.edit_signature(fix, draft),
+            (("replace", ("Spirit",), ("spirit",)),),
+        )
+
+    def test_restructured_sentence_initial_capital_is_not_a_false_edit(self):
+        draft = consensus.draft_text_for("Ephesians 1:10")
+        restructured = draft.replace("times, to sum", "times. To sum")
+        self.assertNotEqual(restructured, draft)
+        self.assertEqual(consensus.edit_signature(restructured, draft), ())
+        critique = {
+            "issue_category": "fidelity",
+            "proposed_rendering": restructured,
+        }
+        self.assertTrue(consensus.endorses_draft(critique, draft, self.config))
+        spirit_draft = consensus.draft_text_for("Ephesians 1:17")
+        self.assertEqual(
+            consensus.edit_signature(spirit_draft.replace("Spirit", "spirit"), spirit_draft),
+            (("replace", ("Spirit",), ("spirit",)),),
+        )
 
     def test_gitleaks_exception_is_limited_to_the_live_store_fixture(self):
         text = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")

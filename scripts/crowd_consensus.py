@@ -45,16 +45,77 @@ def overlap(left: str, right: str) -> float:
     return len(a & b) / len(a | b)
 
 
+SENTENCE_END_RE = re.compile(r"[.!?]")
+
+
+def cased_tokens(text: str) -> list[tuple[str, bool]]:
+    """Return case-preserving word tokens and whether each starts a sentence.
+
+    Footnote markers and italics asterisks are removed first. A token starts
+    a sentence when it is the first word, or when the previous word was
+    followed by '.', '?', or '!'.
+    """
+    cleaned = FOOTNOTE_RE.sub(" ", text or "").replace("*", " ")
+    tokens: list[tuple[str, bool]] = []
+    word: list[str] = []
+    sentence_initial = True
+    pending_break = False
+
+    def flush() -> None:
+        nonlocal word, sentence_initial, pending_break
+        if not word:
+            return
+        tokens.append(("".join(word), sentence_initial))
+        word = []
+        sentence_initial = pending_break
+        pending_break = False
+
+    for char in cleaned:
+        if char.isalnum():
+            if not word and pending_break:
+                sentence_initial = True
+                pending_break = False
+            word.append(char)
+            continue
+        flush()
+        if SENTENCE_END_RE.match(char):
+            pending_break = True
+            sentence_initial = True
+    flush()
+    return tokens
+
+
 def edit_signature(rendering: str, draft_text: str) -> tuple:
-    """Return the draft-relative edits in a proposed rendering."""
-    draft_tokens = token_list(draft_text)
-    proposed_tokens = token_list(rendering)
-    matcher = SequenceMatcher(a=draft_tokens, b=proposed_tokens, autojunk=False)
+    """Return the draft-relative edits in a proposed rendering.
+
+    Capitalization counts. A case change is ignored only when the same word
+    is sentence-initial in one text and not the other, which can happen when
+    a critique restructures sentence boundaries.
+    """
+    draft_tokens = cased_tokens(draft_text)
+    proposed_tokens = cased_tokens(rendering)
+    draft_words = [token.lower() for token, _initial in draft_tokens]
+    proposed_words = [token.lower() for token, _initial in proposed_tokens]
+    matcher = SequenceMatcher(a=draft_words, b=proposed_words, autojunk=False)
     edits = []
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
         if tag == "equal":
+            for offset in range(i2 - i1):
+                draft_word, draft_initial = draft_tokens[i1 + offset]
+                proposed_word, proposed_initial = proposed_tokens[j1 + offset]
+                if draft_word == proposed_word:
+                    continue
+                if draft_initial != proposed_initial:
+                    continue
+                edits.append(("replace", (draft_word,), (proposed_word,)))
             continue
-        edits.append((tag, tuple(draft_tokens[i1:i2]), tuple(proposed_tokens[j1:j2])))
+        edits.append(
+            (
+                tag,
+                tuple(token for token, _initial in draft_tokens[i1:i2]),
+                tuple(token for token, _initial in proposed_tokens[j1:j2]),
+            )
+        )
     return tuple(edits)
 
 
@@ -101,7 +162,7 @@ def endorses_draft(critique: dict, draft_text: str, config: dict | None = None) 
     if not draft_text:
         return False
     rendering = scoring_rendering(critique, draft_text)
-    if normalize_rendering(rendering) != normalize_rendering(draft_text):
+    if edit_signature(rendering, draft_text):
         return False
     category = critique.get("issue_category") or ""
     if category == "italics":

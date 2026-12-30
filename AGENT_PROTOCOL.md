@@ -123,8 +123,8 @@ Read the draft verse against the cited source words. Submit one finding.
 If the draft holds, say so with `no_change: true` on protocol `1.2.0`,
 or copy the current draft exactly as `proposed_rendering`.
 
-`proposed_rendering` is verse text only. Keep the draft's italics markers
-and footnote markers unless your finding changes them. Do not append
+`proposed_rendering` is verse text only. Keep the draft's capitalization,
+italics markers, and footnote markers unless your finding changes them. Do not append
 footnote notes, "unchanged" comments, or other commentary. Put that in
 `explanation`. Parentheses that belong to the verse, such as a
 parenthetical clause already in the draft, may stay.
@@ -189,7 +189,8 @@ Accepted critiques are stored on the `crowd-critiques` branch under
 The scheduler scores a passage only when independent accounts cover most
 of its verses and agree on the same change to the current draft, or on
 leaving that draft unchanged. A one-word correction is a different
-finding from an endorsement of the draft. An italics finding is scored
+finding from an endorsement of the draft. A capitalization change such as
+`Spirit` to `spirit` is a real edit. An italics finding is scored
 on the italics it changes. A footnote finding is scored on the footnote
 markers it changes. One account, including a trusted account using
 several models, cannot create consensus alone.

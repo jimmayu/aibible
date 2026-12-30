@@ -940,17 +940,22 @@ Crowd submissions still never set `approved`. They also never set
 Each verse gets a score from 0 to 1. For fidelity, glossary, theology,
 style, copyright, and other findings, renderings are normalized by
 removing footnote markers such as `^a`, dropping italics asterisks,
-lowercasing, and treating punctuation as space. Each such critique is
-then compared with the current draft, and the difference is recorded as
-the edits it makes. An italics finding is compared on which words are
-italicized, plus any real word edits. A footnote finding is compared on
-its footnote markers, plus any real word edits. Two findings agree only
-when those category-aware signatures are the same. A one-word correction
-does not agree with an endorsement of the unchanged draft, and two
-different edits at the same spot do not agree.
+and treating punctuation as space. Capitalization is kept, because this
+translation uses it for names, divine pronouns, and `Spirit`. Each such
+critique is then compared with the current draft, and the difference is
+recorded as the edits it makes. A capitalization change counts as a real
+edit. The one exception is a case change on a word that starts a sentence
+in one text and not the other, which can happen when a critique
+restructures sentence boundaries. An italics finding is compared on which
+words are italicized, plus any real word edits. A footnote finding is
+compared on its footnote markers, plus any real word edits. Two findings
+agree only when those category-aware signatures are the same. A one-word
+correction or a capitalization-only fix does not agree with an
+endorsement of the unchanged draft, and two different edits at the same
+spot do not agree.
 
-A fidelity finding endorses the draft only when its normalized rendering
-equals the normalized draft. An italics finding endorses the draft only
+A fidelity finding endorses the draft only when its scored edits are
+empty. An italics finding endorses the draft only
 when the words and the italics both match. A footnote finding endorses
 the draft only when the words and the footnote markers both match.
 `proposed_rendering` must be verse text. Commentary belongs in
@@ -974,8 +979,8 @@ outlier and down-weighted.
 
 A later human decision updates reputation only when the critique's
 category-aware finding matches the accepted text. A critique whose key
-word, italics, or footnote markers differ from that text does not gain
-reputation.
+word, capitalization, italics, or footnote markers differ from that text
+does not gain reputation.
 
 A pericope is ready when all of these are true:
 
