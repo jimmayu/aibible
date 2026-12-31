@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from crowd_config import load_config  # noqa: E402
 from crowd_scheduler import run_schedule  # noqa: E402
+from crowd_tasks import ANY_PERICOPE, BOOTSTRAP_LABEL, issue_is_bot, issue_labels  # noqa: E402
 from validate_crowd_critique import (  # noqa: E402
     ValidationError,
     load_store,
@@ -32,6 +33,10 @@ OPEN_LABEL = "needs-crowd-critique"
 
 def load_event(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def issue_bootstrap(issue: dict) -> bool:
+    return issue_is_bot(issue) and BOOTSTRAP_LABEL in issue_labels(issue)
 
 
 def issue_pericope(issue: dict) -> str | None:
@@ -66,7 +71,8 @@ def plan_from_event(event: dict, store: dict) -> dict:
         return {"action": "ignore", "reason": "bot comment"}
     if not login:
         return {"action": "reject", "reason": "missing GitHub login"}
-    pericope_id = issue_pericope(issue)
+    bootstrap = issue_bootstrap(issue)
+    pericope_id = ANY_PERICOPE if bootstrap else issue_pericope(issue)
     if not pericope_id:
         return {"action": "ignore", "reason": "issue is not an open crowd task"}
     try:
@@ -93,7 +99,10 @@ def plan_from_event(event: dict, store: dict) -> dict:
         }
     result["issue_number"] = issue.get("number")
     result["login"] = login
-    result["pericope_id"] = pericope_id
+    if result.get("action") == "lease":
+        result["pericope_id"] = (result.get("lease") or {}).get("pericope_id") or pericope_id
+    else:
+        result["pericope_id"] = pericope_id
     return result
 
 

@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config  # noqa: E402
 from crowd_issue import bot_opened_crowd_issue, issue_body  # noqa: E402
 from crowd_scheduler import load_pericope_catalog, mark_opened, run_schedule  # noqa: E402
-from crowd_action import issue_pericope, plan_from_event  # noqa: E402
+from crowd_action import issue_bootstrap, issue_pericope, plan_from_event  # noqa: E402
+from crowd_tasks import BOOTSTRAP_LABEL, bootstrap_issue, bootstrap_issue_body  # noqa: E402
 from crowd_workflow import (  # noqa: E402
     BRANCH,
     GitHubError,
@@ -26,6 +27,7 @@ from crowd_workflow import (  # noqa: E402
     comment_for_plan,
     ensure_branch,
     post_comment,
+    publish_task_index,
     read_store,
     write_store,
 )
@@ -50,6 +52,10 @@ def list_open_issues(repo: str, token: str) -> list[dict]:
             break
         page += 1
     return issues
+
+
+def crowd_comment_issue(issue: dict) -> bool:
+    return bool(issue_pericope(issue) or issue_bootstrap(issue))
 
 
 def issue_has_pericope(issue: dict, pericope_id: str) -> bool:
@@ -151,7 +157,7 @@ def mark_legacy_comments_recorded(store: dict, issues: list[dict]) -> set[int]:
     """
     comments = []
     for issue in issues:
-        if not issue_pericope(issue):
+        if not crowd_comment_issue(issue):
             continue
         for comment in issue.get("comments_data") or []:
             if ((comment.get("user") or {}).get("type") == "Bot"):
@@ -241,7 +247,7 @@ def reconcile_unprocessed_comments(
     """Process crowd comments whose workflow run never recorded them."""
     prepared = []
     for issue in issues:
-        if not issue_pericope(issue):
+        if not crowd_comment_issue(issue):
             prepared.append(issue)
             continue
         comments = issue.get("comments_data")
@@ -254,7 +260,7 @@ def reconcile_unprocessed_comments(
     legacy_ids = mark_legacy_comments_recorded(store, prepared)
     plans = []
     for issue in prepared:
-        if not issue_pericope(issue):
+        if not crowd_comment_issue(issue):
             continue
         comments = issue.get("comments_data") or []
         for comment in sorted(comments, key=lambda item: int(item.get("id") or 0)):
@@ -313,6 +319,35 @@ def refresh_issue_bodies(repo: str, token: str, issues: list[dict]) -> list[int]
             raise GitHubError(f"cannot refresh issue {issue['number']}: {result}")
         refreshed.append(int(issue["number"]))
     return refreshed
+
+
+def ensure_bootstrap_issue(repo: str, token: str, issues: list[dict]) -> dict | None:
+    existing = bootstrap_issue(issues)
+    if existing:
+        body = bootstrap_issue_body()
+        if (existing.get("body") or "") != body and isinstance(existing.get("number"), int):
+            status, result = api_request(
+                "PATCH",
+                f"{API}/repos/{repo}/issues/{int(existing['number'])}",
+                token,
+                {"body": body},
+            )
+            if status not in {200, 201}:
+                raise GitHubError(f"cannot refresh bootstrap issue: {result}")
+        return existing
+    status, result = api_request(
+        "POST",
+        f"{API}/repos/{repo}/issues",
+        token,
+        {
+            "title": "Crowd bootstrap: request any open task",
+            "body": bootstrap_issue_body(),
+            "labels": [BOOTSTRAP_LABEL],
+        },
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot open bootstrap issue: {result}")
+    return result if isinstance(result, dict) else None
 
 
 def sync_issue_labels(repo: str, token: str, store: dict) -> None:
@@ -376,8 +411,14 @@ def main() -> int:
             opened.append(item)
         mark_opened(store, opened)
         report = run_schedule(store, config, open_planned=False)
-        refresh_issue_bodies(repo, token, list_open_issues(repo, token))
+        current_issues = list_open_issues(repo, token)
+        refresh_issue_bodies(repo, token, current_issues)
         sync_issue_labels(repo, token, store)
+        bootstrap = ensure_bootstrap_issue(repo, token, current_issues)
+        if bootstrap and not any(
+            issue.get("number") == bootstrap.get("number") for issue in current_issues
+        ):
+            current_issues.append(bootstrap)
         save_store(store_path, store)
         last_error = None
         saved_plans = list(reconciled)
@@ -410,6 +451,13 @@ def main() -> int:
                 save_store(store_path, store)
         if last_error is not None:
             raise last_error
+        publish_task_index(
+            repo,
+            token,
+            store,
+            issues=list_open_issues(repo, token),
+            workdir=workdir,
+        )
         announce_saved_plans(repo, token, saved_plans)
     except Exception as exc:  # noqa: BLE001
         print(f"crowd scheduler failed: {exc}", file=sys.stderr)
