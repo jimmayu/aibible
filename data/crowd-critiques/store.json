@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "next_lease": 10,
+  "next_lease": 11,
   "leases": [
     {
       "lease_id": "LSE-000001",
@@ -172,6 +172,24 @@
       "comment_id": 8257958594,
       "trusted": true,
       "fulfilled_at": "2026-12-31T15:36:16Z"
+    },
+    {
+      "lease_id": "LSE-000010",
+      "pericope_id": "ephesians.p03",
+      "login": "jimmayu",
+      "github_id": 252458578,
+      "status": "active",
+      "granted_at": "2026-12-31T15:36:45Z",
+      "expires_at": "2027-01-01T15:36:45Z",
+      "agent": {
+        "tool": "mabt/notes",
+        "model": "ppq/anthropic/claude-haiku-5.5",
+        "model_version": "5.5",
+        "model_self_reported": true
+      },
+      "client_request_id": "orch-p03-notes-20261231-1",
+      "comment_id": 8258383171,
+      "trusted": true
     }
   ],
   "pericopes": {
@@ -481,7 +499,8 @@
         "2026-12-30T17:01:58Z",
         "2026-12-30T17:07:41Z",
         "2026-12-31T15:20:06Z",
-        "2026-12-31T15:22:12Z"
+        "2026-12-31T15:22:12Z",
+        "2026-12-31T15:36:45Z"
       ],
       "critiques": [
         "2026-12-29T15:57:57Z",
@@ -917,6 +936,7 @@
     8257918810,
     8257962058,
     8257968059,
-    8258366513
+    8258366513,
+    8258383171
   ]
 }
