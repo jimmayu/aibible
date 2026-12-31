@@ -140,7 +140,7 @@
       "pericope_id": "ephesians.p02",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-31T15:20:06Z",
       "expires_at": "2027-01-01T15:20:06Z",
       "agent": {
@@ -151,7 +151,8 @@
       },
       "client_request_id": "orch-p02-fidelity-20261231-1",
       "comment_id": 8257911982,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-31T15:21:57Z"
     }
   ],
   "pericopes": {
@@ -312,12 +313,44 @@
           "trusted": true,
           "dedup_key": "043f19fc7c300e685f22830bb6ebb6257c86c8705bbb9d381aaca3d82dee6ad7",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000008",
+          "verse_ref": "Ephesians 1:7",
+          "source_words": [
+            "ἔχομεν",
+            "τὴν",
+            "ἀπολύτρωσιν",
+            "τῶν",
+            "παραπτωμάτων"
+          ],
+          "issue_category": "other",
+          "explanation": "No change needed. The draft renders the present active indicative first-person plural ἔχομεν as \"we have,\" the articular τὴν ἀπολύτρωσιν as \"redemption\" with the article correctly flagged in footnote a, διὰ τοῦ αἵματος αὐτοῦ as \"through His blood,\" the articular τὴν ἄφεσιν as \"the forgiveness,\" and κατὰ τὸν πλοῦτον τῆς χάριτος αὐτοῦ as \"according to the riches of His grace.\" The supplied \"our\" before \"trespasses\" is properly italicized, reflecting the possessive force of the article τῶν in context. No added, omitted, or shifted wording beyond the flagged article and the italicized supplied possessive.",
+          "proposed_rendering": "in whom we have redemption^a through His blood, the forgiveness of *our* trespasses, according to the riches of His grace,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-31T15:21:57Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8257955967,
+          "trusted": true,
+          "dedup_key": "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
         "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
         "a58fcfbf6a81cd8ce461b93b83e3bc5f74ff2eba08ace02199b3a53d8c143a15",
-        "043f19fc7c300e685f22830bb6ebb6257c86c8705bbb9d381aaca3d82dee6ad7"
+        "043f19fc7c300e685f22830bb6ebb6257c86c8705bbb9d381aaca3d82dee6ad7",
+        "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488"
       ],
       "queue_state": "open_for_crowd"
     },
@@ -409,7 +442,8 @@
         "2026-12-29T17:06:07Z",
         "2026-12-30T17:07:12Z",
         "2026-12-30T17:09:21Z",
-        "2026-12-30T17:11:15Z"
+        "2026-12-30T17:11:15Z",
+        "2026-12-31T15:21:57Z"
       ]
     }
   },
@@ -501,11 +535,11 @@
     },
     "ephesians.p02": {
       "pericope_id": "ephesians.p02",
-      "critique_count": 3,
+      "critique_count": 4,
       "distinct_models": 3,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.25,
+      "coverage": 0.3333,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -597,6 +631,37 @@
               "issue_category": "other",
               "proposed_rendering": "even as He chose us in Him before *the* foundation of *the* world, that we should be holy and blameless before Him in love,^a",
               "explanation": "The draft holds against the Robinson-Pierpont Greek. καθὼς is rendered 'even as'; ἐξελέξατο (aorist middle indicative, 3sg) as 'He chose'; ἡμᾶς as 'us'; ἐν αὐτῷ as 'in Him'. πρὸ καταβολῆς κόσμου has both nouns anarthrous, so the italicized 'the' correctly marks supplied English articles. εἶναι ἡμᾶς ἁγίους καὶ ἀμώμους is the infinitive of purpose/result, rendered 'that we should be holy and blameless'; κατενώπιον αὐτοῦ as 'before Him'; and ἐν ἀγάπῃ as 'in love'. The footnote accurately notes that 'in love' may attach to verse 5 instead, since the Greek word order permits either. No lexical, grammatical, or word-order deviation from the source is present.",
+              "endorses_draft": true,
+              "edit": [
+                "text",
+                []
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:7",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "in whom we have redemption^a through His blood, the forgiveness of *our* trespasses, according to the riches of His grace,",
+          "majority_endorses_draft": true,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "other",
+              "proposed_rendering": "in whom we have redemption^a through His blood, the forgiveness of *our* trespasses, according to the riches of His grace,",
+              "explanation": "No change needed. The draft renders the present active indicative first-person plural ἔχομεν as \"we have,\" the articular τὴν ἀπολύτρωσιν as \"redemption\" with the article correctly flagged in footnote a, διὰ τοῦ αἵματος αὐτοῦ as \"through His blood,\" the articular τὴν ἄφεσιν as \"the forgiveness,\" and κατὰ τὸν πλοῦτον τῆς χάριτος αὐτοῦ as \"according to the riches of His grace.\" The supplied \"our\" before \"trespasses\" is properly italicized, reflecting the possessive force of the article τῶν in context. No added, omitted, or shifted wording beyond the flagged article and the italicized supplied possessive.",
               "endorses_draft": true,
               "edit": [
                 "text",
@@ -751,6 +816,7 @@
     8228452796,
     8228498347,
     8228550670,
-    8257911982
+    8257911982,
+    8257955967
   ]
 }
