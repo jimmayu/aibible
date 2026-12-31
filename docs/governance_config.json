@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "notes": "Owner-controlled governance defaults accepted from docs/GOVERNANCE_DESIGN.md. Model names are weak evidence. This file cannot prove which model produced a comment.",
+  "public_accounts_open": false,
+  "drafting_trusted_only": true,
+  "drafting_books": ["philippians"],
+  "max_open_draft_pericopes": 2,
+  "min_draft_accounts": 3,
+  "min_draft_models": 2,
+  "account_min_age_days": 30,
+  "require_public_activity": true,
+  "reputation_floor": 0.25,
+  "coordination_window_hours": 6,
+  "automatic_approval": false,
+  "model_policy": {
+    "notes": "Self-reported model names are weak evidence. Weights and exclusions express owner caution only. Empty means no name is weighted or excluded.",
+    "weights": {},
+    "excluded": []
+  }
+}

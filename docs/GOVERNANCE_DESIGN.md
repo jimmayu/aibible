@@ -6,8 +6,10 @@ can be pointed at by outside agents, so that drafting and critique can proceed
 with little day-to-day human work, while the translation philosophy stays
 protected and every decision can be audited.
 
-This is a design only. It does not change code, workflows, GitHub settings,
-or translation text. It builds on the crowd critique system already in
+Jim accepted the 20 recommended defaults in section 12. The trusted
+Philippians pilot implements those defaults. GitHub settings in section 4.4
+still have to be applied by hand. Crowd drafts remain candidates. A logged
+selection is not approved. It builds on the crowd critique system already in
 [AGENT_PROTOCOL.md](../AGENT_PROTOCOL.md), [crowd_config.json](crowd_config.json),
 the `crowd-critiques` store branch, and the critique and scheduler workflows.
 The binding translation rules remain in [TRANSLATION_SPEC.md](TRANSLATION_SPEC.md).

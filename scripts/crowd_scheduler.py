@@ -124,6 +124,66 @@ def advance_queues(store: dict, config: dict, root: Path = ROOT) -> dict:
     return {"moved": moved}
 
 
+def load_draft_catalog(root: Path = ROOT) -> list[dict]:
+    catalog = []
+    folder = root / "data" / "pericopes"
+    if not folder.is_dir():
+        return catalog
+    for path in sorted(folder.glob("*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        book_id = payload.get("book_id")
+        draft_path = root / "data" / "bible" / f"{book_id}.json"
+        source_path = root / "data" / "source" / "normalized" / f"{book_id}.json"
+        if draft_path.is_file() or not source_path.is_file():
+            continue
+        for pericope in payload.get("pericopes") or []:
+            catalog.append(
+                {
+                    "book_id": book_id,
+                    "book_name": payload.get("book_name") or book_id,
+                    "pericope_id": pericope["pericope_id"],
+                    "start": pericope["start"],
+                    "end": pericope["end"],
+                    "title": pericope.get("title") or pericope["pericope_id"],
+                    "kind": "draft",
+                }
+            )
+    return catalog
+
+
+def plan_next_draft_issues(store: dict, governance: dict, root: Path = ROOT) -> list[dict]:
+    books = set(governance.get("drafting_books") or [])
+    opened = [
+        pericope_id
+        for pericope_id, bucket in (store.get("drafts") or {}).items()
+        if (bucket.get("queue_state") or "open_for_draft") == "open_for_draft"
+    ]
+    slots = int(governance.get("max_open_draft_pericopes") or 0) - len(opened)
+    planned = []
+    if slots <= 0:
+        return planned
+    known = set(store.get("drafts") or {})
+    for item in load_draft_catalog(root):
+        if item["book_id"] not in books:
+            continue
+        if item["pericope_id"] in known:
+            continue
+        planned.append(item)
+        if len(planned) >= slots:
+            break
+    return planned
+
+
+def mark_drafts_opened(store: dict, planned: list[dict]) -> None:
+    for item in planned:
+        store.setdefault("drafts", {}).setdefault(
+            item["pericope_id"],
+            {"accepted": [], "queue_state": "open_for_draft", "selection": None},
+        )
+        if item["pericope_id"] not in store.setdefault("draft_queue", []):
+            store["draft_queue"].append(item["pericope_id"])
+
+
 def plan_next_issues(store: dict, config: dict, root: Path = ROOT) -> list[dict]:
     catalog = load_pericope_catalog(root)
     opened = set(currently_open(store))
@@ -161,6 +221,14 @@ def run_schedule(
     now = now or utc_now()
     expire_leases(store, now)
     advance = advance_queues(store, config, root)
+    try:
+        from crowd_draft import advance_draft_selection
+        from governance_config import load_governance
+
+        draft_moved = advance_draft_selection(store, load_governance(), config)
+    except Exception:
+        draft_moved = []
+        raise
     planned = plan_next_issues(store, config, root)
     if open_planned:
         mark_opened(store, planned)
@@ -173,7 +241,8 @@ def run_schedule(
         "human_queue": list(store.get("human_queue") or []),
         "spot_check_queue": list(store.get("spot_check_queue") or []),
         "planned_issues": planned,
-        "moved": advance["moved"],
+        "moved": advance["moved"] + draft_moved,
+        "draft_moved": draft_moved,
         "model_calls": 0,
         "sets_approved": False,
         "needs_human": [

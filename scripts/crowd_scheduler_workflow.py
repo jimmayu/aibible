@@ -16,8 +16,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from crowd_config import load_config  # noqa: E402
-from crowd_issue import bot_opened_crowd_issue, issue_body  # noqa: E402
-from crowd_scheduler import load_pericope_catalog, mark_opened, run_schedule  # noqa: E402
+from crowd_issue import bot_opened_crowd_issue, draft_issue_body, issue_body  # noqa: E402
+from crowd_scheduler import (  # noqa: E402
+    load_pericope_catalog,
+    mark_drafts_opened,
+    mark_opened,
+    plan_next_draft_issues,
+    run_schedule,
+)
+from governance_config import load_governance  # noqa: E402
 from crowd_action import issue_bootstrap, issue_pericope, plan_from_event  # noqa: E402
 from crowd_tasks import BOOTSTRAP_LABEL, bootstrap_issue, bootstrap_issue_body  # noqa: E402
 from crowd_workflow import (  # noqa: E402
@@ -27,6 +34,8 @@ from crowd_workflow import (  # noqa: E402
     comment_for_plan,
     ensure_branch,
     post_comment,
+    ensure_audit_branch,
+    publish_audit_events,
     publish_task_index,
     read_store,
     write_store,
@@ -90,6 +99,28 @@ def open_issue(repo: str, token: str, item: dict) -> None:
     )
     if status not in {200, 201}:
         raise GitHubError(f"cannot open issue for {item['pericope_id']}: {result}")
+
+
+def open_draft_issue(repo: str, token: str, item: dict) -> None:
+    status, result = api_request(
+        "POST",
+        f"{API}/repos/{repo}/issues",
+        token,
+        {
+            "title": (
+                f"{item['pericope_id']} {item['book_name']} "
+                f"{item['start']}-{item['end']}: {item['title']}"
+            ),
+            "body": draft_issue_body(item),
+            "labels": [
+                "needs-crowd-draft",
+                f"book:{item['book_id']}",
+                f"pericope:{item['pericope_id']}",
+            ],
+        },
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot open draft issue for {item['pericope_id']}: {result}")
 
 
 def relabel_issue(repo: str, token: str, issue_number: int, add: list[str], remove: list[str]) -> None:
@@ -395,6 +426,7 @@ def main() -> int:
     store_path = workdir / "store.json"
     try:
         ensure_branch(repo, token, default_branch)
+        ensure_audit_branch(repo, token, default_branch)
         read_store(repo, token, store_path)
         store = load_store(store_path)
         config = load_config()
@@ -411,6 +443,17 @@ def main() -> int:
             opened.append(item)
         mark_opened(store, opened)
         report = run_schedule(store, config, open_planned=False)
+        governance = load_governance()
+        draft_plan = plan_next_draft_issues(store, governance)
+        opened_drafts = []
+        for item in draft_plan:
+            if any(issue_has_pericope(issue, item["pericope_id"]) for issue in existing):
+                opened_drafts.append(item)
+                continue
+            open_draft_issue(repo, token, item)
+            opened_drafts.append(item)
+        mark_drafts_opened(store, opened_drafts)
+        report["planned_draft_issues"] = draft_plan
         current_issues = list_open_issues(repo, token)
         refresh_issue_bodies(repo, token, current_issues)
         sync_issue_labels(repo, token, store)
@@ -451,6 +494,10 @@ def main() -> int:
                 save_store(store_path, store)
         if last_error is not None:
             raise last_error
+        appended = publish_audit_events(repo, token, store, workdir)
+        if appended:
+            save_store(store_path, store)
+            write_store(repo, token, store_path, "Clear published crowd audit events")
         publish_task_index(
             repo,
             token,

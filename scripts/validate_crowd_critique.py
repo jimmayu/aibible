@@ -21,13 +21,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config, normalize_model_id  # noqa: E402
 
 SCHEMA_VERSION = "1.0.0"
-PROTOCOL_VERSION = "1.3.0"
-ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0", "1.2.0", "1.3.0"}
-PROTOCOL_VERSION_MESSAGE = "protocol_version must be 1.0.0, 1.1.0, 1.2.0, or 1.3.0"
-NO_CHANGE_PROTOCOL_VERSIONS = {"1.2.0", "1.3.0"}
-ANY_LEASE_PROTOCOL_VERSIONS = {"1.3.0"}
+PROTOCOL_VERSION = "1.4.0"
+ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0", "1.2.0", "1.3.0", "1.4.0"}
+PROTOCOL_VERSION_MESSAGE = (
+    "protocol_version must be 1.0.0, 1.1.0, 1.2.0, 1.3.0, or 1.4.0"
+)
+NO_CHANGE_PROTOCOL_VERSIONS = {"1.2.0", "1.3.0", "1.4.0"}
+ANY_LEASE_PROTOCOL_VERSIONS = {"1.3.0", "1.4.0"}
 KIND_CRITIQUE = "crowd_critique"
 KIND_LEASE = "crowd_lease"
+KIND_DRAFT = "crowd_draft"
 LEASE_HOURS = 24
 PERICOPE_CAP = 8
 MAX_COMMENT_CHARS = 8000
@@ -75,7 +78,7 @@ COMMENTARY_CUE_RE = re.compile(
 COMMENTARY_MESSAGE = (
     "proposed_rendering must contain only the verse text. "
     "Put comments in explanation. To endorse the draft, copy the draft "
-    "exactly, or on protocol 1.2.0 or 1.3.0 set no_change to true."
+        "exactly, or on protocol 1.2.0, 1.3.0, or 1.4.0 set no_change to true."
 )
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_FIELDS = {"tool", "model", "model_version", "model_self_reported"}
@@ -210,7 +213,7 @@ def contains_copyright_marker(text: str) -> bool:
 def validate_lease_request(payload: dict) -> dict:
     payload = require_dict(payload, "lease")
     version = payload.get("protocol_version")
-    optional = LEASE_OPTIONAL_FIELDS if version in {"1.1.0", "1.2.0", "1.3.0"} else set()
+    optional = LEASE_OPTIONAL_FIELDS if version in {"1.1.0", "1.2.0", "1.3.0", "1.4.0"} else set()
     check_unknown(payload, LEASE_FIELDS, "lease", optional)
     if payload["schema_version"] != SCHEMA_VERSION:
         fail("schema_version must be 1.0.0")
@@ -283,7 +286,7 @@ def validate_critique(payload: dict) -> dict:
     payload = require_dict(payload, "critique")
     version = payload.get("protocol_version")
     if "no_change" in payload and version not in NO_CHANGE_PROTOCOL_VERSIONS:
-        fail("no_change requires protocol_version 1.2.0 or 1.3.0")
+        fail("no_change requires protocol_version 1.2.0, 1.3.0, or 1.4.0")
     optional = set(CRITIQUE_OPTIONAL_FIELDS) if version in NO_CHANGE_PROTOCOL_VERSIONS else set()
     required = set(CRITIQUE_FIELDS)
     if version in NO_CHANGE_PROTOCOL_VERSIONS and payload.get("no_change") is True:
@@ -393,6 +396,8 @@ def empty_store() -> dict:
         "spot_check_queue": [],
         "ready_count": 0,
         "processed_comments": [],
+        "drafts": {},
+        "draft_queue": [],
     }
 
 
@@ -407,6 +412,8 @@ def migrate_store(data: dict) -> dict:
     data.setdefault("schema_version", "1.0.0")
     data["schema_version"] = "1.1.0"
     data.setdefault("processed_comments", [])
+    data.setdefault("drafts", {})
+    data.setdefault("draft_queue", [])
     for lease in data.get("leases") or []:
         lease.setdefault("github_id", None)
         lease.setdefault("client_request_id", None)
@@ -447,6 +454,8 @@ def load_store(path: Path) -> dict:
     data.setdefault("spot_check_queue", [])
     data.setdefault("ready_count", 0)
     data.setdefault("processed_comments", [])
+    data.setdefault("drafts", {})
+    data.setdefault("draft_queue", [])
     return data
 
 
@@ -553,6 +562,48 @@ def grant_lease(
     if len(active) >= limits["concurrent_leases"]:
         fail("this GitHub account already holds the maximum number of active crowd leases")
     pericope_id = request["pericope_id"]
+    book_id = pericope_id.split(".", 1)[0]
+    draft_path = ROOT / "data" / "bible" / f"{book_id}.json"
+    source_path = ROOT / "data" / "source" / "normalized" / f"{book_id}.json"
+    if not draft_path.is_file() and source_path.is_file():
+        from governance_config import load_governance
+
+        governance = load_governance()
+        if governance.get("drafting_trusted_only") and not trusted:
+            fail("Philippians drafting is limited to the trusted team during the pilot")
+        bucket = store.setdefault("drafts", {}).setdefault(
+            pericope_id,
+            {"accepted": [], "queue_state": "open_for_draft", "selection": None},
+        )
+        if bucket.get("queue_state") not in {None, "open_for_draft"}:
+            fail("this passage is no longer open for crowd drafts")
+        model = normalize_model_id((request.get("agent") or {}).get("model") or "", config)
+        if any(
+            lease.get("pericope_id") == pericope_id
+            and normalize_model_id((lease.get("agent") or {}).get("model") or "", config)
+            == model
+            for lease in active
+        ):
+            fail("this account already holds an active lease for this pericope and model")
+        lease_id = f"LSE-{int(store['next_lease']):06d}"
+        store["next_lease"] = int(store["next_lease"]) + 1
+        lease = {
+            "lease_id": lease_id,
+            "pericope_id": pericope_id,
+            "login": login,
+            "github_id": github_id,
+            "status": "active",
+            "granted_at": isoformat(now),
+            "expires_at": isoformat(now + timedelta(hours=int(config["lease_hours"]))),
+            "agent": request["agent"],
+            "client_request_id": request.get("client_request_id"),
+            "comment_id": comment_id,
+            "trusted": trusted,
+            "task_kind": "draft",
+        }
+        store["leases"].append(lease)
+        record_rate_event(store, login, "lease", now)
+        return lease
     model = normalize_model_id((request.get("agent") or {}).get("model") or "", config)
     if any(
         lease.get("pericope_id") == pericope_id
@@ -588,6 +639,38 @@ def grant_lease(
     store["leases"].append(lease)
     record_rate_event(store, login, "lease", now)
     return lease
+
+
+def accept_draft(
+    store: dict,
+    draft: dict,
+    login: str,
+    now: datetime | None = None,
+    config: dict | None = None,
+    github_id: int | None = None,
+    comment_id: int | None = None,
+) -> dict:
+    from crowd_config import is_trusted
+    from crowd_draft import DraftError, accept_draft_record
+    from governance_config import load_governance
+
+    now = now or utc_now()
+    config = config or load_config()
+    trusted = is_trusted(config, login, github_id)
+    expire_leases(store, now)
+    try:
+        return accept_draft_record(
+            store,
+            draft,
+            login,
+            trusted,
+            load_governance(),
+            comment_id=comment_id,
+            accepted_at=isoformat(now),
+        )
+    except DraftError as exc:
+        fail(str(exc))
+    raise AssertionError
 
 
 def accept_critique(
@@ -670,7 +753,14 @@ def parse_comment(comment: str) -> tuple[str, dict | None]:
             return "lease", validate_lease_request(payload)
         if kind == KIND_CRITIQUE:
             return "critique", validate_critique(payload)
-        fail("JSON kind must be crowd_lease or crowd_critique")
+        if kind == KIND_DRAFT:
+            from crowd_draft import DraftError, validate_draft_submission
+
+            try:
+                return "draft", validate_draft_submission(payload)
+            except DraftError as exc:
+                fail(str(exc))
+        fail("JSON kind must be crowd_lease, crowd_critique, or crowd_draft")
     if command:
         pericope_id = command.group(1)
         if not pericope_id:
@@ -742,6 +832,19 @@ def process_comment(
         fail("the bootstrap issue accepts only a protocol 1.3.0 lease with pericope_id any")
     elif expected_pericope and payload["pericope_id"] != expected_pericope:
         fail("pericope_id does not match this issue")
+    if action == "draft":
+        record = accept_draft(
+            store,
+            payload,
+            login,
+            now=now,
+            config=config,
+            github_id=github_id,
+            comment_id=comment_id,
+        )
+        if comment_id is not None:
+            store.setdefault("processed_comments", []).append(comment_id)
+        return {"action": "draft", "draft": record}
     if action == "lease":
         lease = grant_lease(
             store,

@@ -1136,6 +1136,10 @@ class CrowdFlowTests(unittest.TestCase):
                 "DEFAULT_BRANCH": "main",
             },
         ), patch.object(scheduler_workflow, "ensure_branch"), patch.object(
+            scheduler_workflow, "ensure_audit_branch"
+        ), patch.object(
+            scheduler_workflow, "publish_audit_events", return_value=0
+        ), patch.object(
             scheduler_workflow, "read_store", side_effect=fake_read
         ), patch.object(
             scheduler_workflow, "write_store", side_effect=fake_write
@@ -1143,6 +1147,8 @@ class CrowdFlowTests(unittest.TestCase):
             scheduler_workflow, "list_open_issues", return_value=[issue]
         ), patch.object(
             scheduler_workflow, "open_issue"
+        ), patch.object(
+            scheduler_workflow, "open_draft_issue"
         ), patch.object(
             scheduler_workflow, "refresh_issue_bodies", return_value=[]
         ), patch.object(
@@ -1239,7 +1245,7 @@ class CrowdFlowTests(unittest.TestCase):
         with self.assertRaises(crowd.ValidationError) as old_raised:
             crowd.validate_critique(old)
         self.assertIn(
-            "no_change requires protocol_version 1.2.0 or 1.3.0",
+            "no_change requires protocol_version 1.2.0, 1.3.0, or 1.4.0",
             str(old_raised.exception),
         )
 

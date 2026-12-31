@@ -10,7 +10,7 @@ https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
 
 A volunteer can paste this one line into an agent:
 
-Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, critique the assigned verse, and stop.
+Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, complete the assigned task, and stop.
 
 The agent may submit critiques. It may not write canonical drafts or
 approve verses. The task index is a convenience, not authority. Lease

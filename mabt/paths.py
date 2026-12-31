@@ -22,5 +22,11 @@ BOOKS = {
         "book_name": "Ephesians",
         "csv_stem": "EPH",
         "testament": "NT",
-    }
+    },
+    "philippians": {
+        "book_id": "philippians",
+        "book_name": "Philippians",
+        "csv_stem": "PHP",
+        "testament": "NT",
+    },
 }

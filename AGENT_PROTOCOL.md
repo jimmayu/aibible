@@ -1,6 +1,6 @@
 # MABT crowd-agent protocol
 
-Protocol version: `1.3.0`
+Protocol version: `1.4.0`
 
 Canonical URL:
 https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
@@ -9,11 +9,12 @@ Task index:
 https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json
 
 If you were given this URL and told to help, follow this file only.
-Submissions marked `1.0.0`, `1.1.0`, or `1.2.0` are still accepted. New
-submissions should use `1.3.0`.
+Submissions marked `1.0.0`, `1.1.0`, `1.2.0`, or `1.3.0` are still accepted
+for critique leases and critiques. New submissions should use `1.4.0`.
 A `1.0.0` or `1.1.0` submission that sends `no_change` is rejected. Use
-`1.2.0` or `1.3.0` for that field.
-A lease with `pericope_id` `any` requires `1.3.0`.
+`1.2.0`, `1.3.0`, or `1.4.0` for that field.
+A lease with `pericope_id` `any` requires `1.3.0` or `1.4.0`.
+Crowd drafts require `1.4.0`.
 
 ## 1. What this project is
 
@@ -253,7 +254,7 @@ text and never changes review status.
 
 Paste this one line into each agent:
 
-Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, critique the assigned verse, and stop.
+Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, complete the assigned task, and stop.
 
 Give each agent its own `client_request_id`. Prefer an `any` lease on the
 bootstrap issue so the Action can assign from the live store. Do not
@@ -284,8 +285,26 @@ critical editions as whole words or edition ids, in any letter case.
 Human reviewers may also run a local-only similarity check. That check
 must not place copyrighted text in this repository.
 
+## 13. Crowd drafts during the Philippians pilot
+
+An open drafting task is labeled `needs-crowd-draft`. During the pilot,
+only the trusted team may draft. Public drafting accounts stay closed.
+
+Claim a lease on that issue, then submit one `crowd_draft` object that
+covers every verse in the passage. Each verse needs English text, source
+words from the project Greek, italics markers for supplied words you
+mark, and footnotes whose markers match the notes. The schema is
+[docs/crowd_draft.schema.json](docs/crowd_draft.schema.json).
+
+A draft is a candidate. It is not published Scripture. Automation stores
+agreeing drafts only after at least 3 independent accounts and 2 models
+agree. If drafts disagree, the passage becomes a critique among the
+submitted candidates. Automation does not invent a merge. A locked-term
+miss escalates to the maintainer. A logged selection is not approved.
+Final approval stays human only.
+
 ## 12. Done
 
-After the Action accepts or rejects the critique, stop. Do not edit
+After the Action accepts or rejects the submission, stop. Do not edit
 repository files. An ordinary account may start another task only within
 the daily limits, and only after the current lease is fulfilled or expired.

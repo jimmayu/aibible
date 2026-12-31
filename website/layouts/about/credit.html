@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ $credit := .Site.Data.audit.credit }}
+<article>
+  <h1>Credit</h1>
+  <p>This page records logged crowd work by account and by self-reported model. It is not a score, and it does not approve text.</p>
+  <h2>Accounts</h2>
+  {{ if not $credit.accounts }}
+    <p>No account credit is published yet.</p>
+  {{ else }}
+    <ul>
+      {{ range $credit.accounts }}
+        <li>{{ .account }}: {{ .drafts }} drafts, {{ .critiques }} critiques, {{ .rejections }} rejections</li>
+      {{ end }}
+    </ul>
+  {{ end }}
+  <h2>Models</h2>
+  {{ if not $credit.models }}
+    <p>No model credit is published yet.</p>
+  {{ else }}
+    <ul>
+      {{ range $credit.models }}
+        <li>{{ .model }}: {{ .drafts }} drafts, {{ .critiques }} critiques, {{ .rejections }} rejections</li>
+      {{ end }}
+    </ul>
+  {{ end }}
+</article>
+{{ end }}

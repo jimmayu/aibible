@@ -1,0 +1,23 @@
+{{ define "main" }}
+{{ $history := .Site.Data.audit.history }}
+<article>
+  <h1>Decision history</h1>
+  <p class="banner">A logged selection is not approved. Final approval stays human only. No book is approved.</p>
+  {{ if not $history.verses }}
+    <p>No crowd verse decisions are published yet.</p>
+  {{ else }}
+    {{ range $history.verses }}
+      <section>
+        <h2>{{ .verse_ref }}</h2>
+        <p>{{ .notice }}</p>
+        {{ with .selected_text }}<p>Selected candidate: {{ . }}</p>{{ end }}
+        <ul>
+          {{ range .events }}
+            <li>{{ .event_id }} {{ .kind }} {{ .outcome }} ({{ .spec_clause }})</li>
+          {{ end }}
+        </ul>
+      </section>
+    {{ end }}
+  {{ end }}
+</article>
+{{ end }}
