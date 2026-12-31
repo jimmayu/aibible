@@ -937,6 +937,24 @@
     8257962058,
     8257968059,
     8258366513,
-    8258383171
+    8258383171,
+    8258389446,
+    8258374028
+  ],
+  "drafts": {
+    "philippians.p01": {
+      "accepted": [],
+      "queue_state": "open_for_draft",
+      "selection": null
+    },
+    "philippians.p02": {
+      "accepted": [],
+      "queue_state": "open_for_draft",
+      "selection": null
+    }
+  },
+  "draft_queue": [
+    "philippians.p01",
+    "philippians.p02"
   ]
 }
