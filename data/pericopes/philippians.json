@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "book_id": "philippians",
+  "book_name": "Philippians",
+  "notes": "Pilot segmentation for the trusted drafting trial. Passages follow the letter's greeting, thanksgiving, Christ hymn, travel plans, warning, and closing. A language reviewer may propose a split or join. Jim reviews boundaries before any public opening. Crowd drafts are candidates, not published Scripture.",
+  "pericopes": [
+    {
+      "pericope_id": "philippians.p01",
+      "start": "1:1",
+      "end": "1:11",
+      "title": "Greeting and prayer"
+    },
+    {
+      "pericope_id": "philippians.p02",
+      "start": "1:12",
+      "end": "1:26",
+      "title": "The gospel advanced"
+    },
+    {
+      "pericope_id": "philippians.p03",
+      "start": "1:27",
+      "end": "1:30",
+      "title": "Stand firm"
+    },
+    {
+      "pericope_id": "philippians.p04",
+      "start": "2:1",
+      "end": "2:11",
+      "title": "Christ Jesus"
+    },
+    {
+      "pericope_id": "philippians.p05",
+      "start": "2:12",
+      "end": "2:18",
+      "title": "Lights in the world"
+    },
+    {
+      "pericope_id": "philippians.p06",
+      "start": "2:19",
+      "end": "2:30",
+      "title": "Timothy and Epaphroditus"
+    },
+    {
+      "pericope_id": "philippians.p07",
+      "start": "3:1",
+      "end": "3:11",
+      "title": "Righteousness from God"
+    },
+    {
+      "pericope_id": "philippians.p08",
+      "start": "3:12",
+      "end": "3:21",
+      "title": "Press on"
+    },
+    {
+      "pericope_id": "philippians.p09",
+      "start": "4:1",
+      "end": "4:9",
+      "title": "Rejoice and the peace of God"
+    },
+    {
+      "pericope_id": "philippians.p10",
+      "start": "4:10",
+      "end": "4:20",
+      "title": "The gift and contentment"
+    },
+    {
+      "pericope_id": "philippians.p11",
+      "start": "4:21",
+      "end": "4:23",
+      "title": "Closing"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "notes": "Charter file. Locked renderings are never auto-accepted when a draft or critique changes them. A miss escalates to Jim. Expanding this list is a charter change.",
+  "terms": [
+    {
+      "id": "propitiation",
+      "strong": ["2435", "2434"],
+      "lemmas": ["hilasterion", "hilasmos"],
+      "rendering": "propitiation",
+      "inflections": ["propitiation"],
+      "spec_clause": "docs/TRANSLATION_SPEC.md translation philosophy, grand theological vocabulary"
+    },
+    {
+      "id": "dikaiosyne",
+      "strong": ["1343"],
+      "lemmas": ["dikaiosyne"],
+      "rendering": "righteousness",
+      "inflections": ["righteousness"],
+      "spec_clause": "docs/TRANSLATION_SPEC.md mandatory technical glossary, dikaiosyne"
+    },
+    {
+      "id": "dikaiosis",
+      "strong": ["1347"],
+      "lemmas": ["dikaiosis"],
+      "rendering": "justification",
+      "inflections": ["justification"],
+      "spec_clause": "docs/GOVERNANCE_DESIGN.md section 6.1 locked terms"
+    },
+    {
+      "id": "sarx",
+      "strong": ["4561"],
+      "lemmas": ["sarx"],
+      "rendering": "flesh",
+      "inflections": ["flesh"],
+      "spec_clause": "docs/TRANSLATION_SPEC.md mandatory technical glossary, sarx"
+    },
+    {
+      "id": "chesed",
+      "strong": [],
+      "lemmas": ["chesed"],
+      "rendering": "steadfast love",
+      "inflections": ["steadfast love"],
+      "spec_clause": "docs/TRANSLATION_SPEC.md mandatory technical glossary, chesed"
+    },
+    {
+      "id": "isaiah-7-14-virgin",
+      "verse_ref": "Isaiah 7:14",
+      "rendering": "virgin",
+      "inflections": ["virgin"],
+      "spec_clause": "docs/GOVERNANCE_DESIGN.md section 6.1 locked terms"
+    },
+    {
+      "id": "divine-masculine-pronoun",
+      "rendering": "masculine pronouns for God where the source and the spec require them",
+      "spec_clause": "docs/TRANSLATION_SPEC.md gender language and pronoun antecedents"
+    }
+  ]
+}

@@ -83,6 +83,9 @@ jobs:
       - name: Fail-closed content check
         run: python3 scripts/check_content.py
 
+      - name: Verify published audit chain
+        run: python3 scripts/verify_audit.py
+
       - name: Unit tests
         run: python3 -m unittest discover -s tests -v
 
@@ -124,5 +127,9 @@ jobs:
           assert "Translation of " not in matthew
           assert "Not yet translated" in matthew
           assert "innerHTML" not in footnotes
+          history = (public / "about" / "history" / "index.html").read_text(encoding="utf-8")
+          credit = (public / "about" / "credit" / "index.html").read_text(encoding="utf-8")
+          assert "A logged selection is not approved" in history
+          assert "not a score" in credit
           print("site checks ok")
           PY

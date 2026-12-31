@@ -25,6 +25,8 @@ from validate_crowd_critique import empty_store, load_store, save_store  # noqa:
 STORE_PATH = "data/crowd-critiques/store.json"
 INDEX_PATH = "data/crowd-critiques/tasks.json"
 BRANCH = "crowd-critiques"
+AUDIT_BRANCH = "audit-log"
+AUDIT_PATH = "data/audit/log.jsonl"
 API = "https://api.github.com"
 
 
@@ -95,6 +97,9 @@ def read_store(repo: str, token: str, local_path: Path) -> None:
 def write_branch_file(
     repo: str, token: str, remote_path: str, local_path: Path, message: str
 ) -> None:
+    from charter_guard import assert_workflow_write
+
+    assert_workflow_write(remote_path)
     status, payload = api_request(
         "GET",
         f"{API}/repos/{repo}/contents/{remote_path}?ref={BRANCH}",
@@ -132,6 +137,77 @@ def read_branch_file(repo: str, token: str, remote_path: str) -> str | None:
     if status != 200:
         raise GitHubError(f"cannot read {remote_path}")
     return base64.b64decode(payload["content"]).decode("utf-8")
+
+
+def ensure_audit_branch(repo: str, token: str, default_branch: str) -> None:
+    status, _ = api_request(
+        "GET", f"{API}/repos/{repo}/git/ref/heads/{AUDIT_BRANCH}", token
+    )
+    if status == 200:
+        return
+    status, ref = api_request(
+        "GET", f"{API}/repos/{repo}/git/ref/heads/{default_branch}", token
+    )
+    if status != 200:
+        raise GitHubError("cannot read default branch ref")
+    sha = ref["object"]["sha"]
+    status, created = api_request(
+        "POST",
+        f"{API}/repos/{repo}/git/refs",
+        token,
+        {"ref": f"refs/heads/{AUDIT_BRANCH}", "sha": sha},
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot create {AUDIT_BRANCH}: {created}")
+
+
+def publish_audit_events(repo: str, token: str, store: dict, workdir: Path) -> int:
+    """Append pending audit events to the audit-log branch. Never edits old events."""
+    from audit_log import append_event, genesis_event, load_events, verify_events, write_events
+    from charter_guard import assert_workflow_write
+
+    pending = list(store.get("pending_audit") or [])
+    if not pending:
+        return 0
+    assert_workflow_write(AUDIT_PATH)
+    status, payload = api_request(
+        "GET",
+        f"{API}/repos/{repo}/contents/{AUDIT_PATH}?ref={AUDIT_BRANCH}",
+        token,
+    )
+    local_path = workdir / "audit-log.jsonl"
+    if status == 404:
+        write_events(local_path, [genesis_event()])
+    elif status == 200:
+        local_path.write_text(
+            base64.b64decode(payload["content"]).decode("utf-8"), encoding="utf-8"
+        )
+    else:
+        raise GitHubError("cannot read audit log")
+    events = load_events(local_path)
+    if not events:
+        events = [genesis_event()]
+    for event in pending:
+        append_event(events, event)
+    verify_events(events)
+    write_events(local_path, events)
+    body = {
+        "message": "Append crowd audit events",
+        "content": base64.b64encode(local_path.read_bytes()).decode("ascii"),
+        "branch": AUDIT_BRANCH,
+    }
+    if status == 200:
+        body["sha"] = payload["sha"]
+    status, result = api_request(
+        "PUT",
+        f"{API}/repos/{repo}/contents/{AUDIT_PATH}",
+        token,
+        body,
+    )
+    if status not in {200, 201}:
+        raise GitHubError(f"cannot append audit log ({status}): {result}")
+    store["pending_audit"] = []
+    return len(pending)
 
 
 def publish_task_index(
@@ -207,6 +283,17 @@ def comment_for_plan(plan: dict) -> str | None:
             f"Expires at `{lease['expires_at']}`.\n"
             "Submit one fenced JSON critique that cites this lease id."
         )
+    if action == "draft":
+        draft = plan["draft"]
+        extra = ""
+        if draft.get("locked_escalations"):
+            extra = " A locked-term miss was escalated to the maintainer.\n"
+        return (
+            f"Draft accepted for `{draft['pericope_id']}` "
+            f"under lease `{draft['lease_id']}`.\n\n"
+            f"{extra}"
+            "This is a candidate draft only. A logged selection is not approved."
+        )
     critique = plan["critique"]
     return (
         f"Critique accepted for `{critique['verse_ref']}` "
@@ -240,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
             read_store(repo, token, store_path)
             store = load_store(store_path)
             plan = plan_from_event(event, store)
-            if plan.get("action") not in {"lease", "critique", "reject"}:
+            if plan.get("action") not in {"lease", "critique", "draft", "reject"}:
                 break
             if plan.get("action") == "reject" and plan.get("comment_id") is None:
                 break
@@ -260,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
                     raise
         if last_error is not None:
             raise last_error
-        if plan.get("action") in {"lease", "critique", "reject"}:
+        if plan.get("action") in {"lease", "critique", "draft", "reject"}:
             try:
                 publish_task_index(repo, token, load_store(store_path), workdir=args.workdir)
             except Exception as exc:  # noqa: BLE001

@@ -29,6 +29,7 @@ from validate_crowd_critique import (  # noqa: E402
 
 PERICOPE_LABEL_PREFIX = "pericope:"
 OPEN_LABEL = "needs-crowd-critique"
+DRAFT_LABEL = "needs-crowd-draft"
 
 
 def load_event(path: Path) -> dict:
@@ -47,7 +48,7 @@ def issue_pericope(issue: dict) -> str | None:
             names.append(label.get("name") or "")
         else:
             names.append(str(label))
-    if OPEN_LABEL not in names:
+    if OPEN_LABEL not in names and DRAFT_LABEL not in names:
         return None
     for name in names:
         if name.startswith(PERICOPE_LABEL_PREFIX):
@@ -85,7 +86,7 @@ def plan_from_event(event: dict, store: dict) -> dict:
             github_id=github_id,
             comment_id=comment_id,
         )
-        if result.get("action") == "critique":
+        if result.get("action") in {"critique", "draft"}:
             run_schedule(store, load_config())
     except ValidationError as exc:
         if comment_id is not None and comment_id not in (store.get("processed_comments") or []):

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jimmayu/aibible/docs/crowd_draft.schema.json",
+  "title": "MABT crowd draft submission",
+  "description": "Candidate draft for one leased passage. Protocol 1.4.0 only. A stored draft is not approved text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "protocol_version",
+    "pericope_id",
+    "lease_id",
+    "verses",
+    "agent"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "kind": { "type": "string", "const": "crowd_draft" },
+    "protocol_version": { "type": "string", "const": "1.4.0" },
+    "pericope_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*\\.p[0-9]{2}$"
+    },
+    "lease_id": { "type": "string", "pattern": "^LSE-[0-9]{6}$" },
+    "spec_clause": { "type": "string", "minLength": 8, "maxLength": 200 },
+    "verses": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["verse_ref", "draft_text", "source_words"],
+        "properties": {
+          "verse_ref": { "type": "string", "minLength": 5, "maxLength": 40 },
+          "draft_text": { "type": "string", "minLength": 1, "maxLength": 800 },
+          "italics": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+          },
+          "footnotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "text"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z]$" },
+                "text": { "type": "string", "minLength": 1, "maxLength": 400 }
+              }
+            }
+          },
+          "source_words": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+          }
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "model", "model_version", "model_self_reported"],
+      "properties": {
+        "tool": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model_version": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "model_self_reported": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

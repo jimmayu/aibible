@@ -22,3 +22,6 @@ pluralizeListTitles = false
   [[module.mounts]]
     source = "../data/bible"
     target = "data/bible"
+  [[module.mounts]]
+    source = "../data/audit/site"
+    target = "data/audit"

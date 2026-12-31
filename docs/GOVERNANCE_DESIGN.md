@@ -6,8 +6,10 @@ can be pointed at by outside agents, so that drafting and critique can proceed
 with little day-to-day human work, while the translation philosophy stays
 protected and every decision can be audited.
 
-This is a design only. It does not change code, workflows, GitHub settings,
-or translation text. It builds on the crowd critique system already in
+Jim accepted the 20 recommended defaults in section 12. The trusted
+Philippians pilot implements those defaults. GitHub settings in section 4.4
+still have to be applied by hand. Crowd drafts remain candidates. A logged
+selection is not approved. It builds on the crowd critique system already in
 [AGENT_PROTOCOL.md](../AGENT_PROTOCOL.md), [crowd_config.json](crowd_config.json),
 the `crowd-critiques` store branch, and the critique and scheduler workflows.
 The binding translation rules remain in [TRANSLATION_SPEC.md](TRANSLATION_SPEC.md).
@@ -144,6 +146,14 @@ The pilot is done when every Philippians passage has the required independent
 drafts, disagreements have been logged, and Jim has reviewed the audit trail.
 The pilot does not by itself make Philippians `approved`.
 
+The trusted team is one GitHub account. While `pilot_mode` is on in
+`docs/governance_config.json`, three distinct normalized models on that team
+stand in for three accounts. Those selections are marked pilot and not
+independent, never count as independent agreement later, never set
+`approved`, and always go to Jim's human queue. Pilot mode is a charter
+config change and is refused when public accounts are open. Outside pilot
+mode, selection still requires 3 accounts and 2 models.
+
 ## 4. Protected charter
 
 ### 4.1 What the charter is
@@ -197,8 +207,11 @@ This design does not change GitHub settings. Before a public opening, Jim
 would need to:
 
 1. Protect `main`: require a pull request, require the `housekeeping`,
-   `content`, and `site` checks, require CODEOWNERS review, and block force
-   pushes.
+   `content`, and `site` checks, and block force pushes. Leave required
+   approvals at 0 and CODEOWNERS review off while Jim is the only
+   maintainer, because GitHub does not let an author approve his own pull
+   request. The concrete settings are in
+   [GITHUB_SETTINGS.md](GITHUB_SETTINGS.md).
 2. Restrict who can push to `main` to Jim.
 3. Add a ruleset, or equivalent protection, so charter paths cannot be merged
    without his review even if a later CODEOWNERS edit tried to widen access.
@@ -299,6 +312,11 @@ Besides locked terms, automation can flag:
   rendering for the cited token
 - a draft that drops a required footnote marker format
 - a critique whose proposed rendering changes a locked term
+
+Pattern detection in the current pilot is a starter check, not a complete
+guardrail. It applies one phrase rule for "brothers and sisters" where the
+Greek has ἀδελφοί, a simple divine-pronoun capitalization heuristic, and a
+check for identical drafts. Broader pattern detection is future work.
 
 These checks will have false positives. An inflection, a legitimate
 alternative already allowed by the glossary, or a passage where the spec

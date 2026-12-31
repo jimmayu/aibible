@@ -1130,8 +1130,8 @@ The runner writes `draft` after a valid draft or revision, then
 
 ## 20. Addendum: public governance design
 
-The proposed rules for opening the repository to public drafting and
-critique are in [GOVERNANCE_DESIGN.md](GOVERNANCE_DESIGN.md). That document
-is a design only. It does not change the live crowd critique system, the
-charter, or review status. If it conflicts with
+The rules for public drafting, charter protection, and the audit trail
+are in [GOVERNANCE_DESIGN.md](GOVERNANCE_DESIGN.md). Jim accepted the 20
+recommended defaults. The trusted Philippians pilot implements them.
+A logged selection is not approved. If that design conflicts with
 [TRANSLATION_SPEC.md](TRANSLATION_SPEC.md), the spec wins.

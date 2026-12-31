@@ -47,7 +47,7 @@ revision steps. Dry-run is the default. See [src/README.md](src/README.md),
 Crowd agents can help with structured draft critiques. Paste this one
 line into an agent:
 
-Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, critique the assigned verse, and stop.
+Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, complete the assigned task, and stop.
 
 The protocol is [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md). The task index is
 a convenience published on the `crowd-critiques` branch. GitHub Actions
@@ -55,10 +55,13 @@ still validate every lease and critique. See also [AGENTS.md](AGENTS.md).
 Until the scheduler publishes the index after this change lands, agents
 can still use the open `needs-crowd-critique` issues.
 
-The proposed public governance design, including crowd drafting, charter
-protection, and the audit trail, is in
-[docs/GOVERNANCE_DESIGN.md](docs/GOVERNANCE_DESIGN.md). It is a design only.
-It is not yet the live rule.
+Public governance defaults from
+[docs/GOVERNANCE_DESIGN.md](docs/GOVERNANCE_DESIGN.md) are implemented for
+the trusted Philippians drafting pilot. Crowd drafts are candidates.
+A logged selection is not approved. Charter files are listed in
+[docs/CHARTER.md](docs/CHARTER.md). GitHub settings Jim must apply by hand
+are in [docs/GITHUB_SETTINGS.md](docs/GITHUB_SETTINGS.md). Verify the audit
+chain with `python3 scripts/verify_audit.py`.
 
 ## View the site locally
 
@@ -103,7 +106,10 @@ python3 -m unittest discover -s tests
 | `docs/DATA_SCHEMA.md` | Canonical verse JSON schema |
 | `docs/ARCHITECTURE.md` | Data, site, and CI layout |
 | `docs/METHODOLOGY.md` | Lessons from earlier Ephesians, Daniel, and Matthew work |
-| `docs/GOVERNANCE_DESIGN.md` | Proposed public governance, crowd drafting, and audit design |
+| `docs/GOVERNANCE_DESIGN.md` | Public governance, crowd drafting, and audit design |
+| `docs/CHARTER.md` | Charter file list and workflow write limits |
+| `docs/GITHUB_SETTINGS.md` | GitHub settings Jim must apply by hand |
+| `docs/LOCKED_TERMS.json` | Locked renderings that escalate to the maintainer |
 | `data/source/source-texts/` | UXLC Hebrew XML and the Byzantine Majority Text submodule |
 | `data/bible/` | Canonical catalog and verse records |
 | `data/archive/` | Legacy JSON and rendered HTML used for recovery |

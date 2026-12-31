@@ -69,7 +69,12 @@ def verse_refs_for(item: dict, root: Path = ROOT) -> list[str]:
 
 
 def catalog_by_id(root: Path = ROOT) -> dict[str, dict]:
-    return {item["pericope_id"]: item for item in load_pericope_catalog(root)}
+    from crowd_scheduler import load_draft_catalog
+
+    catalog = {item["pericope_id"]: item for item in load_pericope_catalog(root)}
+    for item in load_draft_catalog(root):
+        catalog[item["pericope_id"]] = item
+    return catalog
 
 
 def issue_labels(issue: dict) -> list[str]:
@@ -409,7 +414,7 @@ def build_task_index(
         ]
         payload = {
             "schema_version": INDEX_SCHEMA_VERSION,
-            "protocol_version": "1.3.0",
+            "protocol_version": "1.4.0",
             "authority": "convenience_only",
             "notes": AUTHORITY_NOTE,
             "index_url": INDEX_URL,
@@ -421,7 +426,7 @@ def build_task_index(
             "bootstrap": {
                 "instruction": (
                     f"Read {PROTOCOL_URL} and follow it. Fetch {INDEX_URL}. "
-                    "Request a lease, critique the assigned verse, and stop."
+                    "Request a lease, complete the assigned task, and stop."
                 ),
                 "any_lease": True,
             },
@@ -431,6 +436,46 @@ def build_task_index(
             payload["bootstrap"]["issue_url"] = bootstrap.get("html_url") or (
                 f"{REPO_URL}/issues/{bootstrap['number']}"
             )
+        for pericope_id, bucket in sorted((store.get("drafts") or {}).items()):
+            if (bucket.get("queue_state") or "open_for_draft") != "open_for_draft":
+                continue
+            item = catalog.get(pericope_id)
+            if not item:
+                continue
+            issue = issue_for_pericope(issues, pericope_id)
+            accepted = bucket.get("accepted") or []
+            task = {
+                "kind": "draft",
+                "pericope_id": pericope_id,
+                "book_id": item["book_id"],
+                "range": f"{item['start']}-{item['end']}",
+                "title": item.get("title") or pericope_id,
+                "lease_available": True,
+                "trusted_only": True,
+                "accepted_drafts": len(accepted),
+                "independent_accounts": len({row.get("submitter") for row in accepted}),
+                "normalized_models": sorted(
+                    {
+                        normalize_model_id((row.get("agent") or {}).get("model") or "", config)
+                        for row in accepted
+                    }
+                ),
+                "links": {
+                    "protocol": PROTOCOL_URL,
+                    "source": (
+                        f"{REPO_URL}/blob/main/data/source/normalized/{item['book_id']}.json"
+                    ),
+                },
+            }
+            if issue and isinstance(issue.get("number"), int):
+                task["issue_number"] = issue["number"]
+                task["issue_url"] = issue.get("html_url") or (
+                    f"{REPO_URL}/issues/{issue['number']}"
+                )
+            tasks.append(task)
+        payload["open_tasks"] = tasks
+        payload["open_task_count"] = len(tasks)
+        payload["next_action"] = "stop" if not tasks else "claim"
         if not tasks:
             payload["message"] = "No open crowd tasks."
         if compact_verses:
@@ -466,7 +511,7 @@ def build_task_index(
     if len(encoded) > max_bytes:
         index = {
             "schema_version": INDEX_SCHEMA_VERSION,
-            "protocol_version": "1.3.0",
+            "protocol_version": "1.4.0",
             "authority": "convenience_only",
             "notes": AUTHORITY_NOTE,
             "index_url": INDEX_URL,
