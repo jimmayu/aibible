@@ -21,9 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crowd_config import load_config, normalize_model_id  # noqa: E402
 
 SCHEMA_VERSION = "1.0.0"
-PROTOCOL_VERSION = "1.2.0"
-ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0", "1.2.0"}
-PROTOCOL_VERSION_MESSAGE = "protocol_version must be 1.0.0, 1.1.0, or 1.2.0"
+PROTOCOL_VERSION = "1.3.0"
+ACCEPTED_PROTOCOL_VERSIONS = {"1.0.0", "1.1.0", "1.2.0", "1.3.0"}
+PROTOCOL_VERSION_MESSAGE = "protocol_version must be 1.0.0, 1.1.0, 1.2.0, or 1.3.0"
+NO_CHANGE_PROTOCOL_VERSIONS = {"1.2.0", "1.3.0"}
+ANY_LEASE_PROTOCOL_VERSIONS = {"1.3.0"}
 KIND_CRITIQUE = "crowd_critique"
 KIND_LEASE = "crowd_lease"
 LEASE_HOURS = 24
@@ -73,7 +75,7 @@ COMMENTARY_CUE_RE = re.compile(
 COMMENTARY_MESSAGE = (
     "proposed_rendering must contain only the verse text. "
     "Put comments in explanation. To endorse the draft, copy the draft "
-    "exactly, or on protocol 1.2.0 set no_change to true."
+    "exactly, or on protocol 1.2.0 or 1.3.0 set no_change to true."
 )
 ROOT = Path(__file__).resolve().parents[1]
 AGENT_FIELDS = {"tool", "model", "model_version", "model_self_reported"}
@@ -85,6 +87,7 @@ LEASE_FIELDS = {
     "agent",
 }
 LEASE_OPTIONAL_FIELDS = {"client_request_id"}
+ANY_PERICOPE = "any"
 CLIENT_REQUEST_RE = re.compile(r"^[A-Za-z0-9._:-]{1,80}$")
 COPYRIGHT_MARKERS = (
     "esv",
@@ -207,7 +210,7 @@ def contains_copyright_marker(text: str) -> bool:
 def validate_lease_request(payload: dict) -> dict:
     payload = require_dict(payload, "lease")
     version = payload.get("protocol_version")
-    optional = LEASE_OPTIONAL_FIELDS if version in {"1.1.0", "1.2.0"} else set()
+    optional = LEASE_OPTIONAL_FIELDS if version in {"1.1.0", "1.2.0", "1.3.0"} else set()
     check_unknown(payload, LEASE_FIELDS, "lease", optional)
     if payload["schema_version"] != SCHEMA_VERSION:
         fail("schema_version must be 1.0.0")
@@ -215,8 +218,11 @@ def validate_lease_request(payload: dict) -> dict:
         fail("kind must be crowd_lease")
     if version not in ACCEPTED_PROTOCOL_VERSIONS:
         fail(PROTOCOL_VERSION_MESSAGE)
-    pericope_id = require_str(payload["pericope_id"], "pericope_id", 5, 40)
-    if not PERICOPE_RE.match(pericope_id):
+    pericope_id = require_str(payload["pericope_id"], "pericope_id", 3, 40)
+    if pericope_id == ANY_PERICOPE:
+        if version not in ANY_LEASE_PROTOCOL_VERSIONS:
+            fail("pericope_id any requires protocol_version 1.3.0")
+    elif not PERICOPE_RE.match(pericope_id):
         fail("pericope_id is not a valid id")
     cleaned = {
         "schema_version": SCHEMA_VERSION,
@@ -276,11 +282,11 @@ def commentary_problem(rendering: str, draft_text: str = "") -> str | None:
 def validate_critique(payload: dict) -> dict:
     payload = require_dict(payload, "critique")
     version = payload.get("protocol_version")
-    if "no_change" in payload and version != "1.2.0":
-        fail("no_change requires protocol_version 1.2.0")
-    optional = set(CRITIQUE_OPTIONAL_FIELDS) if version == "1.2.0" else set()
+    if "no_change" in payload and version not in NO_CHANGE_PROTOCOL_VERSIONS:
+        fail("no_change requires protocol_version 1.2.0 or 1.3.0")
+    optional = set(CRITIQUE_OPTIONAL_FIELDS) if version in NO_CHANGE_PROTOCOL_VERSIONS else set()
     required = set(CRITIQUE_FIELDS)
-    if version == "1.2.0" and payload.get("no_change") is True:
+    if version in NO_CHANGE_PROTOCOL_VERSIONS and payload.get("no_change") is True:
         required.discard("proposed_rendering")
         optional.add("proposed_rendering")
     check_unknown(payload, required, "critique", optional)
@@ -669,6 +675,8 @@ def parse_comment(comment: str) -> tuple[str, dict | None]:
         pericope_id = command.group(1)
         if not pericope_id:
             fail("/lease requires a pericope_id")
+        if pericope_id == ANY_PERICOPE:
+            fail("/lease any is not accepted; use a protocol 1.3.0 JSON lease")
         return "lease", {
             "schema_version": SCHEMA_VERSION,
             "kind": KIND_LEASE,
@@ -710,7 +718,29 @@ def process_comment(
     action, payload = parse_comment(comment)
     if action == "none":
         return {"action": "ignore"}
-    if expected_pericope and payload["pericope_id"] != expected_pericope:
+    if action == "lease" and payload["pericope_id"] == ANY_PERICOPE:
+        if expected_pericope != ANY_PERICOPE:
+            fail("pericope_id any is accepted only on the bootstrap issue")
+        from crowd_tasks import choose_next_task
+
+        chosen = choose_next_task(
+            store,
+            login,
+            (payload.get("agent") or {}).get("model") or "",
+            config=config or load_config(),
+            github_id=github_id,
+            client_request_id=payload.get("client_request_id"),
+            now=now,
+        )
+        if chosen is None:
+            fail("no open crowd task is available for this account and model")
+        payload = dict(payload)
+        payload["requested_pericope_id"] = ANY_PERICOPE
+        payload["pericope_id"] = chosen["pericope_id"]
+        payload["suggested_verse"] = chosen["verse_ref"]
+    elif expected_pericope == ANY_PERICOPE:
+        fail("the bootstrap issue accepts only a protocol 1.3.0 lease with pericope_id any")
+    elif expected_pericope and payload["pericope_id"] != expected_pericope:
         fail("pericope_id does not match this issue")
     if action == "lease":
         lease = grant_lease(
@@ -724,7 +754,11 @@ def process_comment(
         )
         if comment_id is not None:
             store.setdefault("processed_comments", []).append(comment_id)
-        return {"action": "lease", "lease": lease}
+        result = {"action": "lease", "lease": lease}
+        if payload.get("requested_pericope_id") == ANY_PERICOPE:
+            result["assigned_from_any"] = True
+            result["suggested_verse"] = payload.get("suggested_verse")
+        return result
     record = accept_critique(
         store,
         payload,

@@ -23,6 +23,7 @@ from crowd_action import plan_from_event  # noqa: E402
 from validate_crowd_critique import empty_store, load_store, save_store  # noqa: E402
 
 STORE_PATH = "data/crowd-critiques/store.json"
+INDEX_PATH = "data/crowd-critiques/tasks.json"
 BRANCH = "crowd-critiques"
 API = "https://api.github.com"
 
@@ -91,10 +92,12 @@ def read_store(repo: str, token: str, local_path: Path) -> None:
     load_store(local_path)
 
 
-def write_store(repo: str, token: str, local_path: Path, message: str) -> None:
+def write_branch_file(
+    repo: str, token: str, remote_path: str, local_path: Path, message: str
+) -> None:
     status, payload = api_request(
         "GET",
-        f"{API}/repos/{repo}/contents/{STORE_PATH}?ref={BRANCH}",
+        f"{API}/repos/{repo}/contents/{remote_path}?ref={BRANCH}",
         token,
     )
     body = {
@@ -106,12 +109,58 @@ def write_store(repo: str, token: str, local_path: Path, message: str) -> None:
         body["sha"] = payload["sha"]
     status, result = api_request(
         "PUT",
-        f"{API}/repos/{repo}/contents/{STORE_PATH}",
+        f"{API}/repos/{repo}/contents/{remote_path}",
         token,
         body,
     )
     if status not in {200, 201}:
-        raise GitHubError(f"cannot write critique store ({status}): {result}")
+        raise GitHubError(f"cannot write {remote_path} ({status}): {result}")
+
+
+def write_store(repo: str, token: str, local_path: Path, message: str) -> None:
+    write_branch_file(repo, token, STORE_PATH, local_path, message)
+
+
+def read_branch_file(repo: str, token: str, remote_path: str) -> str | None:
+    status, payload = api_request(
+        "GET",
+        f"{API}/repos/{repo}/contents/{remote_path}?ref={BRANCH}",
+        token,
+    )
+    if status == 404:
+        return None
+    if status != 200:
+        raise GitHubError(f"cannot read {remote_path}")
+    return base64.b64decode(payload["content"]).decode("utf-8")
+
+
+def publish_task_index(
+    repo: str,
+    token: str,
+    store: dict,
+    issues: list[dict] | None = None,
+    workdir: Path | None = None,
+) -> bool:
+    """Write the convenience index. Returns True when the branch file changed."""
+    from crowd_config import load_config
+    from crowd_tasks import build_task_index, comparable_index, index_bytes
+
+    index = build_task_index(store, load_config(), issues=issues)
+    encoded = index_bytes(index)
+    current = read_branch_file(repo, token, INDEX_PATH)
+    if current:
+        try:
+            previous = json.loads(current)
+        except json.JSONDecodeError:
+            previous = None
+        if isinstance(previous, dict) and comparable_index(previous) == comparable_index(index):
+            return False
+    folder = workdir or Path("/tmp/mabt-crowd")
+    folder.mkdir(parents=True, exist_ok=True)
+    local_path = folder / "tasks.json"
+    local_path.write_bytes(encoded)
+    write_branch_file(repo, token, INDEX_PATH, local_path, "Publish crowd task index")
+    return True
 
 
 def post_comment(repo: str, token: str, issue_number: int, body: str) -> None:
@@ -142,9 +191,19 @@ def comment_for_plan(plan: dict) -> str | None:
         request_line = (
             f"Client request `{request}`.\n" if request else ""
         )
+        assigned = ""
+        if plan.get("assigned_from_any"):
+            verse = plan.get("suggested_verse") or ""
+            verse_line = f"Suggested verse `{verse}`.\n" if verse else ""
+            assigned = (
+                f"Assigned from `any`.\n{verse_line}"
+                f"Submit the critique on the open issue labeled "
+                f"`pericope:{lease['pericope_id']}`.\n"
+            )
         return (
             f"Lease `{lease['lease_id']}` granted for `{lease['pericope_id']}`.\n\n"
             f"{request_line}"
+            f"{assigned}"
             f"Expires at `{lease['expires_at']}`.\n"
             "Submit one fenced JSON critique that cites this lease id."
         )
@@ -201,6 +260,11 @@ def main(argv: list[str] | None = None) -> int:
                     raise
         if last_error is not None:
             raise last_error
+        if plan.get("action") in {"lease", "critique", "reject"}:
+            try:
+                publish_task_index(repo, token, load_store(store_path), workdir=args.workdir)
+            except Exception as exc:  # noqa: BLE001
+                print(f"crowd task index publish skipped: {exc}", file=sys.stderr)
         body = comment_for_plan(plan)
         issue_number = (event.get("issue") or {}).get("number")
         if body and issue_number:

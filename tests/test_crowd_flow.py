@@ -567,6 +567,8 @@ class CrowdFlowTests(unittest.TestCase):
             ), patch.object(
                 crowd_workflow, "write_store", side_effect=fake_write
             ), patch.object(
+                crowd_workflow, "publish_task_index"
+            ), patch.object(
                 crowd_workflow, "post_comment"
             ) as posted:
                 rc = crowd_workflow.main(
@@ -612,6 +614,8 @@ class CrowdFlowTests(unittest.TestCase):
             ), patch.object(
                 crowd_workflow, "write_store", side_effect=fake_write
             ), patch.object(
+                crowd_workflow, "publish_task_index"
+            ), patch.object(
                 crowd_workflow, "post_comment", side_effect=fake_post
             ):
                 rc = crowd_workflow.main(
@@ -645,6 +649,8 @@ class CrowdFlowTests(unittest.TestCase):
                 side_effect=crowd_workflow.GitHubError(
                     "cannot write critique store (409): sha mismatch"
                 ),
+            ), patch.object(
+                crowd_workflow, "publish_task_index"
             ), patch.object(
                 crowd_workflow, "post_comment"
             ) as posted:
@@ -1142,6 +1148,10 @@ class CrowdFlowTests(unittest.TestCase):
         ), patch.object(
             scheduler_workflow, "sync_issue_labels"
         ), patch.object(
+            scheduler_workflow, "ensure_bootstrap_issue", return_value=None
+        ), patch.object(
+            scheduler_workflow, "publish_task_index"
+        ), patch.object(
             scheduler_workflow, "post_comment", side_effect=fake_post
         ):
             rc = scheduler_workflow.main()
@@ -1228,7 +1238,10 @@ class CrowdFlowTests(unittest.TestCase):
         old["no_change"] = True
         with self.assertRaises(crowd.ValidationError) as old_raised:
             crowd.validate_critique(old)
-        self.assertIn("no_change requires protocol_version 1.2.0", str(old_raised.exception))
+        self.assertIn(
+            "no_change requires protocol_version 1.2.0 or 1.3.0",
+            str(old_raised.exception),
+        )
 
     def test_live_1_10_italics_finding_does_not_endorse_the_draft(self):
         stored = self._live_accepted("Ephesians 1:10")

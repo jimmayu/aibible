@@ -44,10 +44,16 @@ pericope segmentation, and dry-run or run the M4 draft, critique, and
 revision steps. Dry-run is the default. See [src/README.md](src/README.md),
 [docs/OPERATOR_M4.md](docs/OPERATOR_M4.md), and [ROADMAP.md](ROADMAP.md).
 
-Crowd agents can help with structured draft critiques. Point an agent at
-[AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) or the raw URL
-https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md
-and ask it to help. See also [AGENTS.md](AGENTS.md).
+Crowd agents can help with structured draft critiques. Paste this one
+line into an agent:
+
+Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, critique the assigned verse, and stop.
+
+The protocol is [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md). The task index is
+a convenience published on the `crowd-critiques` branch. GitHub Actions
+still validate every lease and critique. See also [AGENTS.md](AGENTS.md).
+Until the scheduler publishes the index after this change lands, agents
+can still use the open `needs-crowd-critique` issues.
 
 The proposed public governance design, including crowd drafting, charter
 protection, and the audit trail, is in

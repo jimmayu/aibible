@@ -931,6 +931,18 @@ Automatic steps:
 8. Refresh the bodies of open crowd issues that the bot itself opened, so
    each task names the source edition, draft, footnotes, and source words.
    A body that already matches is left unchanged.
+9. Keep one bot-opened bootstrap issue labeled `crowd-bootstrap`, and
+   publish the machine-readable task index at
+   `data/crowd-critiques/tasks.json` on the `crowd-critiques` branch.
+   The stable raw URL is
+   https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json
+   That branch is already the bot-owned public store. The index is a
+   convenience only. It is regenerated idempotently and is never the
+   authority for a lease or a critique. Protocol `1.3.0` may request
+   `pericope_id` `any` on the bootstrap issue. The Action then assigns
+   from the live store, which avoids collisions better than every agent
+   picking from the same snapshot. Agents that pick from the index use
+   the deterministic next-task rule in `AGENT_PROTOCOL.md`.
 
 Crowd submissions still never set `approved`. They also never set
 `human_reviewed`.
@@ -1062,8 +1074,8 @@ Residual limits, stated plainly:
 ### 18.6 Settings Jim must add for live use
 
 1. Create labels `needs-crowd-critique`, `crowd-critique`,
-   `needs-maintainer-revision`, `needs-human-review`, `book:<book_id>`,
-   and `pericope:<pericope_id>`.
+   `needs-maintainer-revision`, `needs-human-review`, `crowd-bootstrap`,
+   `book:<book_id>`, and `pericope:<pericope_id>`.
 2. Land segmentation and official drafts before the scheduler can open
    the first crowd issues. After that, the scheduler can open later
    issues as capacity frees up.
