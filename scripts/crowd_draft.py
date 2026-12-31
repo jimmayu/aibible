@@ -204,8 +204,32 @@ def verse_signature(verse: dict) -> tuple:
     )
 
 
+def pilot_mode_active(governance: dict) -> bool:
+    """Pilot mode is a charter flag. It is refused once public accounts open."""
+    if governance.get("pilot_mode") is not True:
+        return False
+    if governance.get("public_accounts_open") is True:
+        raise ValueError("pilot_mode is refused while public_accounts_open is true")
+    if governance.get("drafting_trusted_only") is not True:
+        raise ValueError("pilot_mode requires drafting_trusted_only")
+    return True
+
+
+def counts_as_independent_agreement(selection: dict | None) -> bool:
+    """A pilot selection never counts as independent agreement later."""
+    if not selection:
+        return False
+    if selection.get("pilot") is True or selection.get("independent") is False:
+        return False
+    return (
+        selection.get("status") == "selected"
+        and selection.get("reason") == "independent_agreement"
+    )
+
+
 def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
     """Select agreed verse candidates. Never invent a merge."""
+    pilot = pilot_mode_active(governance)
     if any(draft.get("locked_escalations") for draft in drafts):
         return {
             "status": "escalated",
@@ -213,10 +237,14 @@ def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
             "selected": {},
             "disagreements": [],
             "sets_approved": False,
+            "pilot": pilot,
+            "independent": False,
         }
     eligible = []
     for draft in drafts:
         if draft.get("counts_toward_selection") is False:
+            continue
+        if pilot and draft.get("trusted") is not True:
             continue
         model = normalize_model_id((draft.get("agent") or {}).get("model") or "", config)
         if model_excluded(model, governance):
@@ -227,17 +255,27 @@ def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
         normalize_model_id((draft.get("agent") or {}).get("model") or "", config)
         for draft in eligible
     }
-    if len(accounts) < int(governance["min_draft_accounts"]) or len(models) < int(
-        governance["min_draft_models"]
-    ):
+    if pilot:
+        needed_models = int(governance.get("pilot_min_models") or 3)
+        ready = len(models) >= needed_models
+        wait_reason = "need_pilot_models"
+    else:
+        needed_models = int(governance["min_draft_models"])
+        ready = len(accounts) >= int(governance["min_draft_accounts"]) and len(
+            models
+        ) >= needed_models
+        wait_reason = "need_independent_drafts"
+    if not ready:
         return {
             "status": "waiting",
-            "reason": "need_independent_drafts",
+            "reason": wait_reason,
             "accounts": len(accounts),
             "models": len(models),
             "selected": {},
             "disagreements": [],
             "sets_approved": False,
+            "pilot": pilot,
+            "independent": False,
         }
     refs = [verse["verse_ref"] for verse in eligible[0]["verses"]]
     selected = {}
@@ -254,12 +292,19 @@ def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
             bucket["models"].add(
                 normalize_model_id((draft.get("agent") or {}).get("model") or "", config)
             )
-        winners = [
-            bucket
-            for bucket in buckets.values()
-            if len(bucket["accounts"]) >= int(governance["min_draft_accounts"])
-            and len(bucket["models"]) >= int(governance["min_draft_models"])
-        ]
+        if pilot:
+            winners = [
+                bucket
+                for bucket in buckets.values()
+                if len(bucket["models"]) >= needed_models
+            ]
+        else:
+            winners = [
+                bucket
+                for bucket in buckets.values()
+                if len(bucket["accounts"]) >= int(governance["min_draft_accounts"])
+                and len(bucket["models"]) >= needed_models
+            ]
         if len(winners) == 1 and len(buckets) == 1:
             selected[ref] = winners[0]["verse"]
         else:
@@ -276,6 +321,21 @@ def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
             "selected": selected,
             "disagreements": disagreements,
             "sets_approved": False,
+            "pilot": pilot,
+            "independent": False,
+        }
+    if pilot:
+        return {
+            "status": "selected",
+            "reason": "pilot_model_agreement",
+            "selected": selected,
+            "disagreements": [],
+            "sets_approved": False,
+            "pilot": True,
+            "independent": False,
+            "notice": (
+                "A pilot selection is not independent agreement and is not approved."
+            ),
         }
     return {
         "status": "selected",
@@ -283,6 +343,8 @@ def select_passage(drafts: list[dict], governance: dict, config: dict) -> dict:
         "selected": selected,
         "disagreements": [],
         "sets_approved": False,
+        "pilot": False,
+        "independent": True,
         "notice": "A logged selection is not approved.",
     }
 
@@ -393,6 +455,8 @@ def accept_draft_record(
             "spec_clause": draft.get("spec_clause")
             or "docs/TRANSLATION_SPEC.md translation philosophy",
             "input_ids": [draft.get("lease_id")],
+            "pilot": governance.get("pilot_mode") is True,
+            "independent": False,
         },
     )
     return record
@@ -405,7 +469,14 @@ def queue_audit(store: dict, event: dict) -> None:
 def advance_draft_selection(store: dict, governance: dict, config: dict) -> list[dict]:
     """Score open draft passages. Never writes bible text and never sets approved."""
     moved = []
+    pilot = pilot_mode_active(governance)
     for pericope_id, bucket in (store.get("drafts") or {}).items():
+        prior = bucket.get("selection") or {}
+        if prior.get("pilot") is True and not pilot:
+            # A pilot selection never becomes independent agreement later.
+            bucket["selection"] = None
+            bucket["queue_state"] = "open_for_draft"
+            bucket["queue_reason"] = "pilot_selection_does_not_carry_forward"
         drafts = list(bucket.get("accepted") or [])
         flags = pattern_flags(drafts) + coordination_flags(
             drafts, int(governance.get("coordination_window_hours") or 6)
@@ -431,8 +502,18 @@ def advance_draft_selection(store: dict, governance: dict, config: dict) -> list
         result = select_passage(drafts, governance, config)
         bucket["selection"] = result
         if result["status"] == "selected":
-            bucket["queue_state"] = "selected_not_approved"
-            bucket["queue_reason"] = "independent_agreement"
+            if result.get("pilot") is True or not counts_as_independent_agreement(result):
+                bucket["queue_state"] = "needs_human_review"
+                bucket["queue_reason"] = "pilot_selection_not_independent"
+                store.setdefault("jim_queue", [])
+                store.setdefault("human_queue", [])
+                if pericope_id not in store["jim_queue"]:
+                    store["jim_queue"].append(pericope_id)
+                if pericope_id not in store["human_queue"]:
+                    store["human_queue"].append(pericope_id)
+            else:
+                bucket["queue_state"] = "selected_not_approved"
+                bucket["queue_reason"] = "independent_agreement"
             for verse_ref, verse in (result.get("selected") or {}).items():
                 queue_audit(
                     store,
@@ -447,6 +528,8 @@ def advance_draft_selection(store: dict, governance: dict, config: dict) -> list
                         "selected_text": verse.get("draft_text"),
                         "spec_clause": "docs/GOVERNANCE_DESIGN.md section 3.4 selection",
                         "input_ids": [],
+                        "pilot": result.get("pilot") is True,
+                        "independent": counts_as_independent_agreement(result),
                     },
                 )
             moved.append(pericope_id)

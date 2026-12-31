@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -24,7 +25,7 @@ from audit_log import (  # noqa: E402
 )
 from charter_guard import CharterError, assert_workflow_write  # noqa: E402
 from crowd_config import load_config  # noqa: E402
-from governance_config import load_governance  # noqa: E402
+from governance_config import GovernanceConfigError, load_governance  # noqa: E402
 
 NOW = datetime(2026, 12, 31, 12, 0, tzinfo=timezone.utc)
 TRUSTED_ID = 252458578
@@ -121,7 +122,8 @@ class GovernancePilotTests(unittest.TestCase):
         self.assertTrue(bad)
 
     def test_agreement_selects_and_disagreement_does_not_merge(self):
-        governance = load_governance()
+        governance = dict(load_governance())
+        governance["pilot_mode"] = False
         config = load_config()
         texts = {
             "Philippians 4:21": "Greet every saint in Christ Jesus.",
@@ -134,10 +136,14 @@ class GovernancePilotTests(unittest.TestCase):
                 draft_payload("philippians.p11", texts, model, "LSE-000001")
             )
             draft["submitter"] = login
+            draft["trusted"] = True
             draft["counts_toward_selection"] = True
             drafts.append(draft)
         selected = crowd_draft.select_passage(drafts, governance, config)
         self.assertEqual(selected["status"], "selected")
+        self.assertEqual(selected["reason"], "independent_agreement")
+        self.assertFalse(selected["pilot"])
+        self.assertTrue(selected["independent"])
         self.assertFalse(selected["sets_approved"])
         self.assertIn("not approved", selected["notice"])
         drafts[2]["verses"][0]["draft_text"] = "Greet every saint in Christ Jesus, brothers."
@@ -232,6 +238,8 @@ class GovernancePilotTests(unittest.TestCase):
         self.assertTrue(account_may_count(young, governance, True, NOW))
         self.assertFalse(governance["automatic_approval"])
         self.assertFalse(governance["public_accounts_open"])
+        self.assertTrue(governance["pilot_mode"])
+        self.assertEqual(governance["pilot_min_models"], 3)
         self.assertEqual(governance["model_policy"]["excluded"], [])
 
     def test_trusted_draft_lease_and_selection_stay_unapproved(self):
@@ -247,7 +255,8 @@ class GovernancePilotTests(unittest.TestCase):
             "Philippians 4:23": "The grace of the Lord Jesus Christ be with your spirit.",
         }
         for index, (login, model) in enumerate(
-            (("ann", "model-a"), ("ben", "model-b"), ("cam", "model-a")), start=1
+            (("jimmayu", "model-a"), ("jimmayu", "model-b"), ("jimmayu", "model-c")),
+            start=1,
         ):
             lease = {
                 "schema_version": "1.0.0",
@@ -288,10 +297,21 @@ class GovernancePilotTests(unittest.TestCase):
         self.assertIn("philippians.p11", moved)
         selection = store["drafts"]["philippians.p11"]["selection"]
         self.assertEqual(selection["status"], "selected")
+        self.assertTrue(selection["pilot"])
+        self.assertFalse(selection["independent"])
         self.assertFalse(selection["sets_approved"])
-        self.assertEqual(store["drafts"]["philippians.p11"]["queue_state"], "selected_not_approved")
+        self.assertFalse(crowd_draft.counts_as_independent_agreement(selection))
+        self.assertEqual(
+            store["drafts"]["philippians.p11"]["queue_state"], "needs_human_review"
+        )
+        self.assertIn("philippians.p11", store.get("human_queue") or [])
+        self.assertIn("philippians.p11", store.get("jim_queue") or [])
         self.assertNotIn("philippians.p11", store.get("pericopes") or {})
         self.assertTrue(store.get("pending_audit"))
+        self.assertTrue(all(event.get("pilot") for event in store["pending_audit"]))
+        self.assertTrue(
+            all(event.get("independent") is False for event in store["pending_audit"])
+        )
 
     def test_index_lists_open_draft_tasks(self):
         store = crowd.empty_store()
@@ -306,6 +326,63 @@ class GovernancePilotTests(unittest.TestCase):
         draft = next(task for task in index["open_tasks"] if task["kind"] == "draft")
         self.assertEqual(draft["pericope_id"], "philippians.p01")
         self.assertTrue(draft["trusted_only"])
+
+    def _pilot_drafts(self, models: tuple[str, ...]) -> list[dict]:
+        texts = {
+            "Philippians 4:21": "Greet every saint in Christ Jesus.",
+            "Philippians 4:22": "All the saints greet you.",
+            "Philippians 4:23": "The grace of the Lord Jesus Christ be with your spirit.",
+        }
+        drafts = []
+        for model in models:
+            draft = crowd_draft.validate_draft_submission(
+                draft_payload("philippians.p11", texts, model, "LSE-000001")
+            )
+            draft["submitter"] = "jimmayu"
+            draft["trusted"] = True
+            draft["counts_toward_selection"] = True
+            drafts.append(draft)
+        return drafts
+
+    def test_pilot_mode_selects_three_trusted_models(self):
+        governance = load_governance()
+        drafts = self._pilot_drafts(("model-a", "model-b", "model-c"))
+        selected = crowd_draft.select_passage(drafts, governance, load_config())
+        self.assertEqual(selected["status"], "selected")
+        self.assertEqual(selected["reason"], "pilot_model_agreement")
+        self.assertTrue(selected["pilot"])
+        self.assertFalse(selected["independent"])
+        self.assertFalse(selected["sets_approved"])
+        self.assertFalse(crowd_draft.counts_as_independent_agreement(selected))
+        self.assertIn("not independent", selected["notice"])
+
+    def test_same_pilot_drafts_wait_outside_pilot_mode(self):
+        governance = dict(load_governance())
+        governance["pilot_mode"] = False
+        drafts = self._pilot_drafts(("model-a", "model-b", "model-c"))
+        waiting = crowd_draft.select_passage(drafts, governance, load_config())
+        self.assertEqual(waiting["status"], "waiting")
+        self.assertEqual(waiting["reason"], "need_independent_drafts")
+        self.assertEqual(waiting["accounts"], 1)
+        self.assertEqual(waiting["models"], 3)
+        self.assertFalse(waiting["sets_approved"])
+
+    def test_pilot_mode_is_rejected_when_public_accounts_are_open(self):
+        governance = dict(load_governance())
+        governance["public_accounts_open"] = True
+        with self.assertRaises(ValueError):
+            crowd_draft.select_passage(
+                self._pilot_drafts(("model-a", "model-b", "model-c")),
+                governance,
+                load_config(),
+            )
+        raw = json.loads((ROOT / "docs" / "governance_config.json").read_text(encoding="utf-8"))
+        raw["public_accounts_open"] = True
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder) / "governance_config.json"
+            tmp.write_text(json.dumps(raw), encoding="utf-8")
+            with self.assertRaises(GovernanceConfigError):
+                load_governance(tmp)
 
 
 if __name__ == "__main__":

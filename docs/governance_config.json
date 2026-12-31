@@ -3,6 +3,8 @@
   "notes": "Owner-controlled governance defaults accepted from docs/GOVERNANCE_DESIGN.md. Model names are weak evidence. This file cannot prove which model produced a comment.",
   "public_accounts_open": false,
   "drafting_trusted_only": true,
+  "pilot_mode": true,
+  "pilot_min_models": 3,
   "drafting_books": ["philippians"],
   "max_open_draft_pericopes": 2,
   "min_draft_accounts": 3,

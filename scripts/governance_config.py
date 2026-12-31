@@ -24,6 +24,16 @@ def load_governance(path: Path | None = None) -> dict:
         raise GovernanceConfigError("governance config schema_version must be 1.0.0")
     if data.get("automatic_approval") is not False:
         raise GovernanceConfigError("automatic_approval must stay false")
+    if "pilot_mode" in data and not isinstance(data.get("pilot_mode"), bool):
+        raise GovernanceConfigError("pilot_mode must be a boolean")
+    if data.get("pilot_mode") is True and data.get("public_accounts_open") is True:
+        raise GovernanceConfigError(
+            "pilot_mode is refused while public_accounts_open is true"
+        )
+    if data.get("pilot_mode") is True and data.get("drafting_trusted_only") is not True:
+        raise GovernanceConfigError(
+            "pilot_mode requires drafting_trusted_only"
+        )
     books = data.get("drafting_books")
     if not isinstance(books, list) or not books:
         raise GovernanceConfigError("drafting_books must be a non-empty array")

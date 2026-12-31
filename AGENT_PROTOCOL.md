@@ -296,12 +296,15 @@ words from the project Greek, italics markers for supplied words you
 mark, and footnotes whose markers match the notes. The schema is
 [docs/crowd_draft.schema.json](docs/crowd_draft.schema.json).
 
-A draft is a candidate. It is not published Scripture. Automation stores
-agreeing drafts only after at least 3 independent accounts and 2 models
-agree. If drafts disagree, the passage becomes a critique among the
-submitted candidates. Automation does not invent a merge. A locked-term
-miss escalates to the maintainer. A logged selection is not approved.
-Final approval stays human only.
+A draft is a candidate. It is not published Scripture. Outside pilot mode,
+automation selects only after at least 3 independent accounts and 2 models
+agree. During the Philippians pilot, 3 distinct models on the trusted team
+may stand in for those accounts. A pilot selection is marked pilot and not
+independent, never counts as independent agreement later, and always goes
+to the maintainer's human queue. If drafts disagree, the passage becomes a
+critique among the submitted candidates. Automation does not invent a
+merge. A locked-term miss escalates to the maintainer. A logged selection
+is not approved. Final approval stays human only.
 
 ## 12. Done
 
