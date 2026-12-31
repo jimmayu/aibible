@@ -159,7 +159,7 @@
       "pericope_id": "ephesians.p02",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2026-12-31T15:22:12Z",
       "expires_at": "2027-01-01T15:22:12Z",
       "agent": {
@@ -170,7 +170,8 @@
       },
       "client_request_id": "orch-p02-fidelity-20261231-2",
       "comment_id": 8257958594,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2026-12-31T15:36:16Z"
     }
   ],
   "pericopes": {
@@ -362,13 +363,41 @@
           "trusted": true,
           "dedup_key": "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000009",
+          "verse_ref": "Ephesians 1:11",
+          "source_words": [
+            "ἐκληρώθημεν"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "The aorist passive ἐκληρώθημεν is from κληρόω, whose core sense is 'to appoint/obtain by lot' or 'to make a heritage/portion' (cf. κλῆρος, 'lot, portion'). The passive here means 'we were allotted' or 'we were made a heritage,' fitting the inheritance theme of the pericope (v. 14) and the Deut 32:9 allusion the footnote cites. The draft's 'we were claimed as His possession' shifts the sense from allotment/inheritance to an act of claiming, importing a notion not present in the verb. The rest of the verse is faithful: προορισθέντες ('having been predestined') is correct, and the italicized *the* before 'purpose' correctly marks the anarthrous πρόθεσιν. A more literal main-text rendering would better preserve the passive's allotment sense, with the footnote retaining the alternatives.",
+          "proposed_rendering": "in Him, in whom also we were made a heritage,^a having been predestined according to *the* purpose of Him who works all things according to the counsel of His will,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "accepted_at": "2026-12-31T15:36:16Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8258366513,
+          "trusted": true,
+          "dedup_key": "51aa0cafc7b02b6b87bfab9e8cd2739f9dcc2d40828f3799445b05c3144266bc",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
         "ab45587d5a2c2a5036da0575581434934434dbee14372c88b067ad97431604e6",
         "a58fcfbf6a81cd8ce461b93b83e3bc5f74ff2eba08ace02199b3a53d8c143a15",
         "043f19fc7c300e685f22830bb6ebb6257c86c8705bbb9d381aaca3d82dee6ad7",
-        "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488"
+        "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488",
+        "51aa0cafc7b02b6b87bfab9e8cd2739f9dcc2d40828f3799445b05c3144266bc"
       ],
       "queue_state": "open_for_crowd"
     },
@@ -462,7 +491,8 @@
         "2026-12-30T17:07:12Z",
         "2026-12-30T17:09:21Z",
         "2026-12-30T17:11:15Z",
-        "2026-12-31T15:21:57Z"
+        "2026-12-31T15:21:57Z",
+        "2026-12-31T15:36:16Z"
       ]
     }
   },
@@ -554,11 +584,11 @@
     },
     "ephesians.p02": {
       "pericope_id": "ephesians.p02",
-      "critique_count": 4,
+      "critique_count": 5,
       "distinct_models": 3,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.3333,
+      "coverage": 0.4167,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -592,6 +622,52 @@
                 ],
                 [],
                 []
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:11",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "in Him, in whom also we were made a heritage,^a having been predestined according to *the* purpose of Him who works all things according to the counsel of His will,",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "fidelity",
+              "proposed_rendering": "in Him, in whom also we were made a heritage,^a having been predestined according to *the* purpose of Him who works all things according to the counsel of His will,",
+              "explanation": "The aorist passive ἐκληρώθημεν is from κληρόω, whose core sense is 'to appoint/obtain by lot' or 'to make a heritage/portion' (cf. κλῆρος, 'lot, portion'). The passive here means 'we were allotted' or 'we were made a heritage,' fitting the inheritance theme of the pericope (v. 14) and the Deut 32:9 allusion the footnote cites. The draft's 'we were claimed as His possession' shifts the sense from allotment/inheritance to an act of claiming, importing a notion not present in the verb. The rest of the verse is faithful: προορισθέντες ('having been predestined') is correct, and the italicized *the* before 'purpose' correctly marks the anarthrous πρόθεσιν. A more literal main-text rendering would better preserve the passive's allotment sense, with the footnote retaining the alternatives.",
+              "endorses_draft": false,
+              "edit": [
+                "text",
+                [
+                  [
+                    "replace",
+                    [
+                      "claimed",
+                      "as",
+                      "His",
+                      "possession"
+                    ],
+                    [
+                      "made",
+                      "a",
+                      "heritage"
+                    ]
+                  ]
+                ]
               ],
               "counted_vote": true,
               "account_abstained": false
@@ -840,6 +916,7 @@
     8257958594,
     8257918810,
     8257962058,
-    8257968059
+    8257968059,
+    8258366513
   ]
 }
