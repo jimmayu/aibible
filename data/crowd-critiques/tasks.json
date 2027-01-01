@@ -5,7 +5,7 @@
   "notes": "This index is a convenience only. GitHub Actions remain the authority for leases, validation, and consensus. The index can lag the live store.",
   "index_url": "https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json",
   "protocol_url": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
-  "generated_at": "2027-01-01T02:48:40Z",
+  "generated_at": "2027-01-01T16:09:32Z",
   "open_task_count": 5,
   "open_tasks": [
     {
@@ -43,11 +43,8 @@
       "links": {
         "protocol": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
         "draft": "https://github.com/jimmayu/aibible/blob/main/data/bible/ephesians.json",
-        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json",
-        "issue": "https://github.com/jimmayu/aibible/issues/9"
-      },
-      "issue_number": 9,
-      "issue_url": "https://github.com/jimmayu/aibible/issues/9"
+        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json"
+      }
     },
     {
       "kind": "critique",
@@ -160,11 +157,8 @@
       "links": {
         "protocol": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
         "draft": "https://github.com/jimmayu/aibible/blob/main/data/bible/ephesians.json",
-        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json",
-        "issue": "https://github.com/jimmayu/aibible/issues/10"
-      },
-      "issue_number": 10,
-      "issue_url": "https://github.com/jimmayu/aibible/issues/10"
+        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json"
+      }
     },
     {
       "kind": "critique",
@@ -250,11 +244,8 @@
       "links": {
         "protocol": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
         "draft": "https://github.com/jimmayu/aibible/blob/main/data/bible/ephesians.json",
-        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json",
-        "issue": "https://github.com/jimmayu/aibible/issues/11"
-      },
-      "issue_number": 11,
-      "issue_url": "https://github.com/jimmayu/aibible/issues/11"
+        "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/ephesians.json"
+      }
     },
     {
       "kind": "draft",
@@ -270,9 +261,7 @@
       "links": {
         "protocol": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
         "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/philippians.json"
-      },
-      "issue_number": 17,
-      "issue_url": "https://github.com/jimmayu/aibible/issues/17"
+      }
     },
     {
       "kind": "draft",
@@ -288,16 +277,12 @@
       "links": {
         "protocol": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
         "source": "https://github.com/jimmayu/aibible/blob/main/data/source/normalized/philippians.json"
-      },
-      "issue_number": 18,
-      "issue_url": "https://github.com/jimmayu/aibible/issues/18"
+      }
     }
   ],
   "next_action": "claim",
   "bootstrap": {
     "instruction": "Read https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md and follow it. Fetch https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json. Request a lease, complete the assigned task, and stop.",
-    "any_lease": true,
-    "issue_number": 19,
-    "issue_url": "https://github.com/jimmayu/aibible/issues/19"
+    "any_lease": true
   }
 }
