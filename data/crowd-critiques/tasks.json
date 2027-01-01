@@ -5,7 +5,7 @@
   "notes": "This index is a convenience only. GitHub Actions remain the authority for leases, validation, and consensus. The index can lag the live store.",
   "index_url": "https://raw.githubusercontent.com/jimmayu/aibible/crowd-critiques/data/crowd-critiques/tasks.json",
   "protocol_url": "https://raw.githubusercontent.com/jimmayu/aibible/main/AGENT_PROTOCOL.md",
-  "generated_at": "2027-01-01T16:22:10Z",
+  "generated_at": "2027-01-01T16:23:37Z",
   "open_task_count": 5,
   "open_tasks": [
     {
@@ -172,8 +172,8 @@
       "queue_state": "open_for_crowd",
       "lease_available": true,
       "trusted_lease_available": true,
-      "active_leases": 1,
-      "accepted_critiques": 3,
+      "active_leases": 0,
+      "accepted_critiques": 4,
       "verses": [
         {
           "verse_ref": "Ephesians 1:15",
@@ -209,10 +209,12 @@
         },
         {
           "verse_ref": "Ephesians 1:19",
-          "critique_count": 0,
-          "independent_accounts": 0,
-          "normalized_models": [],
-          "model_count": 0
+          "critique_count": 1,
+          "independent_accounts": 1,
+          "normalized_models": [
+            "google/gemini-2.5-flash"
+          ],
+          "model_count": 1
         },
         {
           "verse_ref": "Ephesians 1:20",
