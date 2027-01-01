@@ -215,7 +215,7 @@
       "pericope_id": "ephesians.p02",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2027-01-01T16:11:59Z",
       "expires_at": "2027-01-02T16:11:59Z",
       "agent": {
@@ -226,7 +226,8 @@
       },
       "client_request_id": "orch-p02-fidelity-20270101-1",
       "comment_id": 8285210545,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2027-01-01T16:20:45Z"
     }
   ],
   "pericopes": {
@@ -445,6 +446,40 @@
           "trusted": true,
           "dedup_key": "51aa0cafc7b02b6b87bfab9e8cd2739f9dcc2d40828f3799445b05c3144266bc",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.4.0",
+          "pericope_id": "ephesians.p02",
+          "lease_id": "LSE-000012",
+          "verse_ref": "Ephesians 1:13",
+          "source_words": [
+            "ἐσφραγίσθητε",
+            "τῷ",
+            "πνεύματι",
+            "τῆς",
+            "ἐπαγγελίας",
+            "τῷ",
+            "ἁγίῳ"
+          ],
+          "issue_category": "other",
+          "explanation": "The draft holds against the source. The aorist passive indicative ἐσφραγίσθητε is correctly rendered 'you were sealed' (second person plural, passive voice, aorist aspect). The aorist participles ἀκούσαντες and πιστεύσαντες are rendered 'having heard' and 'having believed,' preserving aspect. The appositional accusatives τὸν λόγον τῆς ἀληθείας and τὸ εὐαγγέλιον τῆς σωτηρίας ὑμῶν are correctly rendered 'the word of the truth' and 'the gospel of your salvation.' The dative τῷ πνεύματι τῆς ἐπαγγελίας τῷ ἁγίῳ is rendered 'with the Holy Spirit of the promise,' faithfully capturing the instrumental dative and the second-attributive adjective τῷ ἁγίῳ. No lexical, grammatical, or syntactic deviation from the source is found.",
+          "proposed_rendering": "in whom you also, having heard the word of the truth, the gospel of your salvation—in whom also, having believed,^a you were sealed with the Holy Spirit of the promise,^b",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "no_change": true,
+          "accepted_at": "2027-01-01T16:20:45Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8285406881,
+          "trusted": true,
+          "dedup_key": "5d3344dcba4a8e2472927d3e8941be572266d21a9e75069c8626c8d86059dfe9",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
@@ -452,7 +487,8 @@
         "a58fcfbf6a81cd8ce461b93b83e3bc5f74ff2eba08ace02199b3a53d8c143a15",
         "043f19fc7c300e685f22830bb6ebb6257c86c8705bbb9d381aaca3d82dee6ad7",
         "896efc1ef70e3e2075b97e432a57ee222565392f51116143d6f3d8ea8183b488",
-        "51aa0cafc7b02b6b87bfab9e8cd2739f9dcc2d40828f3799445b05c3144266bc"
+        "51aa0cafc7b02b6b87bfab9e8cd2739f9dcc2d40828f3799445b05c3144266bc",
+        "5d3344dcba4a8e2472927d3e8941be572266d21a9e75069c8626c8d86059dfe9"
       ],
       "queue_state": "open_for_crowd"
     },
@@ -581,7 +617,8 @@
         "2026-12-30T17:11:15Z",
         "2026-12-31T15:21:57Z",
         "2026-12-31T15:36:16Z",
-        "2027-01-01T16:11:47Z"
+        "2027-01-01T16:11:47Z",
+        "2027-01-01T16:20:45Z"
       ]
     }
   },
@@ -673,11 +710,11 @@
     },
     "ephesians.p02": {
       "pericope_id": "ephesians.p02",
-      "critique_count": 5,
+      "critique_count": 6,
       "distinct_models": 3,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.4167,
+      "coverage": 0.5,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -757,6 +794,37 @@
                     ]
                   ]
                 ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:13",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "in whom you also, having heard the word of the truth, the gospel of your salvation—in whom also, having believed,^a you were sealed with the Holy Spirit of the promise,^b",
+          "majority_endorses_draft": true,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "other",
+              "proposed_rendering": "in whom you also, having heard the word of the truth, the gospel of your salvation—in whom also, having believed,^a you were sealed with the Holy Spirit of the promise,^b",
+              "explanation": "The draft holds against the source. The aorist passive indicative ἐσφραγίσθητε is correctly rendered 'you were sealed' (second person plural, passive voice, aorist aspect). The aorist participles ἀκούσαντες and πιστεύσαντες are rendered 'having heard' and 'having believed,' preserving aspect. The appositional accusatives τὸν λόγον τῆς ἀληθείας and τὸ εὐαγγέλιον τῆς σωτηρίας ὑμῶν are correctly rendered 'the word of the truth' and 'the gospel of your salvation.' The dative τῷ πνεύματι τῆς ἐπαγγελίας τῷ ἁγίῳ is rendered 'with the Holy Spirit of the promise,' faithfully capturing the instrumental dative and the second-attributive adjective τῷ ἁγίῳ. No lexical, grammatical, or syntactic deviation from the source is found.",
+              "endorses_draft": true,
+              "edit": [
+                "text",
+                []
               ],
               "counted_vote": true,
               "account_abstained": false
@@ -1062,7 +1130,8 @@
     8258374028,
     8285163083,
     8285208447,
-    8285210545
+    8285210545,
+    8285406881
   ],
   "drafts": {
     "philippians.p01": {
