@@ -234,7 +234,7 @@
       "pericope_id": "ephesians.p03",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2027-01-01T16:22:09Z",
       "expires_at": "2027-01-02T16:22:09Z",
       "agent": {
@@ -245,7 +245,8 @@
       },
       "client_request_id": "orch-p03-english-20270101-1",
       "comment_id": 8285445955,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2027-01-01T16:23:35Z"
     }
   ],
   "pericopes": {
@@ -598,12 +599,44 @@
           "trusted": true,
           "dedup_key": "888f79e76f146cf4ee7e4d371e09ee74f67e32101d201cae3e8d3558f2bed278",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.4.0",
+          "pericope_id": "ephesians.p03",
+          "lease_id": "LSE-000013",
+          "verse_ref": "Ephesians 1:19",
+          "source_words": [
+            "τοῦ",
+            "κράτους",
+            "τῆς",
+            "ἰσχύος",
+            "αὐτοῦ"
+          ],
+          "issue_category": "style",
+          "explanation": "The phrase 'the might of His strength' is somewhat redundant and could be more natural in English. Combining 'might' and 'strength' into a single adjective-noun phrase ('His mighty strength') improves readability and flow while retaining the emphasis on both aspects of power inherent in the Greek 'κράτους τῆς ἰσχύος'.",
+          "proposed_rendering": "and what *is* the surpassing greatness of His power toward us who believe, according to the working^a of His mighty strength,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/google/gemini-2.5-flash",
+            "model_version": "2.5",
+            "model_self_reported": true
+          },
+          "accepted_at": "2027-01-01T16:23:35Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8285475856,
+          "trusted": true,
+          "dedup_key": "28a66f478bc40bff127b51cf83e1f01a03c3a06b18f68f3eacb54fd51603430e",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
         "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
         "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103",
-        "888f79e76f146cf4ee7e4d371e09ee74f67e32101d201cae3e8d3558f2bed278"
+        "888f79e76f146cf4ee7e4d371e09ee74f67e32101d201cae3e8d3558f2bed278",
+        "28a66f478bc40bff127b51cf83e1f01a03c3a06b18f68f3eacb54fd51603430e"
       ],
       "queue_state": "open_for_crowd"
     }
@@ -637,7 +670,8 @@
         "2026-12-31T15:21:57Z",
         "2026-12-31T15:36:16Z",
         "2027-01-01T16:11:47Z",
-        "2027-01-01T16:20:45Z"
+        "2027-01-01T16:20:45Z",
+        "2027-01-01T16:23:35Z"
       ]
     }
   },
@@ -947,11 +981,11 @@
     },
     "ephesians.p03": {
       "pericope_id": "ephesians.p03",
-      "critique_count": 3,
+      "critique_count": 4,
       "distinct_models": 2,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.3333,
+      "coverage": 0.4444,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -1046,6 +1080,54 @@
                     ],
                     [
                       "wealth"
+                    ]
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:19",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "and what *is* the surpassing greatness of His power toward us who believe, according to the working^a of His mighty strength,",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "google/gemini-2.5-flash"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/google/gemini-2.5-flash",
+              "issue_category": "style",
+              "proposed_rendering": "and what *is* the surpassing greatness of His power toward us who believe, according to the working^a of His mighty strength,",
+              "explanation": "The phrase 'the might of His strength' is somewhat redundant and could be more natural in English. Combining 'might' and 'strength' into a single adjective-noun phrase ('His mighty strength') improves readability and flow while retaining the emphasis on both aspects of power inherent in the Greek 'κράτους τῆς ἰσχύος'.",
+              "endorses_draft": false,
+              "edit": [
+                "text",
+                [
+                  [
+                    "delete",
+                    [
+                      "the",
+                      "might",
+                      "of"
+                    ],
+                    []
+                  ],
+                  [
+                    "insert",
+                    [],
+                    [
+                      "mighty"
                     ]
                   ]
                 ]
@@ -1151,7 +1233,8 @@
     8285208447,
     8285210545,
     8285406881,
-    8285445955
+    8285445955,
+    8285475856
   ],
   "drafts": {
     "philippians.p01": {
