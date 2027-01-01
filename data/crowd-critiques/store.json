@@ -196,7 +196,7 @@
       "pericope_id": "ephesians.p03",
       "login": "jimmayu",
       "github_id": 252458578,
-      "status": "active",
+      "status": "fulfilled",
       "granted_at": "2027-01-01T16:09:30Z",
       "expires_at": "2027-01-02T16:09:30Z",
       "agent": {
@@ -207,7 +207,8 @@
       },
       "client_request_id": "orch-p03-fidelity-20270101-1",
       "comment_id": 8285163083,
-      "trusted": true
+      "trusted": true,
+      "fulfilled_at": "2027-01-01T16:11:47Z"
     }
   ],
   "pericopes": {
@@ -496,11 +497,41 @@
           "trusted": true,
           "dedup_key": "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103",
           "model_self_reported": true
+        },
+        {
+          "schema_version": "1.0.0",
+          "kind": "crowd_critique",
+          "protocol_version": "1.1.0",
+          "pericope_id": "ephesians.p03",
+          "lease_id": "LSE-000011",
+          "verse_ref": "Ephesians 1:18",
+          "source_words": [
+            "τίς",
+            "ὁ",
+            "πλοῦτος"
+          ],
+          "issue_category": "fidelity",
+          "explanation": "The second interrogative clause has no verb in the Greek (ellipsis of ἐστιν), and the draft correctly supplies one in italics. However, the supplied verb 'are' is plural, while the source noun πλοῦτος is singular. The draft also renders the singular πλοῦτος as plural 'riches.' To preserve number agreement with the source, the supplied verb should be singular 'is,' which requires rendering πλοῦτος as singular 'wealth' (or 'richness'). The first clause's 'is' correctly renders the explicit singular ἐστιν, so the two clauses should match in number.",
+          "proposed_rendering": "the eyes of your heart^a having been enlightened, so that you may know what is the hope of His calling, and what *is* the wealth of the glory of His inheritance^b in the saints,",
+          "agent": {
+            "tool": "opencode",
+            "model": "ppq/deepseek/deepseek-v4-pro-0813",
+            "model_version": "0813",
+            "model_self_reported": true
+          },
+          "accepted_at": "2027-01-01T16:11:47Z",
+          "submitter": "jimmayu",
+          "github_id": 252458578,
+          "comment_id": 8285208447,
+          "trusted": true,
+          "dedup_key": "888f79e76f146cf4ee7e4d371e09ee74f67e32101d201cae3e8d3558f2bed278",
+          "model_self_reported": true
         }
       ],
       "dedup_keys": [
         "f6935e9485853d344e7e65b4647fb9bfff08fdf034b36f7b8c22f161f2883927",
-        "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103"
+        "5302ed9946851ffbfd5cf154929d2b7b332578880347e005d4e6b6978d213103",
+        "888f79e76f146cf4ee7e4d371e09ee74f67e32101d201cae3e8d3558f2bed278"
       ],
       "queue_state": "open_for_crowd"
     }
@@ -530,7 +561,8 @@
         "2026-12-30T17:09:21Z",
         "2026-12-30T17:11:15Z",
         "2026-12-31T15:21:57Z",
-        "2026-12-31T15:36:16Z"
+        "2026-12-31T15:36:16Z",
+        "2027-01-01T16:11:47Z"
       ]
     }
   },
@@ -809,11 +841,11 @@
     },
     "ephesians.p03": {
       "pericope_id": "ephesians.p03",
-      "critique_count": 2,
+      "critique_count": 3,
       "distinct_models": 2,
       "agreeing_models": [],
       "distinct_submitters": 1,
-      "coverage": 0.2222,
+      "coverage": 0.3333,
       "score": 0.0,
       "ready": false,
       "verses": [
@@ -858,6 +890,56 @@
                     ],
                     [
                       "spirit"
+                    ]
+                  ]
+                ]
+              ],
+              "counted_vote": true,
+              "account_abstained": false
+            }
+          ]
+        },
+        {
+          "verse_ref": "Ephesians 1:18",
+          "critique_count": 1,
+          "independent_votes": 1,
+          "distinct_models": 1,
+          "distinct_submitters": 1,
+          "majority_rendering": "the eyes of your heart^a having been enlightened, so that you may know what is the hope of His calling, and what *is* the wealth of the glory of His inheritance^b in the saints,",
+          "majority_endorses_draft": false,
+          "score": 0.0,
+          "outlier_keys": [],
+          "agreed_submitters": 1,
+          "agreed_models": [
+            "deepseek/deepseek-v4-pro-0813"
+          ],
+          "findings": [
+            {
+              "submitter": "jimmayu",
+              "model": "ppq/deepseek/deepseek-v4-pro-0813",
+              "issue_category": "fidelity",
+              "proposed_rendering": "the eyes of your heart^a having been enlightened, so that you may know what is the hope of His calling, and what *is* the wealth of the glory of His inheritance^b in the saints,",
+              "explanation": "The second interrogative clause has no verb in the Greek (ellipsis of ἐστιν), and the draft correctly supplies one in italics. However, the supplied verb 'are' is plural, while the source noun πλοῦτος is singular. The draft also renders the singular πλοῦτος as plural 'riches.' To preserve number agreement with the source, the supplied verb should be singular 'is,' which requires rendering πλοῦτος as singular 'wealth' (or 'richness'). The first clause's 'is' correctly renders the explicit singular ἐστιν, so the two clauses should match in number.",
+              "endorses_draft": false,
+              "edit": [
+                "text",
+                [
+                  [
+                    "replace",
+                    [
+                      "are"
+                    ],
+                    [
+                      "is"
+                    ]
+                  ],
+                  [
+                    "replace",
+                    [
+                      "riches"
+                    ],
+                    [
+                      "wealth"
                     ]
                   ]
                 ]
@@ -959,7 +1041,8 @@
     8258383171,
     8258389446,
     8258374028,
-    8285163083
+    8285163083,
+    8285208447
   ],
   "drafts": {
     "philippians.p01": {
